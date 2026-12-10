@@ -54,7 +54,7 @@ function StaffPage() {
     </section>
     <article className="staff-profile" aria-labelledby="person-name">
       <div className="person-top">
-        <figure><img className="person-photo" src={asset(person.photo)} alt={person.name + " 的形象照"} /><figcaption>設計示意</figcaption></figure>
+        <figure><img className="person-photo" src={asset(person.photo)} alt={person.name + " 的形象照"} /><figcaption className="sr-only">設計示意</figcaption></figure>
         <div><h2 id="person-name">{person.name}</h2><p className="person-role">{person.role}</p>
           <h3>個人簡介</h3><p>{person.bio}</p><h3>擅長服務</h3><p>{person.service}</p><p className="rp-label">{person.rp}</p>
         </div>
