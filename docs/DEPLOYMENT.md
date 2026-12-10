@@ -25,9 +25,9 @@ Git 流程為 feature → dev（Staging）→ main（Production），單 repo。
 AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 Images binding 本機模擬使用獨立本機資料。託管的 KDF、圖片安全轉碼及正式清理排程仍待驗證。
 
 ## 上線 checklist
-- [ ] 真實域名、DNS、TLS、Worker、D1、R2 環境綁定驗證
+- [x] 真實域名、DNS、TLS、Worker、D1、R2 環境綁定驗證（2026-12-10）
 - [ ] 安全 KDF POC、session、權限、CSRF、限流、首個管理者安全建立
-- [ ] 靜態資源與 SPA deep link；API 404 不回 HTML
+- [x] 靜態資源與 SPA deep link；API 404 不回 HTML（2026-12-10 兩環境）
 - [ ] 本機及 Staging migration 重放、備份及恢復測試
 - [ ] 正式素材與使用授權、RWD、POS 及排行驗收
 - [ ] 敏感日誌檢查、用量監控、故障回復與管理者交接
@@ -94,7 +94,7 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 
 - 自動部署後再次以 Cloudflare API 比對各自 D1 UUID、R2 bucket 與 STATIC_CONTENT 綁定。Staging workers.dev 開啟，Production 關閉，兩邊版本預覽關閉，均無本機 AUTH 旗標或 Images 模擬綁定。
 - Staging HTTP smoke 已確認 health 與公開店員查詢 200、未知 API 404、錯誤方法 405 並附 `Allow: GET, HEAD`、登入與圖片寫入 503。Chromium 直接開啟 `/about` 可顯示「關於本院」。一般 fetch 的 `/about` 回 404，符合只為瀏覽器導覽提供 SPA fallback 的既有契約。
-- Production 目前無公開路由，首輪驗收範圍為雲端檢查、部署與綁定，HTTP smoke 仍待入口核准。託管 KDF、安全轉碼、正式排程與 Token 最小權限仍保留待驗證／待處理狀態。
+- Production 在首輪分支驗收時無公開路由，當時驗收範圍為雲端檢查、部署與綁定。本輪自訂網域 HTTP smoke 結果見下節。託管 KDF、安全轉碼、正式排程與 Token 最小權限仍保留待驗證／待處理狀態。
 
 [Workers Builds 設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
 
@@ -105,6 +105,9 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 - `scripts/cloudflare-config.mjs` 將各自的 hostname 以 `routes`、`custom_domain: true` 寫入生成的 hosted 設定，讓 Git 自動部署持續管理路由。
 - 保留 Staging 既有 workers.dev 入口。Production workers.dev 及兩邊版本預覽沿用關閉設定。
 - Custom Domains 由 Cloudflare 管理 DNS 與憑證。只更新 Worker 的路由配置，不新增遠端 migration 或資料寫入步驟。
-- 本輪自訂網域建置、TLS 與 HTTP smoke 驗證中。AUTH、安全圖片轉碼及正式排程仍依原有驗收閘門。
+- 自訂網域已經由 dev／main 各自的自動部署建立，對應版本前綴為 `237febd4`／`9775fe2b`（commit `ab539a9`）。DNS 記錄頁已實際顯示兩筆 Worker 記錄，分別指向 oborozuki-staging 與 oborozuki-production。
+- 兩個 hostname 均通過正常 TLS 憑證驗證的 HTTPS 請求，首頁、health、公開店員 API 回 200，未知 API 回 404，錯誤方法回 405 並附 `Allow: GET, HEAD`。兩邊 Chromium 直接開啟 `/about` 均正常顯示頁面。
+- 已透過 Cloudflare API 比對 Custom Domain → Worker → D1／R2 的對應，兩環境均通過。登入與圖片寫入回 503，託管 AUTH、安全圖片轉碼與正式排程仍依原有驗收閘門。
+- 本輪為配置、API smoke 與瀏覽器導覽驗證，本機 ci:check 通過 lint、typecheck、12 項測試及 build；完整 E2E 沿用前次 4 項通過紀錄，本輪未重跑。
 
 [Custom Domains 官方設定](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)

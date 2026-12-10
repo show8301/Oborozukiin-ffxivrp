@@ -97,3 +97,4 @@ Cloudflare Vite Plugin 2.x 改讀 `cloudflare.config.ts`。本機採用 1.x，�
 - [C] 2026-12-10 店方授權使用帳號已購買的 oborozuki-in.net 綁定測試與正式環境。
 - 本輪實作選擇 Production 使用 oborozuki-in.net，Staging 使用 dev.oborozuki-in.net。生成的 Wrangler 設定以 Custom Domains 宣告路由，讓後續 Git 部署持續管理。
 - TLS、HTTP 與環境綁定驗收進度見[部署文件](DEPLOYMENT.md)，T08／T10 未驗證功能仍保留閘門。
+- 兩環境 Custom Domains 自動部署已通過，DNS Worker 記錄及 HTTPS/API/瀏覽器深連結均已實測，Cloudflare API 已比對各自 Worker 與 D1／R2。正式入口已可公開存取，登入與圖片上傳仍回 503，待原安全閘門通過。
