@@ -78,4 +78,12 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 - 自動流程僅部署程式與靜態資源。新 migration 需另依目標環境核准、備份、執行及驗證，採與舊版程式相容的變更順序。程式回滾不會還原 D1 schema 或 R2 物件。
 - AUTH 與圖片上傳的正式啟用仍受 T08／T10 驗收閘門控制。CI 通過不能取代實際託管 KDF、安全轉碼 CPU／記憶體與完整流程驗證。
 
-建置連接與首輪雲端驗收狀態待本次設定後記錄。[Workers Builds 設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+### 分支設定驗證進度
+
+- main、dev 已從共同初始 commit `78618fd` 建立並推送至 GitHub，各自追蹤 origin 同名分支。
+- 本機 `npm run ci:check` 已通過 lint、typecheck、12 項測試及 build。
+- 本機 Chromium E2E 重跑 4 項全數通過。首輪因缺少 lockfile 對應瀏覽器而失敗，安裝該版本 Chromium 後已排除。
+- Workers Builds **尚未連接、尚未驗證自動部署**。目前既有 Cloudflare GitHub App 僅授權其他兩個儲存庫，選單找不到本專案。擴充安裝授權時，GitHub 顯示 Confirm access，需由帳號持有人完成 GitHub Mobile 或密碼身分確認，並將 `show8301/Oborozukiin-ffxivrp` 加入該 App 的選定儲存庫。
+- 授權完成後依上表連接兩個 Worker，關閉預覽建置，核對使用的建置 token 範圍，觀察兩條分支首輪雲端檢查與部署。仍需驗證 dev 推送僅影響 Staging、main 推送僅影響 Production，以及部署後 D1／R2 綁定。
+
+[Workers Builds 設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
