@@ -90,3 +90,4 @@ Cloudflare Vite Plugin 2.x 改讀 `cloudflare.config.ts`。本機採用 1.x，�
 - [C] 2026-12-10 店方指定 dev 作為測試分支、main 作為正式分支，兩者均啟用自動部署，取代先前 develop 候選名稱及逐次手動正式部署建議。
 - 採 Cloudflare Workers Builds，各 Worker 僅監聽對應分支。先依 lockfile 安裝，再通過 lint、typecheck、Vitest 及 build 才部署。其他分支不建立預覽環境。
 - 部署沿用各環境既有 D1／R2。新遠端 migration 另依目標核准，不由每次 push 自動套用。T08／T10 未驗證項目維持待驗證。設定及首輪驗收見[部署文件](DEPLOYMENT.md)。
+- 2026-12-10 店方完成 GitHub App 儲存庫授權，並手動連接兩環境及建立分開的建置 Token。實際分別推送 dev、main，兩邊均完成雲端檢查與自動部署，且只更新對應 Worker。已重查 D1／R2 綁定與預覽關閉狀態，Staging 公開 API 及瀏覽器深連結驗證通過。Production HTTP 驗證仍受公開入口核准限制，建置 Token 預設權限較廣，最小權限調整待處理。

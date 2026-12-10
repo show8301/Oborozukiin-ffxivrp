@@ -85,6 +85,15 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 - 本機 Chromium E2E 重跑 4 項全數通過。首輪因缺少 lockfile 對應瀏覽器而失敗，安裝該版本 Chromium 後已排除。
 - 店方已手動授權 GitHub App 存取本專案，並於兩個 Worker 完成連線。已核對同一儲存庫、dev／main 分支、上表組建及部署命令，兩邊預覽分支建置均關閉。
 - 兩邊分別使用店方手動建立的 `oborozuki-staging-builds`、`oborozuki-production-builds`。目前為 Cloudflare 自動產生的使用者建置 Token，其帳號層級預設權限超出單一 Worker 部署需求。最小權限調整仍待處理，憑證值不寫入版本庫或文件。
-- 首輪 Git push 觸發與雲端部署驗證中。仍需確認 dev 推送僅影響 Staging、main 推送僅影響 Production，以及部署後 D1／R2 綁定。
+- 首輪 Git push 自動部署已通過。先推送 dev，確認只有 Staging 建置並更新版本；再將相同 commit `751203c` fast-forward 至 main，確認只有 Production 建置並更新版本。兩環境雲端建置均成功完成 `npm ci`、lint、typecheck、Vitest 及 build，再執行各自的部署命令。
+
+| 環境 | 首輪自動建置 ID | 部署版本 |
+|---|---|---|
+| Staging／dev | `c39e103e-180b-4c4c-9a57-530dc3a432a7` | `ae12b9f7-6c15-4405-81c3-c984acc8798f` |
+| Production／main | `2cb265ab`（儀表板顯示前綴） | `eae1d556-2324-446d-b1aa-6f5ba686e642` |
+
+- 自動部署後再次以 Cloudflare API 比對各自 D1 UUID、R2 bucket 與 STATIC_CONTENT 綁定。Staging workers.dev 開啟，Production 關閉，兩邊版本預覽關閉，均無本機 AUTH 旗標或 Images 模擬綁定。
+- Staging HTTP smoke 已確認 health 與公開店員查詢 200、未知 API 404、錯誤方法 405 並附 `Allow: GET, HEAD`、登入與圖片寫入 503。Chromium 直接開啟 `/about` 可顯示「關於本院」。一般 fetch 的 `/about` 回 404，符合只為瀏覽器導覽提供 SPA fallback 的既有契約。
+- Production 目前無公開路由，首輪驗收範圍為雲端檢查、部署與綁定，HTTP smoke 仍待入口核准。託管 KDF、安全轉碼、正式排程與 Token 最小權限仍保留待驗證／待處理狀態。
 
 [Workers Builds 設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
