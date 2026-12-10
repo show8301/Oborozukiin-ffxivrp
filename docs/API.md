@@ -1,0 +1,99 @@
+# API 與權限草案
+
+同源 `/api`，JSON，CSV 與圖片為例外。階段 2 採路由專用驗證。服務端從 session 取得 actor，不接受 client 自稱身份。以下 endpoint 為候選，需按 SRS 定案。P=公開、U=已登入、S=STAFF 且有本人資料、O=POS_OPERATOR 或 ADMIN、A=ADMIN。角色疊加。
+
+| Method & Path（/api 下） | 權限 | 用途 |
+|---|---|---|
+| POST /auth/login | P | 帳密登入、建立 session |
+| POST /auth/logout | U | 撤銷 session |
+| GET /auth/me | U | 本人角色、強制改密碼標記 |
+| POST /auth/change-password | U | 改密碼，首次登入可用 |
+| GET /public/staff | P | 在職公開店員分組 |
+| GET /public/staff/:id | P | 公開個人資料 |
+| GET /public/menu | P | 公開分類與商品 |
+| GET /public/rankings | P | 本月消費榜，快取 300s |
+| GET /public/next-business-date | P | 最近未開始的已確認日期（邊界 P） |
+| GET /media/:id | P/U | 使用公開可引用的媒體 ID 查 D1，依目前公開狀態及資源權限返回圖片 |
+| GET/PATCH /staff-portal/profile | S | 本人可編輯欄位 |
+| POST /staff-portal/photos | S | 上傳本人照片 |
+| DELETE /staff-portal/photos/:id | S | 移除本人照片 |
+| GET /staff-portal/schedules | S | 營業日期及出勤矩陣 |
+| PUT /staff-portal/schedules/:id/availability | S | 本人回覆或修改 |
+| GET/POST /pos/customers | O | 搜尋/新增客人 |
+| GET /pos/menu | O | 可點餐商品及內部資料 |
+| GET/POST /pos/orders | O | 未結帳列表/建立 |
+| GET /pos/orders/:id | O | 明細 |
+| PATCH /pos/orders/:id | O | 整單備註或明細變更（版本控制） |
+| POST /pos/orders/:id/items | O | 追加明細（歸屬 TBD） |
+| PATCH/DELETE /pos/orders/:id/items/:itemId | O | 修改數量/移除 |
+| POST /pos/orders/:id/complete | O | 確認 version、expectedTotal 後結帳 |
+| POST /pos/orders/:id/cancel | O | 取消 OPEN |
+| GET/POST /admin/staff | A | 列表/新增 |
+| PATCH /admin/staff/:id | A | 編輯/離職/公開 |
+| GET/POST /admin/users | A | 帳號管理 |
+| PATCH /admin/users/:id | A | 啟停、角色綁定 |
+| POST /admin/users/:id/reset-password | A | 重設及撤銷 session |
+| GET/POST /admin/menu/categories | A | 分類管理 |
+| PATCH /admin/menu/categories/:id | A | 分類更新 |
+| GET/POST /admin/menu/items | A | 商品管理 |
+| PATCH /admin/menu/items/:id | A | 商品更新 |
+| POST /admin/media | A | 管理圖片上傳 |
+| GET /admin/orders | A | 查詢＋摘要 |
+| GET /admin/orders/export | A | 相同條件 CSV |
+| GET /admin/orders/:id | A | 歷史訂單詳細 |
+| POST /admin/orders/:id/void | A | 作廢，原因必填 |
+| GET /admin/customers/:id/history | A | 客人歷史及累計 |
+| PATCH /admin/customers/:id/ranking-visibility | A | 隱藏/公開排行 |
+| GET/POST /admin/schedules | A | 歷史/批次新增日期 |
+| PATCH /admin/schedules/:id | A | 更新候選日期（規則 TBD） |
+| PUT /admin/schedules/:id/availability/:staffId | A | 代填及稽核 |
+| POST /admin/schedules/:id/confirm | A | 確認營業 |
+| POST /admin/schedules/:id/cancel | A | 取消並稽核 |
+| GET /admin/payroll/status | A | 公式未定時僅回狀態，不回虛構薪資 |
+
+薪資 future endpoints：`/admin/payroll/batches`、`/:id/preview`、`/:id/finalize`、`/:id/payments`，T01–T04 未決前不開放有副作用操作。不要讓 placeholder 回傳假成功。
+
+## 合約慣例
+成功 `{data: ..., meta?: ...}`；錯誤 `{error:{code,message,requestId,details?}}`。200/201/204、400 無效請求、401 未登入、403 無權限、404 不存在/隱藏資源、409 狀態衝突、429 限流、500 通用錯誤。驗證失敗不回堆疊。所有 mutation 使用 CSRF 防護。首次改密碼前僅允許 me/logout/change-password。
+
+階段 1 的 `GET /api/health` 回傳 `200` 與 `{"data":{"status":"ok"}}`。此路由驗證 Worker 可回應，無需讀取 D1 或 R2。未知 API 回傳 JSON 404，API 回應使用 `Cache-Control: no-store`。
+
+列表 `page`、`pageSize`（候選最大 100）、固定白名單排序；消費查詢 `orderNo,characterName,worldId,from,to,dateField=created|completed,status`。日期輸入以台灣本地日轉 UTC 半開區間；摘要以全部篩選結果的 COMPLETED 計算，不受分頁。CSV 同條件，安全編碼與串流/容量上限待 POC。
+
+## DTO 示例（非正式 schema）
+```ts
+type OrderStatus = 'OPEN' | 'COMPLETED' | 'CANCELLED' | 'VOIDED';
+type Availability = 'AVAILABLE' | 'TENTATIVE' | 'UNAVAILABLE';
+type AddItem = { menuItemId: string; quantity: number; version: number }; // 業績歸屬待定
+ type CompleteOrder = { version: number; expectedTotal: number }; // 不以此金額入帳
+```
+Public DTO 明確 allowlist，禁止回傳帳密、內部備註、客人 ID 或完整歷史消費、出勤調查、薪資；圖片存取亦遵循公開狀態。所有寫入與查詢權限需有負面測試。
+
+## 階段 2 共用 API 合約
+
+保留既有成功 `{data, meta?}` 與失敗 `{error:{code,message,requestId,details?}}`。每個進 API 的請求由 Worker 產生一次 request ID，同一 ID 用於 `X-Request-Id` 回應 header、錯誤 envelope 與安全日誌。客戶端判斷使用穩定的 `code`，`message` 可在地化。驗證 `details` 僅公開允許清單的 `fields: [{path, code}]`，不回原始輸入、堆疊、SQL、Cookie 或密碼。中央錯誤處理負責映射領域錯誤，預期的儲存暫時性錯誤與未預期錯誤分別處理。
+
+| HTTP | 候選 Error Code／用途 |
+|---|---|
+| 200 / 201 | 查閱或更新回傳 DTO，新增回 201 並在可查回時提供 Location。JSON 明示 Content-Type。 |
+| 204 | 成功且無 payload，例如登出，省略 envelope。 |
+| 400 | `VALIDATION_FAILED`（body/query/path）、`MALFORMED_JSON`。 |
+| 401 | `UNAUTHENTICATED`（缺 Session、無效、過期、撤銷、停用），登入統一用 `INVALID_CREDENTIALS`，勿揭露帳號是否存在。 |
+| 403 | `FORBIDDEN`、`PASSWORD_CHANGE_REQUIRED`、`CSRF_REJECTED`。需隱藏資源存在性時採 404。 |
+| 404 | `NOT_FOUND`（無路由、資源遺失或不可探知的隱藏資源）。 |
+| 405 | `METHOD_NOT_ALLOWED` 加 Allow header，適用已註冊路徑。POST health 回 405 與 `Allow: GET, HEAD`，未註冊路徑回 404。 |
+| 409 | `CONFLICT`（重複帳號或衝突更新）、`LAST_ADMIN`、`PHOTO_LIMIT_REACHED`。衝突後由 UI 重新取得最新狀態。 |
+| 413 / 415 | `PAYLOAD_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE`。 |
+| 429 | `RATE_LIMITED`，可估算重試時間時附 Retry-After。 |
+| 500 / 503 | `INTERNAL_ERROR`、`SERVICE_UNAVAILABLE`。後者留給確認為暫時的依賴故障或受控停用。 |
+
+Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外來 Origin，再依路由授權處理細節。串流累計實際 bytes，即使無 Content-Length 也受限。嚴格寫入 schema 拒絕未知欄位，路徑／query 轉型需顯式且有界限，PATCH 區分欄位省略與清除。Zod 為候選，尚未安裝。業務不變量由 service／D1 強制，公開 DTO 逐欄選取，shared schema 不帶伺服器秘密。
+
+同源 API 預設 `Cache-Control: no-store`。若未來啟用已確認的排行榜五分鐘快取，需先驗證隱藏及作廢失效，且限公開排行榜流程。圖片成功回應是受控 binary、CSV 成功回應是匯出串流，失敗維持 JSON。媒體路徑的識別碼與上傳／刪除授權見[媒體設計](MEDIA.md)。
+
+### 階段 2 本機端點
+
+- AUTH 支援 `POST /auth/login`、`GET /auth/me`、`POST /auth/logout` 及 `POST /auth/change-password`。改密碼成功回 204、清除 Session，使用者重新登入。ADMIN 可列出／建立帳號、修改角色及綁定、停用與重設密碼。
+- `GET /public/staff` 回職位分組映射，`GET /public/staff/:id` 回在職且公開的 DTO。本人透過 `GET/PATCH /staff-portal/profile` 維護介紹、關鍵詞、服務與 RP 程度。ADMIN 透過 `/admin/staff` 建立／列出，透過 `/admin/staff/:id` 讀取／更新，寫入離職時同步撤銷 Session。
+- `PUT/DELETE /staff-portal/avatar` 與 `POST /staff-portal/photos`、`DELETE /staff-portal/photos/:photoId` 管理本人圖片。ADMIN 使用 `/admin/staff/:id` 下同樣的子路徑。上傳 body 為原始圖片 bytes，Content-Type 為來源格式。可傳 UUID 格式 `Idempotency-Key` 重試同一圖片操作。回傳媒體 ID 並經 `/api/media/:id` 讀取。
+- 驗證與 write API 目前只在 loopback 本機開啟。非 loopback 回 503，正式 AUTH 與圖片上傳仍待雲端驗證。

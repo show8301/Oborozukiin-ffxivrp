@@ -1,0 +1,62 @@
+import { Hono } from "hono";
+import { TrieRouter } from "hono/router/trie-router";
+import { ApiError, apiHeaders, errorResponse } from "./http/api";
+import type { AppEnv } from "./http/api";
+import { accountRoutes, authRoutes } from "./modules/auth/routes";
+import { healthRoutes } from "./modules/health/routes";
+import { adminMediaRoutes, mediaRoutes, ownMediaRoutes } from "./modules/media/routes";
+import { cleanupMedia } from "./modules/media/service";
+import { adminStaffRoutes, ownStaffRoutes, publicStaffRoutes } from "./modules/staff/routes";
+
+export const app = new Hono<AppEnv>();
+app.use("/api/*", apiHeaders);
+app.route("/api/health", healthRoutes);
+app.route("/api/auth", authRoutes);
+app.route("/api/admin/users", accountRoutes);
+app.route("/api/public/staff", publicStaffRoutes);
+app.route("/api/admin/staff", adminStaffRoutes);
+app.route("/api/admin/staff", adminMediaRoutes);
+app.route("/api/staff-portal", ownStaffRoutes);
+app.route("/api/staff-portal", ownMediaRoutes);
+app.route("/api/media", mediaRoutes);
+
+const methods = new TrieRouter<string>();
+for (const { method, path } of app.routes) {
+  if (method !== "ALL") methods.add("ALL", path, method);
+}
+
+app.notFound((context) => {
+  const { method, path } = context.req;
+  if (path === "/api" || path.startsWith("/api/")) {
+    const allow = new Set(methods.match("GET", path)[0].map(([registered]) => registered));
+    if (allow.has("GET")) allow.add("HEAD");
+    if (allow.size > 0 && !allow.has(method)) {
+      context.header("Allow", [...allow].sort().join(", "));
+      return errorResponse(context, new ApiError("METHOD_NOT_ALLOWED"));
+    }
+    return errorResponse(context, new ApiError("NOT_FOUND"));
+  }
+
+  const fetchMode = context.req.header("Sec-Fetch-Mode");
+  const isNavigation = fetchMode === "navigate" ||
+    (fetchMode === undefined && context.req.header("Accept")?.includes("text/html"));
+  if ((method === "GET" || method === "HEAD") && isNavigation && !path.startsWith("/assets/")) {
+    return context.env.STATIC_CONTENT.fetch(new URL("/", context.req.url), { method });
+  }
+  return context.text("找不到此資源", 404);
+});
+
+app.onError((error, context) => {
+  if (error instanceof ApiError) return errorResponse(context, error);
+  console.error("API request failed", { requestId: context.get("requestId") });
+  return errorResponse(context, new ApiError("INTERNAL_ERROR"));
+});
+
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: WorkerEnv) {
+    if (env.LOCAL_PHASE_TWO !== "enabled") return;
+    const result = await cleanupMedia(env.DB, env.ASSETS_BUCKET);
+    console.info("Local media cleanup", result);
+  },
+};

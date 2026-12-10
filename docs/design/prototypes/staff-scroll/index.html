@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>朧月館｜店員介紹</title>
+    <link rel="stylesheet" href="./style.css">
+    <script defer src="./staff-scroll.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="brand">
+        <img src="./brand.webp" alt="朧月館" width="190" height="39">
+      </header>
+      <div class="banner">
+        <h1>店員介紹</h1>
+      </div>
+      <div class="content">
+        <section class="staff-picker" aria-label="店員名單">
+          <button type="button" id="scroll-toggle" aria-expanded="false" aria-controls="staff-list">
+            <span id="toggle-label">選擇店員</span>
+          </button>
+          <div class="scroll" id="staff-list" aria-hidden="true" inert>
+            <div class="scroll-track">
+              <div class="scroll-window">
+                <div class="scroll-paper" id="staff-groups"></div>
+              </div>
+            </div>
+            <div class="scroll-roller" aria-hidden="true"></div>
+          </div>
+        </section>
+        <article class="profile" aria-labelledby="staff-name">
+          <figure class="portrait">
+            <img id="staff-photo" src="./staff-a.webp" alt="角色示意 A 的形象照" width="337" height="393">
+            <figcaption>設計示意</figcaption>
+          </figure>
+          <h2 id="staff-name">角色示意 A</h2>
+          <p class="role" id="staff-role">經理</p>
+          <section class="profile-section">
+            <h3>個人簡介</h3>
+            <p id="staff-bio">喜歡在紙門邊留一盞燈，等來客慢慢入座。</p>
+          </section>
+          <section class="profile-section">
+            <h3>擅長服務</h3>
+            <p id="staff-service">迎賓接待 · 輕 RP</p>
+          </section>
+          <section class="profile-section">
+            <h3>相簿</h3>
+            <div class="gallery">
+              <img src="./lantern.webp" alt="木廊上的紙燈" loading="lazy" width="367" height="169">
+              <img src="./tatami.webp" alt="能望見月亮的榻榻米茶席" loading="lazy" width="344" height="169">
+            </div>
+          </section>
+        </article>
+        <p id="staff-status" class="visually-hidden" role="status"></p>
+      </div>
+    </main>
+  </body>
+</html>

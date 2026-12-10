@@ -1,0 +1,93 @@
+# D1 資料庫設計草案（非 migration）
+
+以下欄位為候選邏輯模型。AUTH、STF、Media 的第一批 migration 設計見本節後方，需先通過相關審查閘門。POS 業績與 PAY schema 仍依賴 SRS T01–T04，MENU 計佣屬性依賴 T02。SQLite/D1；ID 建議 UUID TEXT，金額 INTEGER Gil，UTC 時間統一 INTEGER epoch milliseconds；布林值 0/1；必要欄位 NOT NULL、外鍵與 CHECK。所有金額計算需檢查 JS 安全整數範圍及乘加溢位。
+
+| Table | 候選欄位（除 id 外） | 約束與用途 |
+|---|---|---|
+| users | username, password_hash, staff_id nullable, is_active, must_change_password, created_at, updated_at | username canonical unique；staff_id unique nullable |
+| roles | code, name | code unique，固定 STAFF/POS_OPERATOR/ADMIN |
+| user_roles | user_id, role_id | composite PK |
+| sessions | user_id, token_hash, created_at, expires_at, revoked_at | token_hash unique；user_id index |
+| staff_profiles | character_name, nickname, position, avatar_key, introduction, keywords_json, services_json, rp_levels_json, sort_order, is_public, employment_status | position enum；標籤 JSON 經 schema 驗證 |
+| staff_photos | staff_id, object_key, sort_order | 外鍵；最多 5 張須防併發 |
+| worlds | name, is_active | unique name；官方清單來源待核准 |
+| customers | character_name, normalized_name, world_id, hide_ranking, created_at | unique(world_id, normalized_name)；改名/轉服政策 TBD |
+| menu_categories | name, sort_order, is_active | name unique（規則待核准） |
+| menu_items | category_id, name, description, image_key, price, sort_order, is_active, is_public, game_item_name, internal_note, is_limited, is_recommended | price>=0；歷史引用不得刪除 |
+| orders | customer_id, status, total_amount, note, created_by, created_at, completed_by, completed_at, cancelled_by, cancelled_at, voided_by, voided_at, void_reason, version | 狀態及金額 CHECK；唯一 OPEN |
+| order_items | order_id, menu_item_id, item_name_snapshot, unit_price, quantity | quantity>0；業績欄位待 T02 |
+| business_dates | business_date, starts_at, ends_at, response_deadline, status, created_by, decided_by, decided_at, version | ends_at>starts_at；一日一場為候選，非已確認限制 |
+| staff_availabilities | staff_id, business_date_id, availability, note, updated_by, updated_at | unique(staff_id,business_date_id) |
+| audit_events | actor_user_id, action, entity_type, entity_id, occurred_at, change_json | 禁止存密碼、token、非必要薪資敏感資訊 |
+| ranking_revision | scope, revision | 候選：快取版本控制，隱藏/作廢同批更新 |
+
+共通 created_at/updated_at 視需求補充。歷史關聯採 RESTRICT 或軟停用，不 cascade 刪除交易。無必要不建立 ranks、inventory、attendance、group_orders。
+
+## 階段 2 首批本機 Migration
+
+已新增 `0001_staff_auth.sql` 和 `0002_staff_media.sql`。沿用參數化 SQL 與 D1 原生 binding。使用 `npm run db:migrate:local` 套用，正式 migration 未執行。下表說明欄位與約束的設計來源。
+
+| 候選 Migration | 資料表與約束 |
+|---|---|
+| `0001_staff_and_auth.sql` | 先建 `staff_profiles`，包含已確認的文字欄位、職位、標籤、排序與公開／在職狀態。四職位與狀態用 CHECK，標籤型態及值由 service 驗證，提供公開查詢索引 `(employment_status, is_public, position, sort_order, id)`。圖像關聯由下一批加入。 |
+| 同批帳號及授權 | `users` 保留顯示帳號與 `username_key UNIQUE NOT NULL`，正規化規則待核准。帳號各可綁零或一位店員，`staff_id UNIQUE NULL` 外鍵 RESTRICT，店員資料可先建立。加入 `password_hash` 版本化格式、`credential_version`、`is_active`、`must_change_password` 與 UTC 時戳。店內職位與系統角色分開。已以 migration 種入 `roles(code PK, …)`，透過 `user_roles(user_id, role_code)` 複合主鍵形成多對多，另建 `(role_code, user_id)` 索引供角色管理與最後 ADMIN 檢查。 |
+| 同批 Session 及稽核 | 一帳號可有多個 `sessions`。存 `id`、`user_id` 外鍵、`token_hash UNIQUE`、建立時憑證版本、`created_at`、`expires_at`、`revoked_at`，檢查時間順序。對 `(user_id, revoked_at)`、`expires_at` 建索引，以撤銷和預留後續保留期清理。`audit_events` 採允許清單記錄 actor、事件、目標、request ID 與 UTC 時間。bootstrap 完成標記用單列約束，維運操作可記系統行為人。保留期與稽核可見範圍待核准。 |
+| `0002_staff_media.sql` | 候選 `media_objects` 記不可變物件 ID/key、店員 owner、經驗證的 MIME／大小／尺寸、上傳狀態與清理狀態。`staff_image_slots` 使用 `PRIMARY KEY(staff_id, slot)` 與 `CHECK(slot BETWEEN 0 AND 5)`，0 表形象照、1–5 表相簿，DB 結構強制五張上限。以複合 FK 查核媒體與插槽同屬店員，媒體 ID 唯一避免重用。對待清理狀態與時間建索引。此關聯取代上方候選表的 `avatar_key`／`staff_photos` 直接存 key 方案，避免雙份引用。T08 圖片政策已核准，雲端轉碼及用量仍待驗證。[媒體設計](MEDIA.md) |
+
+### 原子操作與重放驗收
+
+- 帳號建立、角色配置、離職／停用、重設、首次改密碼與稽核依操作合併到已證實原子的 D1 寫入。角色權限、Session 狀態、憑證版本與目標版本在寫入時重驗。條件更新若傳回零筆，D1 不會自動將批次視為失敗。後續語句必須隨操作成功受同一條件約束，或採 trigger／約束使衝突回滾。驗證正確密碼與寫入間發生重設時，禁止用已換掉的憑證完成登入。[D1 Batch API](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)
+- 離職需同時關閉公開存取、停用已綁定帳號、撤銷 Session 及寫稽核。禁止先提交一部分再依靠非同步補寫。角色移除、停用與離職可能同時觸發最後 ADMIN 保護，核准交接／緊急離職的優先序後才落地約束。
+- 第一批 migration 驗收需在全新本機庫與既有的前一版 schema 重放，同版再次執行不重複套用。驗證唯一鍵、外鍵、刪除限制、憑證版本競爭、會出現零筆更新的寫入、最後 ADMIN 及五張相簿並發。固定角色碼可種入，帳密與正式店員資料由獨立流程建立。Staging 重放與備份復原另待授權。
+
+## ERD
+```mermaid
+erDiagram
+ STAFF_PROFILES o|--o| USERS : binds
+ USERS ||--o{ SESSIONS : authenticates
+ USERS ||--o{ USER_ROLES : holds
+ ROLES ||--o{ USER_ROLES : grants
+ STAFF_PROFILES ||--o{ STAFF_PHOTOS : owns
+ WORLDS ||--o{ CUSTOMERS : identifies
+ CUSTOMERS ||--o{ ORDERS : places
+ ORDERS ||--o{ ORDER_ITEMS : contains
+ MENU_ITEMS ||--o{ ORDER_ITEMS : snapshot
+ MENU_CATEGORIES ||--o{ MENU_ITEMS : groups
+ STAFF_PROFILES ||--o{ STAFF_AVAILABILITIES : replies
+ BUSINESS_DATES ||--o{ STAFF_AVAILABILITIES : collects
+```
+
+## 重要約束與索引
+```sql
+-- 示意，不是可直接執行的完整 migration
+CREATE UNIQUE INDEX ux_orders_one_open ON orders(customer_id) WHERE status = 'OPEN';
+CREATE INDEX ix_orders_status_completed ON orders(status, completed_at, customer_id);
+CREATE INDEX ix_orders_created ON orders(created_at);
+CREATE INDEX ix_orders_customer_created ON orders(customer_id, created_at);
+CREATE INDEX ix_order_items_order ON order_items(order_id);
+CREATE UNIQUE INDEX ux_availability ON staff_availabilities(business_date_id, staff_id);
+CREATE INDEX ix_business_dates_status_starts ON business_dates(status, starts_at);
+```
+依實際查詢 EXPLAIN QUERY PLAN 調整；避免全表 scan 消耗 D1 額度。明細合併鍵 T02 未定：如果單店員歸屬核准，為 order_id/menu_item_id/unit_price/attributed_staff_id，注意 NULL 唯一索引語義（可用分開的 partial indexes）。若多人分配需另表並定義金額不重複計算。
+
+## 原子性與併發
+- 建單由 partial unique index 強制，衝突回傳已有訂單或 409。
+- 修改明細/結帳/取消以 OPEN + version CAS 防覆蓋；D1 batch 內每個 dependent statement 必須受同一操作成功條件約束，不能只因前一 SQL 影響 0 rows 就假設整批 rollback。可用約束、trigger、操作 token 或單一 SQL 設計，實作前驗證。
+- 結帳以伺服器端當前明細總額及確認版本檢查；若金額已改變回 409 並重新確認。狀態轉換與金額、操作者、時間、必要稽核同原子單位。重試無重複交易。
+- 出勤回覆及營業決策亦需條件更新，避免確認後仍被店員寫入；離職/撤銷 session、作廢/排名版本更新需一致。
+- R2 檔案先上傳並驗證，成功後更新 D1；舊物件移除失敗可重試，禁止先刪仍被引用的圖片。
+
+## 排名
+按台灣月份轉換 UTC 半開區間 [start,end)，有效 COMPLETED；隱藏者排除後聚合 SUM(total_amount)，SQL RANK() 按總額降冪；展示順序可用 customer_id 次排序（不影響名次）。TOP10 邊界 T05 待定。
+
+## 薪資預留（不得產生正式 migration 直到必要決策確認）
+| 候選表 | 資料 |
+|---|---|
+| payroll_batches | 結算營業區間/候選 business_date_id、狀態、公式版本、結算人及時間、快照總額 |
+| payroll_details | batch_id/staff_id、職位快照、人工工時（建議分鐘整數）、時薪、比例、業績、底薪、分潤、應發金額、來源及算法版本 |
+| payroll_sources | detail_id、訂單明細或業績分配來源、有效業績快照；防重複結算依 T03 |
+| payroll_payments | detail_id、發放金額、日期、操作者、備註/狀態；分次發放規則 T04 |
+
+確認後快照不可覆寫；已發放後的修正、作廢衝銷方式待客戶核准。不可從當前職位/價格重新推算歷史薪資。
+
+本機 migration 以 SQLite trigger 強制離職停用帳號、憑證版本／停用變更撤銷 Session、一般操作不得使最後 ADMIN 失權。緊急維運 CLI 記稽核後可停用。媒體插槽以複合 FK 保證同 owner，slot 0 為頭像，1–5 為相簿。七日保留在 D1 表示為可清除時間，物件刪除必須發生於解除引用之後。

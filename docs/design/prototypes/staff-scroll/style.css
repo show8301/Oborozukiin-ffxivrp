@@ -1,0 +1,252 @@
+:root {
+  color-scheme: light;
+  --night: #242b39;
+  --paper: #eee7d8;
+  --ink: #242b39;
+  --plum: #713e4b;
+  --sakura: #cba0aa;
+  --rule: #b19b88;
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: #171c28;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, ul { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+
+.page {
+  max-inline-size: 430px;
+  min-block-size: 100vh;
+  margin-inline: auto;
+  background: var(--paper) url("./washi.webp") center top / 390px auto repeat;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  block-size: 60px;
+  padding-inline: 16px;
+  background: #202638;
+}
+
+.brand img { display: block; inline-size: 190px; block-size: auto; }
+
+.banner {
+  display: grid;
+  align-items: center;
+  min-block-size: 146px;
+  padding: 16px 24px;
+  background: #222137 url("./moonlit-room.webp") 70% center / cover no-repeat;
+  box-shadow: inset 200px 0 90px -60px #15151dd9;
+  color: var(--paper);
+}
+
+h1, h2, h3 { font-family: var(--serif); }
+h1 {
+  width: fit-content;
+  padding-block-end: 8px;
+  border-block-end: 2px solid var(--sakura);
+  font-size: clamp(2rem, 10vw, 2.65rem);
+  line-height: 1.2;
+}
+
+.content { padding: 16px 20px 44px; }
+
+.staff-picker {
+  --roll-height: 52px;
+  --roll-open-scale: .72;
+  --roll-open-duration: 520ms;
+  --roll-close-duration: 420ms;
+  --roll-open-ease: cubic-bezier(.22, .66, .34, 1);
+  --roll-close-ease: cubic-bezier(.52, 0, .72, .98);
+  --scroll-body: url("./scroll-body.webp");
+  position: relative;
+  isolation: isolate;
+  margin-block-end: 16px;
+}
+
+#scroll-toggle {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: var(--roll-height);
+  padding: 8px clamp(24px, 9vw, 44px);
+  border: 0;
+  border-radius: 12px;
+  color: #452630;
+  background: transparent;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#scroll-toggle::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--scroll-body) center / 100% 100% no-repeat;
+  opacity: 0;
+  transform-origin: center bottom;
+  transition:
+    transform var(--roll-close-duration) var(--roll-close-ease),
+    opacity var(--roll-close-duration) ease;
+  content: "";
+}
+
+#scroll-toggle[aria-expanded="true"]::before {
+  opacity: 1;
+  transform: scaleY(var(--roll-open-scale));
+  transition:
+    transform var(--roll-open-duration) var(--roll-open-ease),
+    opacity 150ms ease;
+}
+
+#toggle-label {
+  transition: transform var(--roll-close-duration) var(--roll-close-ease);
+}
+
+[aria-expanded="true"] #toggle-label {
+  transform: translateY(4px);
+  transition: transform var(--roll-open-duration) var(--roll-open-ease);
+}
+
+.scroll-track {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--roll-close-duration) var(--roll-close-ease);
+}
+
+[aria-hidden="false"] .scroll-track {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--roll-open-duration) var(--roll-open-ease);
+}
+
+.scroll-window { min-block-size: 0; overflow: hidden; }
+
+.scroll-roller {
+  position: relative;
+  z-index: 1;
+  block-size: var(--roll-height);
+  margin-block-start: calc(-1 * var(--roll-height));
+  background: var(--scroll-body) center / 100% 100% no-repeat;
+  transform-origin: center bottom;
+  transition: transform var(--roll-close-duration) var(--roll-close-ease);
+  pointer-events: none;
+}
+
+[aria-hidden="false"] .scroll-roller {
+  transform: scaleY(var(--roll-open-scale));
+  transition: transform var(--roll-open-duration) var(--roll-open-ease);
+}
+
+.scroll-paper {
+  display: grid;
+  gap: 12px;
+  margin-inline: 22px;
+  padding: 14px 12px calc(14px + var(--roll-height) * var(--roll-open-scale));
+  border-inline: 1px solid #ad8b68;
+  background: #f6e6cf url("./washi.webp") center / cover;
+}
+
+.staff-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 6px;
+  color: #643644;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.staff-group h2::after {
+  flex: 1;
+  border-block-end: 1px solid #a28162;
+  content: "";
+}
+
+.staff-group ul { list-style: none; padding: 0; }
+
+.plaque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 11px;
+  border: 1px solid #9e7151;
+  border-radius: 3px;
+  background: #eed0a7 url("./wood.webp") center / 100% 100% no-repeat;
+  color: #271d19;
+  text-align: start;
+  font-weight: 650;
+}
+
+.plaque[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--plum); border-color: var(--plum); }
+.selected-label {
+  display: none;
+  flex: none;
+  border-radius: 2px;
+  padding: 2px 6px;
+  background: var(--plum);
+  color: #fff7eb;
+  font-size: .75rem;
+}
+.plaque[aria-pressed="true"] .selected-label { display: inline-block; }
+
+.portrait { position: relative; }
+.portrait img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1.19;
+  object-fit: cover;
+  object-position: center 35%;
+  background: #b5947e;
+}
+
+.portrait figcaption {
+  position: absolute;
+  inset: auto auto 8px 8px;
+  padding: 2px 6px;
+  color: #fff7eb;
+  background: #242131de;
+  font-size: .75rem;
+}
+
+.profile h2 { margin-block-start: 7px; font-size: 1.9rem; line-height: 1.25; }
+.role { padding-block: 3px 10px; border-block-end: 1px solid var(--rule); color: var(--plum); font-weight: 700; }
+.profile-section { margin-block-start: 14px; }
+.profile-section h3 { color: var(--plum); font-size: 1.15rem; }
+.profile-section p { margin-block-start: 4px; line-height: 1.65; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block-start: 8px; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; }
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #scroll-toggle::before,
+  #scroll-toggle[aria-expanded="true"]::before,
+  #toggle-label,
+  [aria-expanded="true"] #toggle-label,
+  .scroll-track,
+  .scroll-roller,
+  [aria-hidden="false"] .scroll-track,
+  [aria-hidden="false"] .scroll-roller { transition: none; }
+}

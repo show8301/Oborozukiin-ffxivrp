@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  color: #eee7d8;
+  background: #242b39;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+}
+
+nav,
+main {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+a:focus-visible {
+  outline: 2px solid #cba0aa;
+  outline-offset: 4px;
+}
+
+main {
+  padding-block: clamp(2rem, 9vw, 6rem);
+}
+
+.staff-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-block: 1.5rem;
+}
+
+.staff-form label {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.staff-form fieldset label,
+.staff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.staff-form input,
+.staff-form textarea,
+button {
+  font: inherit;
+  padding: 0.5rem;
+  min-width: 0;
+}
+
+.staff-form input[type="checkbox"] {
+  padding: 0;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.staff-grid img,
+.staff-avatar {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+}
+
+.staff-introduction {
+  white-space: pre-wrap;
+}

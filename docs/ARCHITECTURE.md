@@ -1,0 +1,53 @@
+# 技術架構草案
+
+## 選型（P，待正式核准）
+React + Vite + TypeScript、React Router、TanStack Query、Tailwind CSS + shadcn/ui、Hono、Zod、Drizzle ORM / D1、R2、Cloudflare Vite Plugin + Wrangler、Vitest + Playwright。單一 package，npm 與 lockfile 為建議；不混用 Next.js。SPA 為基線，無 SSR 需求已確認。GitHub / Workers Builds 為候選 CI/CD。
+
+階段 1 已採其中的 React、React Router、Vite、TypeScript、Hono、Cloudflare Vite Plugin 1.x、Wrangler、Vitest 與 Playwright 建立本機骨架。資料查詢、元件樣式、驗證與 ORM 套件留待有實際模組需求時評估。正式基線及實測版本見[決策紀錄](DECISIONS.md)。
+
+```mermaid
+flowchart TD
+ B[Browser] --> E[Cloudflare HTTPS / Worker]
+ E --> S[Static Assets React SPA]
+ E --> A[Hono API]
+ A --> M[Auth / domain services / repositories]
+ M --> D[(D1)]
+ M --> R[(R2)]
+```
+
+## 目錄
+```text
+src/
+  client/
+    pages/{public,staff-portal,pos,admin}/
+    layouts/
+    features/{auth,staff,menu,orders,customers,rankings,scheduling,payroll}/
+    components/
+    content/
+    styles/
+  server/
+    modules/{auth,staff,menu,orders,customers,rankings,scheduling,payroll,media}/
+    middleware/
+    db/
+    index.ts
+  shared/{schemas,types,constants}/
+public/
+migrations/
+tests/
+docs/
+```
+每個 server module 可含 routes/service/repository，薪資 calculator 獨立且未定案前不啟用。消費紀錄歸 Orders，不另造交易來源。Media 集中上傳與授權；固定美術素材走 static assets。Public、Staff Portal、POS、Admin 各自 layout，API 同源。
+
+階段 2 候選中，`auth` 管帳號憑證、Session 與角色，`staff` 管店員狀態與公開資料，`media` 管物件驗證、授權、引用及清理。離職由單一 use case 協調資料庫原子寫入。共用 HTTP contract 與 middleware 放 server 層，DTO 和可安全分享的 schema 放 shared 層。實際框架選型與模組交付順序見[階段 2 審查](STAGE2_REVIEW.md)。
+
+## 路由與部署
+`/`, `/about`, `/staff`, `/staff/:id`, `/menu`, `/rankings`, `/login`, `/staff-portal/*`, `/pos/*`, `/admin/*`, `/api/*`。SPA fallback 只對前端導航；未知 API 必須回 JSON 404，不可回 index.html。靜態檔案不得含私密資訊。受保護 API 不走公共 CDN cache。
+
+## 依賴及一致性
+Orders 使用 Customers/Menu；Rankings/Records 讀 Orders；Scheduling 使用 Staff；Payroll 讀 Orders/Staff，可能參照 Scheduling 但不把出勤意願當實際工時。避免循環依賴；跨模組透過 service contract。D1 原子 batch/條件更新需實測；不使用假設可用的長交易。R2 與 D1 不具跨資源原子性，設計失敗補償與孤兒清理。
+
+## 官方參考（2026-12-09 查閱）
+- https://developers.cloudflare.com/workers/vite-plugin/tutorial/
+- https://developers.cloudflare.com/workers/static-assets/
+- https://developers.cloudflare.com/workers/local-development/
+- https://developers.cloudflare.com/workers/platform/pricing/
