@@ -1,11 +1,11 @@
 # Cloudflare 部署草案
 
-正式站可使用單一自訂網域。網域與 DNS 待確認。
+店方已授權將既有 `oborozuki-in.net` 綁定兩環境。正式站使用根網域，測試站使用 dev 子網域，透過 Workers Custom Domains 管理 DNS 與 TLS。實際啟用進度見本文末節。
 | 環境 | 網址 | Worker | D1 | R2 |
 |---|---|---|---|---|
 | Local | localhost:5173 | Vite/workerd | local | local |
-| Staging | [測試站](https://oborozuki-staging.b27873027.workers.dev) | oborozuki-staging | oborozuki-staging | oborozuki-staging |
-| Production | 無公開路由 | oborozuki-production | oborozuki-production | oborozuki-production |
+| Staging | [測試站](https://dev.oborozuki-in.net) | oborozuki-staging | oborozuki-staging | oborozuki-staging |
+| Production | [正式站](https://oborozuki-in.net) | oborozuki-production | oborozuki-production | oborozuki-production |
 
 使用 Cloudflare Vite Plugin、Wrangler environment 及 custom domains；環境 bindings 使用同名 DB/ASSETS_BUCKET，資源 ID 不同；Secrets 每環境分開。Local 預設模擬，不得預設 remote。`wrangler.jsonc` 為輸入配置，Vite 可能產生 deployment config；以實際版本驗證環境選擇及部署命令，避免對錯誤 config deploy。禁止把 placeholder 當真實 ID。
 
@@ -47,7 +47,7 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 2. 執行 `npm run build`，用 `npm run cloudflare:config -- staging <account-id> <staging-d1-id>` 與對應的 `production` 指令生成兩份 Wrangler 設定。兩份設定都使用 `DB`、`ASSETS_BUCKET` 綁定名稱，並省略本機登入旗標與 Images 模擬綁定。產物位於 `dist/oborozuki_local/wrangler.<environment>.json`，重建後再生成。
 3. 一律明確指定生成的設定。以 `npx wrangler deploy --dry-run --config dist/oborozuki_local/wrangler.staging.json` 查核建置及綁定。接著以同一份設定執行 `npx wrangler d1 migrations list DB --remote --config <config>` 核對目標。空環境只套用版本庫 schema，不複製本機資料。
 4. 先部署測試 Worker 並驗證 `/api/health`、深連結、`/api/public/staff`、寫入閘門與綁定。測試站預設使用帳號既有的 `workers.dev` 網址。
-5. 正式 Worker 的配置關閉 `workers.dev` 和版本預覽，且無公開路由。自訂網域、DNS 及公開啟用另行確認。T08／T10 驗證完成前，兩環境均維持正式登入及圖片上傳關閉。
+5. 正式 Worker 的配置關閉 `workers.dev` 和版本預覽，公開入口使用下節核准的自訂網域。T08／T10 驗證完成前，兩環境均維持正式登入及圖片上傳關閉。
 
 [Wrangler 部署設定](https://developers.cloudflare.com/workers/wrangler/configuration/) · [R2 啟用條件](https://developers.cloudflare.com/r2/get-started/)
 
@@ -74,7 +74,7 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 
 - Node.js 版本由 `.node-version` 固定。`npm ci` 依 lockfile 安裝，`ci:check` 依序執行 lint、typecheck、Vitest（含本機 workerd／D1／R2）及 Vite build。任一步失敗即停止，無法進入部署。Chromium E2E 由本機執行，目前未納入 Workers Builds。
 - 關閉兩個 Worker 的預覽建置，避免其他分支部署或產生共用資料的 Preview。開發時由 dev 建立 feature 分支，完成後合併 dev 驗證，再將已驗收版本合併 main。
-- 部署命令使用版本庫中已驗證的帳號與各環境 D1 UUID，重新生成明確的 hosted Wrangler config，再以 strict 模式部署。每環境單一 Worker、獨立 D1 及私有 R2。Production 的網域入口依現有設定另行確認。
+- 部署命令使用版本庫中已驗證的帳號與各環境 D1 UUID，重新生成明確的 hosted Wrangler config，再以 strict 模式部署。每環境單一 Worker、獨立 D1 及私有 R2。Production 使用根網域入口，Staging 使用 dev 子網域。
 - 自動流程僅部署程式與靜態資源。新 migration 需另依目標環境核准、備份、執行及驗證，採與舊版程式相容的變更順序。程式回滾不會還原 D1 schema 或 R2 物件。
 - AUTH 與圖片上傳的正式啟用仍受 T08／T10 驗收閘門控制。CI 通過不能取代實際託管 KDF、安全轉碼 CPU／記憶體與完整流程驗證。
 
@@ -97,3 +97,14 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 - Production 目前無公開路由，首輪驗收範圍為雲端檢查、部署與綁定，HTTP smoke 仍待入口核准。託管 KDF、安全轉碼、正式排程與 Token 最小權限仍保留待驗證／待處理狀態。
 
 [Workers Builds 設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
+## 自訂網域綁定
+
+2026-12-10 店方授權使用已購買的 oborozuki-in.net。綁定前 DNS 記錄頁顯示 0 筆記錄。實作選擇根網域供 Production、dev 子網域供 Staging。
+
+- `scripts/cloudflare-config.mjs` 將各自的 hostname 以 `routes`、`custom_domain: true` 寫入生成的 hosted 設定，讓 Git 自動部署持續管理路由。
+- 保留 Staging 既有 workers.dev 入口。Production workers.dev 及兩邊版本預覽沿用關閉設定。
+- Custom Domains 由 Cloudflare 管理 DNS 與憑證。只更新 Worker 的路由配置，不新增遠端 migration 或資料寫入步驟。
+- 本輪自訂網域建置、TLS 與 HTTP smoke 驗證中。AUTH、安全圖片轉碼及正式排程仍依原有驗收閘門。
+
+[Custom Domains 官方設定](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)

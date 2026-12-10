@@ -46,6 +46,10 @@ async function prepareConfig() {
     no_bundle: true,
     workers_dev: environment === "staging",
     preview_urls: false,
+    routes: [{
+      pattern: environment === "staging" ? "dev.oborozuki-in.net" : "oborozuki-in.net",
+      custom_domain: true,
+    }],
     assets: {
       directory: "../client",
       binding: "STATIC_CONTENT",

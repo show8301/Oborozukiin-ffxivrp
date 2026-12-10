@@ -91,3 +91,9 @@ Cloudflare Vite Plugin 2.x 改讀 `cloudflare.config.ts`。本機採用 1.x，�
 - 採 Cloudflare Workers Builds，各 Worker 僅監聽對應分支。先依 lockfile 安裝，再通過 lint、typecheck、Vitest 及 build 才部署。其他分支不建立預覽環境。
 - 部署沿用各環境既有 D1／R2。新遠端 migration 另依目標核准，不由每次 push 自動套用。T08／T10 未驗證項目維持待驗證。設定及首輪驗收見[部署文件](DEPLOYMENT.md)。
 - 2026-12-10 店方完成 GitHub App 儲存庫授權，並手動連接兩環境及建立分開的建置 Token。實際分別推送 dev、main，兩邊均完成雲端檢查與自動部署，且只更新對應 Worker。已重查 D1／R2 綁定與預覽關閉狀態，Staging 公開 API 及瀏覽器深連結驗證通過。Production HTTP 驗證仍受公開入口核准限制，建置 Token 預設權限較廣，最小權限調整待處理。
+
+## 自訂網域入口
+
+- [C] 2026-12-10 店方授權使用帳號已購買的 oborozuki-in.net 綁定測試與正式環境。
+- 本輪實作選擇 Production 使用 oborozuki-in.net，Staging 使用 dev.oborozuki-in.net。生成的 Wrangler 設定以 Custom Domains 宣告路由，讓後續 Git 部署持續管理。
+- TLS、HTTP 與環境綁定驗收進度見[部署文件](DEPLOYMENT.md)，T08／T10 未驗證功能仍保留閘門。
