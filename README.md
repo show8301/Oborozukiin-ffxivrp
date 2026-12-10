@@ -59,4 +59,4 @@ unset oborozuki_local_password
 
 ## 分支與部署
 
-`dev` 對應 Cloudflare 測試環境，`main` 對應正式環境。部署指令與檢查流程已建立，Workers Builds 連接待 GitHub App 取得此儲存庫授權。連接後兩條分支各自執行 `npm ci`、`npm run ci:check` 再部署對應 Worker。開發從 dev 建立 feature 分支，先合併 dev 驗證，再將驗收版本合併 main 發布。完整設定與驗證進度見 [Deployment](docs/DEPLOYMENT.md)。
+`dev` 對應 Cloudflare 測試環境，`main` 對應正式環境。兩個 Worker 已連接 Workers Builds，首輪自動部署驗證中。兩條分支各自執行 `npm ci`、`npm run ci:check` 再部署對應 Worker。開發從 dev 建立 feature 分支，先合併 dev 驗證，再將驗收版本合併 main 發布。完整設定與驗證進度見 [Deployment](docs/DEPLOYMENT.md)。
