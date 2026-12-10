@@ -31,8 +31,21 @@ test("serves the navigation at a narrow viewport without horizontal overflow", a
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/about");
 
+  await page.getByRole("button", { name: "選單", exact: true }).click();
   await expect(page.getByRole("link", { name: "關於本院" })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("mobile scroll selects a staff member and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/staff");
+  const toggle = page.getByRole("button", { name: "選擇店員", exact: true });
+  await toggle.click();
+  await page.getByRole("button", { name: "角色示意 B", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "角色示意 B", exact: true })).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test("does not return the SPA for a missing static asset request", async ({ request }) => {
