@@ -13,10 +13,10 @@ const staff = [
   { name: "角色示意 C", role: "指名人員", photo: "staff-c", bio: "最熟悉月下的庭院，也喜歡聽旅人說路上的故事。", service: "庭院導覽", rp: "輕 RP" },
 ] as const;
 const menu = [
-  { category: "飲品", name: "焙茶", price: 300, description: "茶香溫潤", photo: "tea", label: "" },
-  { category: "飲品", name: "櫻花茶", price: 350, description: "淡雅花香", photo: "sakura-tea", label: "推薦" },
-  { category: "茶點", name: "和菓子", price: 450, description: "細緻豆沙", photo: "sweet", label: "限定" },
-  { category: "茶點", name: "迎客茶點", price: 0, description: "一口小點", photo: "snack", label: "" },
+  { category: "飲品", name: "焙茶", price: 300, description: "慢火烘焙的溫潤茶香，為月夜添上一點暖意。", photo: "tea", label: "" },
+  { category: "飲品", name: "櫻花茶", price: 350, description: "清透茶湯裡浮起淡淡櫻香，像春夜的一場輕聲問候。", photo: "sakura-tea", label: "推薦" },
+  { category: "茶點", name: "和菓子", price: 450, description: "細緻豆沙與柔軟外皮，將季節的色彩收進一口甜。", photo: "sweet", label: "限定" },
+  { category: "茶點", name: "迎客茶點", price: 0, description: "一份輕巧的迎客小點，陪你慢慢展開今晚的故事。", photo: "snack", label: "" },
 ];
 
 function StaffPage() {
@@ -35,7 +35,7 @@ function StaffPage() {
         <h3>{role}</h3>
         {staff.map((member, index) => member.role === role &&
           <button key={member.name} type="button" className={mobile ? "name-plaque" : "ema"} aria-pressed={selected === index} onClick={() => choose(index)}>
-            <span>{member.name}</span>{selected === index && <small>已選取</small>}
+            <span>{member.name}</span>{selected === index && <small className={mobile ? "" : "sr-only"}>已選取</small>}
           </button>)}
         {role === "兼職" && <p className="muted">名單待提供</p>}
       </section>)}</div>;
@@ -70,19 +70,21 @@ function StaffPage() {
 }
 
 function Home() {
+  const [featured] = useState(() => staff[Math.floor(Math.random() * staff.length)] ?? staff[0]);
   return <>
     <section className="home-hero"><div className="container"><h1>朧月館</h1><p>月色深處，留一席給你</p><small>標語與主視覺為設計示意</small></div></section>
     <section className="visit-strip container"><div><h2>下次營業</h2><p>營業日期籌備中</p></div><div><h2>遊戲內地址</h2><p>地址待提供</p></div></section>
     <section className="home-story container"><div><h2>關於本院</h2><p>朧月館是《Final Fantasy XIV》的角色扮演店。</p><Link className="text-link" to="/about">走進朧月館 →</Link></div><img src={asset("tatami")} alt="紙門與榻榻米茶席示意" /></section>
-    <div className="container home-links"><Link className="text-link" to="/staff">店員介紹 →</Link><section><h2>最新公告</h2><p>公告內容待提供</p></section></div>
+    <section className="container home-announcements"><div className="row-heading"><p className="eyebrow">館內便箋</p><h2>最新公告</h2></div><div><p className="announcement-label">開館消息</p><h3>下一場月下相聚，正在準備中</h3><p>營業日期與活動內容確認後，將在此公告。期待與你在紙門另一側相見。</p><p className="muted">公告文案為設計示意</p></div></section>
+    <section className="container home-staff" aria-labelledby="featured-staff-title"><div className="featured-person"><img src={asset(featured.photo)} alt={featured.name + " 的形象照"} loading="lazy" /><div><p className="eyebrow" id="featured-staff-title">今夜，與誰相遇</p><h2>{featured.name}</h2><p>{featured.bio}</p></div></div><Link className="paper-button" to="/staff">店員介紹 →</Link></section>
   </>;
 }
 function About() {
   return <div className="container about-content">
-    <section id="story"><h2>本院故事</h2><div className="story-row"><div><p>朧月館是《Final Fantasy XIV》的角色扮演店。</p><p className="muted">世界觀文案待提供</p></div><img src={asset("tatami")} alt="環境設計示意" /></div></section>
-    <section><h2>入店須知</h2><p>內容待提供</p></section>
-    <section><h2>服務流程</h2><p>內容待提供</p></section>
-    <section><h2>遊戲內地址</h2><p>地址待提供</p></section>
+    <section id="story"><h2>本院故事</h2><div className="story-row"><div><p>月色隔著薄雲落下，紙門內的燈還亮著。朧月館想成為旅途中可以稍作停留的一席，讓遠道而來的你，暫時放慢腳步。</p><p>這裡是《Final Fantasy XIV》中的角色扮演店。我們以茶香、閒談與角色間的相遇，串起屬於當晚的故事。你可以分享冒險中的小事，也可以靜靜坐著，聽庭院裡的風聲。</p><p>不論是初次來訪，或循著記憶再度推開紙門，都願這一盞燈，為你留下一段柔和的月夜。</p><p className="muted">以上為故事文案示意，正式世界觀待店方確認。</p></div><img src={asset("tatami")} alt="環境設計示意" /></div></section>
+    <section><h2>入店須知</h2><div className="about-prose"><p>推開紙門後，請先讓接待店員知道你的來訪，並依引導入座。第一次接觸角色扮演也無妨，可以在開場時告訴店員你偏好的互動方式，我們會陪你慢慢熟悉當晚的氣氛。</p><p>每位來客都有不同的角色設定與界線。互動前不妨先詢問彼此的意願，合照、公開截圖或加入其他人的對話時，也請保留一份體貼。如有不舒服的情況，隨時向現場店員反映。</p><p>營業時間、活動安排與餐點資訊，請以當次公告及現場說明為準。願每一段相遇，都從彼此尊重開始。</p><p className="muted">入店須知為排版示意，尚非正式店規。</p></div></section>
+    <section><h2>服務流程</h2><div className="about-prose"><h3>一、迎賓入座</h3><p>抵達後由接待店員引導入席，簡單介紹館內空間與當晚安排。若有同行旅伴、想坐的位置或互動上的偏好，也可以在此時告訴我們。</p><h3>二、選茶與相談</h3><p>翻閱菜單，選一份喜歡的飲品或茶點。店員會依現場情況說明服務內容；你可以從旅途見聞聊起，也可以讓一杯熱茶替今晚慢慢揭開序幕。</p><h3>三、結帳與道別</h3><p>準備離席時，請向店員確認消費明細，依遊戲內說明完成結帳。若還有想分享的話，留待下回月色再好時，讓我們再續一席。</p><p className="muted">流程文字為情境示意，實際服務安排待店方確認。</p></div></section>
+    <section><h2>遊戲內地址</h2><div className="about-prose"><p>循著庭院的燈火，找到月色深處的紙門。正式伺服器、住宅區、區號與門牌將在開館資訊確認後補上，來訪前也可回到首頁查看下次營業消息。</p><p className="address-placeholder">地址待提供</p><p className="muted">環境圖片為設計示意，後續可替換為遊戲內實景。</p></div></section>
   </div>;
 }
 function Menu() {
@@ -93,11 +95,39 @@ function Menu() {
       </article>)}</div></section>)}
   </div>;
 }
+type RankingEntry = { rank: number; name: string; detail: string; value: string; photo?: string };
+const guestRankings: RankingEntry[] = [
+  { rank: 1, name: "青井 月白", detail: "伺服器示意 A", value: "12,800" },
+  { rank: 2, name: "藤原 遙", detail: "伺服器示意 B", value: "9,400" },
+  { rank: 2, name: "白川 澄", detail: "伺服器示意 A", value: "9,400" },
+  ...["水無瀨 風", "花見 千景", "望月 紗夜", "朝霧 凜", "雨宮 透", "小鳥遊 葵", "橘 星乃"].map((name, i) => ({ rank: i + 4, name, detail: "伺服器示意 C", value: (7650 - i * 650).toLocaleString() })),
+];
+const staffRankings: RankingEntry[] = [
+  { rank: 1, name: "角色示意 B", detail: "服務生", value: "98", photo: "staff-b" },
+  { rank: 2, name: "角色示意 A", detail: "經理", value: "86", photo: "staff-a" },
+  { rank: 3, name: "角色示意 C", detail: "指名人員", value: "72", photo: "staff-c" },
+  ...["角色示意 D", "角色示意 E", "角色示意 F", "角色示意 G", "角色示意 H", "角色示意 I", "角色示意 J"].map((name, i) => ({ rank: i + 4, name, detail: "店員資料示意", value: String(65 - i * 7) })),
+];
+function RankingBoard({ entries, kind }: { entries: RankingEntry[]; kind: "guest" | "staff" }) {
+  const unit = kind === "guest" ? "Gil" : "人氣示意值";
+  return <><ol className="ranking-featured" aria-label="前三名">
+    {entries.filter(row => row.rank <= 3).map(row => <li key={row.name} className={"rank-honour rank-" + row.rank}>
+      <p className="rank-number"><span>第</span>{row.rank}<span>名</span></p>
+      {row.photo && <img src={asset(row.photo)} alt={row.name + " 的形象照"} />}
+      <h3>{row.name}</h3><p className="rank-detail">{row.detail}</p><p className="rank-value">{row.value}<small>{unit}</small></p>
+    </li>)}
+  </ol><ol className="ranking-list" start={4} aria-label="第四至十名">
+    {entries.filter(row => row.rank >= 4).map(row => <li key={row.name} value={row.rank}><span className="list-rank">{String(row.rank).padStart(2, "0")}</span><div><h3>{row.name}</h3><p>{row.detail}</p></div><p className="list-value">{row.value}<small>{unit}</small></p></li>)}
+  </ol></>;
+}
 function Rankings() {
-  const rows = [["1", "青井 月白", "A", "12,800"], ["2", "藤原 遙", "B", "9,400"], ["2", "白川 澄", "A", "9,400"], ["4", "水無瀨 風", "C", "7,650"]];
-  return <div className="container ranking-content"><h2>本月消費榜</h2><p className="muted">本月前十名・以下為設計示意資料</p><table><thead><tr><th>名次</th><th>角色／伺服器</th><th>累計消費</th></tr></thead><tbody>
-    {rows.map(row => <tr key={row[1]}><td>{row[0]}</td><td><strong>{row[1]}</strong><span>伺服器示意 {row[2]}</span></td><td>{row[3]} Gil</td></tr>)}
-  </tbody></table></div>;
+  const [kind, setKind] = useState<"guest" | "staff">("guest");
+  return <div className="container ranking-content"><div className="ranking-intro"><p className="eyebrow">月下留名</p><h2>2026 年 12 月</h2><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div>
+    <div className="ranking-tabs" role="group" aria-label="選擇排行榜"><button type="button" aria-pressed={kind === "guest"} onClick={() => setKind("guest")}>客人消費榜</button><button type="button" aria-pressed={kind === "staff"} onClick={() => setKind("staff")}>店員熱門榜</button></div>
+    <section aria-labelledby="ranking-title"><div className="ranking-title-row"><h2 id="ranking-title">{kind === "guest" ? "客人消費榜" : "店員熱門榜"}</h2><p className="muted">本月前十名・設計示意</p></div>
+      <RankingBoard entries={kind === "guest" ? guestRankings : staffRankings} kind={kind} />
+      <p className="ranking-note">{kind === "guest" ? "同額並列，名次依序跳號。角色名稱、伺服器與金額皆為示意資料。" : "本頁人物與人氣值皆為示意；熱門榜的統計依據與公開欄位待店方確認。"}</p>
+    </section></div>;
 }
 
 export function DesignSite() {

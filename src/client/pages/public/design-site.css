@@ -617,3 +617,190 @@
     transition:none
   }
 }
+
+/* Static review edition: moonlight, paper and quiet personal encounters. */
+.design-site .eyebrow {
+  color: var(--plum);
+  font-size: .85rem;
+  letter-spacing: .18em;
+  margin-bottom: 10px;
+}
+.design-site .home-announcements {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 48px;
+  padding-block: 38px;
+  border-block: 1px solid #b5a28b;
+}
+.design-site .home-announcements h3 { margin-top: 8px; }
+.design-site .announcement-label { color: var(--plum); font-size: .85rem; }
+.design-site .home-staff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: 40px 64px;
+}
+.design-site .featured-person { display: flex; align-items: center; gap: 28px; }
+.design-site .featured-person img { width: 120px; height: 140px; object-fit: cover; object-position: top; }
+.design-site .featured-person h2 { font-size: 1.8rem; margin-bottom: 8px; }
+.design-site .paper-button {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 16px 28px;
+  border: 1px solid #997f6f;
+  color: var(--plum);
+  text-decoration: none;
+  font-family: "Songti TC", serif;
+  transition: background-color 160ms;
+}
+.design-site .paper-button:hover { background-color: #cba0aa30; }
+.design-site .about-prose { max-width: 850px; }
+.design-site .about-content p + p { margin-top: 18px; }
+.design-site .about-content h3 { margin-top: 26px; }
+.design-site .address-placeholder { color: var(--plum); font-size: 1.4rem; }
+.design-site .person-top {
+  position: relative;
+  padding: 62px 50px 60px;
+  gap: 26px;
+  background: url('/design/staff-scroll-panel.webp') center/100% 100% no-repeat;
+  min-height: 550px;
+  align-items: start;
+}
+.design-site .person-top h2 { font-size: 1.9rem; }
+.design-site .person-top h3 { font-size: 1.1rem; }
+.design-site .person-photo { height: 370px; }
+.design-site .desktop-roster { padding-left: 24px; }
+.design-site .desktop-roster .roster-groups section { margin-bottom: 16px; }
+.design-site .desktop-roster .roster-groups h3 { font-size: 1.1rem; margin-block: 10px; }
+.design-site .ema {
+  display: inline-flex;
+  width: 108px;
+  height: 180px;
+  min-height: 0;
+  padding: 55px 20px 24px;
+  background: url('/design/ema-vertical.webp') center/contain no-repeat;
+  vertical-align: top;
+  transition: transform 160ms;
+}
+.design-site .ema span {
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Songti TC", serif;
+  font-size: 1.03rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.4;
+}
+.design-site .ema[aria-pressed=true] {
+  background-image: url('/design/ema-selected.webp');
+  filter: none;
+}
+.design-site .ema:hover { transform: translateY(-3px); }
+.design-site .menu-grid { gap: 28px; }
+.design-site .menu-item {
+  padding: 30px 26px;
+  min-height: 240px;
+  gap: 22px;
+  background: url('/design/menu-paper.webp') center/100% 100% no-repeat;
+}
+.design-site .menu-item img { aspect-ratio: 1; }
+.design-site .menu-item p:not(.price) { font-size: .9rem; color: #554d44; margin-top: 10px; }
+.design-site .menu-item h3 { font-size: 1.35rem; line-height: 1.7; }
+.design-site .menu-label { display: inline-block; vertical-align: middle; }
+.design-site .ranking-intro { text-align: center; margin-bottom: 30px; }
+.design-site .ranking-intro h2 { font-size: 2.5rem; margin-bottom: 14px; }
+.design-site .ranking-intro > p:last-child { color: #554d44; }
+.design-site .ranking-tabs { display: flex; justify-content: center; gap: 0; margin-bottom: 44px; }
+.design-site .ranking-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid #b5a28b;
+  color: #554d44;
+  padding: 15px 42px;
+  font-family: "Songti TC", serif;
+  font-size: 1.2rem;
+}
+.design-site .ranking-tabs button[aria-pressed=true] { color: var(--plum); border-bottom-color: var(--plum); background: #cba0aa20; }
+.design-site .ranking-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.design-site .ranking-title-row h2 { font-size: 1.5rem; }
+.design-site .ranking-featured { padding: 0; margin: 20px 0 38px; list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px; align-items: start; }
+.design-site .rank-honour {
+  text-align: center;
+  padding: 30px 22px 36px;
+  background: url('/design/menu-paper.webp') center/100% 100% no-repeat;
+}
+.design-site .rank-honour.rank-1 { margin-top: 0; background-color: #cba0aa18; }
+.design-site .rank-honour:not(.rank-1) { margin-top: 26px; }
+.design-site .rank-number { font-family: Georgia,serif; font-size: 3.5rem; color: var(--plum); line-height: 1.3; }
+.design-site .rank-number span { font-family: "Songti TC",serif; font-size: .85rem; margin: 8px; }
+.design-site .rank-honour img { width: 100px; height: 116px; object-fit: cover; object-position: top; margin-top: 14px; }
+.design-site .rank-honour h3 { color: var(--night); font-size: 1.5rem; margin-block: 18px 4px; }
+.design-site .rank-detail { color: #6b5d52; font-size: .85rem; }
+.design-site .rank-value { font-family: Georgia,serif; font-size: 2rem; color: var(--plum); margin-top: 18px; }
+.design-site .rank-value small { display: block; font-family: system-ui,sans-serif; font-size: .75rem; letter-spacing: .06em; }
+.design-site .ranking-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid #b5a28b; }
+.design-site .ranking-list li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; padding: 22px 28px; gap: 24px; border-bottom: 1px solid #b5a28b; }
+.design-site .list-rank { font-family: Georgia,serif; color: var(--plum); font-size: 1.6rem; }
+.design-site .ranking-list h3 { margin: 0; font-size: 1.2rem; color: var(--night); }
+.design-site .ranking-list li > div p { color: #6b5d52; font-size: .8rem; margin-top: 4px; }
+.design-site .list-value { font-family: Georgia,serif; font-size: 1.4rem; white-space: nowrap; }
+.design-site .list-value small { font-family: system-ui,sans-serif; font-size: .7rem; margin-left: 8px; }
+.design-site .ranking-note { margin-top: 24px; font-size: .85rem; color: #6b5d52; }
+@media (min-width: 1024px) {
+  .design-site .rank-honour.rank-1 { order: 2; }
+  .design-site .rank-honour:nth-child(2) { order: 1; }
+  .design-site .rank-honour:nth-child(3) { order: 3; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .design-site .person-top { padding: 65px 36px; }
+  .design-site .person-photo { height: 320px; }
+  .design-site .menu-item { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .design-site .home-announcements { grid-template-columns: 1fr; gap: 8px; padding-block: 28px; }
+  .design-site .home-announcements h2 { margin-bottom: 4px; }
+  .design-site .home-staff { flex-direction: column; align-items: stretch; gap: 24px; padding-block: 28px 40px; }
+  .design-site .featured-person { gap: 18px; align-items: start; }
+  .design-site .featured-person img { width: 88px; height: 112px; }
+  .design-site .featured-person h2 { font-size: 1.35rem; }
+  .design-site .featured-person p:last-child { font-size: .9rem; }
+  .design-site .paper-button { text-align: center; }
+  .design-site .person-top { padding: 85px 30px 100px; gap: 24px; min-height: 0; }
+  .design-site .person-photo { height: auto; aspect-ratio: .85; }
+  .design-site .person-top h2 { font-size: 1.7rem; }
+  .design-site .menu-item { grid-template-columns: 36% minmax(0,1fr); padding: 26px 20px; gap: 16px; min-height: 200px; }
+  .design-site .menu-item h3 { font-size: 1.15rem; }
+  .design-site .menu-grid { gap: 20px; }
+  .design-site .ranking-intro h2 { font-size: 1.9rem; }
+  .design-site .ranking-intro > p:last-child { font-size: .9rem; }
+  .design-site .ranking-tabs { margin-bottom: 30px; }
+  .design-site .ranking-tabs button { flex: 1; padding: 14px 10px; font-size: 1.1rem; }
+  .design-site .ranking-title-row { display: block; }
+  .design-site .ranking-title-row h2 { margin-bottom: 6px; }
+  .design-site .ranking-featured { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
+  .design-site .rank-honour { margin-top: 0; padding: 24px; display: grid; grid-template-columns: 70px 1fr; gap: 0 12px; align-items: center; text-align: left; }
+  .design-site .rank-honour:not(.rank-1) { margin-top: 0; }
+  .design-site .rank-number { grid-column: 1; grid-row: 1 / span 3; font-size: 3rem; display: flex; flex-direction: column; align-items: center; }
+  .design-site .rank-number span { font-size: .65rem; margin: 0; }
+  .design-site .rank-honour h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: 1.3rem; }
+  .design-site .rank-detail { grid-column: 2; grid-row: 2; }
+  .design-site .rank-value { grid-column: 2; grid-row: 3; font-size: 1.55rem; margin-top: 6px; }
+  .design-site .rank-value small { display: inline; margin-left: 8px; }
+  .design-site .rank-honour:has(img) { grid-template-columns: 50px 68px 1fr; padding: 24px 20px; gap: 0 10px; }
+  .design-site .rank-honour img { grid-column: 2; grid-row: 1 / span 3; width: 68px; height: 90px; margin: 0; }
+  .design-site .rank-honour:has(img) h3, .design-site .rank-honour:has(img) .rank-detail, .design-site .rank-honour:has(img) .rank-value { grid-column: 3; }
+  .design-site .rank-honour:has(img) h3 { font-size: 1rem; }
+  .design-site .rank-honour:has(img) .rank-value { font-size: 1.3rem; }
+  .design-site .rank-honour:has(img) .rank-value small { display: block; margin-left: 0; }
+  .design-site .ranking-list li { grid-template-columns: 34px 1fr auto; gap: 12px; padding: 18px 4px; }
+  .design-site .ranking-list h3 { font-size: 1rem; }
+  .design-site .list-rank { font-size: 1.3rem; }
+  .design-site .list-value { font-size: 1.1rem; text-align: right; }
+  .design-site .list-value small { display: block; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .design-site .ema, .design-site .paper-button { transition: none; }
+  .design-site .ema:hover { transform: none; }
+}
