@@ -30,6 +30,7 @@ export async function runBatch(db: D1Database, statements: D1PreparedStatement[]
     return (await db.batch(statements)).slice(offset, offset ? -1 : undefined);
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (message.includes("STAFF_BINDING_IMMUTABLE") || message.includes("REACTIVATION_REQUIRES_RESET")) throw new ApiError("CONFLICT");
     if (message.includes("LAST_ADMIN")) throw new ApiError("LAST_ADMIN");
     if (message.includes("authorized = 1")) throw new ApiError("FORBIDDEN");
     if (message.includes("staff_image_slots.slot") && message.includes("NOT NULL")) {

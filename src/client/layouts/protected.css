@@ -1,0 +1,38 @@
+@import "../styles/tokens.css";
+.portal-shell { min-height: 100vh; padding: 0 1rem; box-sizing: border-box; }
+.portal-header { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-border); }
+.portal-header > :first-child { font-size: 1.4rem; white-space: nowrap; }
+.portal-header > button { margin-left: auto; }
+.portal-grid { display: grid; grid-template-columns: 14rem minmax(0,1fr); gap: 2rem; max-width: 90rem; margin: auto; }
+.portal-grid main { width: 100%; min-width: 0; padding: 2rem 0; }
+.portal-sidebar { padding: 2rem 0; }
+.portal-nav { display: grid; width: auto; gap: .75rem; padding: 0; }
+.portal-shell button, .portal-shell input, .portal-shell textarea, .portal-shell select { font: inherit; box-sizing: border-box; }
+.portal-shell input:not([type=checkbox]), .portal-shell select, .portal-shell textarea { width: 100%; padding: .6rem; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: .3rem; }
+.portal-shell button { padding: .6rem .8rem; cursor: pointer; color: var(--color-text); background: var(--color-panel); border: 1px solid var(--color-border); border-radius: .3rem; }
+.portal-nav a, .portal-nav button { padding: .7rem; text-align: left; border-radius: .3rem; }
+.portal-nav a[aria-current=page] { background: var(--color-text); color: var(--color-surface); font-weight: bold; }
+.portal-shell button:disabled { cursor: default; opacity: .65; }
+.portal-shell :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.portal-shell fieldset { min-width: 0; border: 1px solid var(--color-border); }
+.portal-shell [role=alert] { color: var(--color-danger); }
+.portal-shell [role=status] { color: var(--color-muted); }
+.portal-menu-toggle { display: none; }
+.portal-card { padding: 1rem; background: var(--color-panel); border: 1px solid var(--color-border); border-radius: .4rem; margin-block: 1rem; }
+.portal-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: 1rem; list-style: none; padding: 0; }
+.portal-list li { overflow-wrap: anywhere; }
+.portal-shell .staff-form { max-width: 42rem; }
+.portal-shell .staff-form > fieldset { display: grid; gap: 1rem; }
+.portal-shell .staff-form .checkbox-field { display: flex; flex-direction: row; align-items: center; }
+.portal-shell .staff-form .checkbox-field input { width: auto; }
+.portal-nav button:disabled { opacity: 1; color: var(--color-muted); background: var(--color-surface); border-style: dashed; }
+.portal-skip { position: fixed; top: 0; transform: translateY(-200%); z-index: 100; padding: 1rem; background: var(--color-surface); }
+.portal-skip:focus { transform: translateY(0); }
+@media(max-width: 760px) {
+  .portal-grid { display: block; }
+  .portal-sidebar { padding: 1rem 0 0; }
+  .portal-menu-toggle { display: block; }
+  .portal-nav { display: none; margin-top: 1rem; }
+  .portal-nav.is-open { display: grid; }
+  .portal-grid main { padding-top: 1rem; }
+}

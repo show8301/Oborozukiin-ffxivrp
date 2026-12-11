@@ -1,6 +1,8 @@
 import { env, exports } from "cloudflare:workers";
 import { beforeAll, expect, it } from "vitest";
-import { cleanupMedia } from "../../src/server/modules/media/service";
+import { digest } from "../../src/server/modules/auth/password";
+import { findActor } from "../../src/server/modules/auth/repository";
+import { cleanupMedia, putStaffImage } from "../../src/server/modules/media/service";
 import { RETENTION_MS } from "../../src/server/modules/media/repository";
 import { assertCode, LOCAL_ORIGIN, migrate, request, seedUser, signin } from "./phase-two-fixture";
 
@@ -70,4 +72,16 @@ it("validates, converts and manages private R2 assets with a seven-day retiremen
   await assertCode(overflow, 409, "PHOTO_LIMIT_REACHED");
   expect(await env.DB.prepare("SELECT count(*) AS n FROM staff_image_slots WHERE staff_id = ? AND slot > 0")
     .bind(staffId).first("n")).toBe(5);
+
+  // The losing gallery upload must leave no published slot and remain cleanable.
+  expect(await cleanupMedia(env.DB, env.ASSETS_BUCKET)).toEqual({ deleted: 1, failed: 0 });
+  const actor = await findActor(env.DB, await digest(owner.split("=")[1]!), Date.now());
+  if (!actor) throw new Error("Expected media actor");
+  const before = await env.DB.prepare("SELECT media_id FROM staff_image_slots WHERE staff_id = ? AND slot = 0").bind(staffId).first("media_id");
+  await expect(putStaffImage(env.DB, { put: async () => { throw new Error("synthetic R2 failure"); } }, actor,
+    "STAFF", staffId, true, { bytes: png, width: 2, height: 2, sourceHash: "synthetic-failed-source" }, crypto.randomUUID(), null)).rejects.toThrow("synthetic R2 failure");
+  expect(await env.DB.prepare("SELECT media_id FROM staff_image_slots WHERE staff_id = ? AND slot = 0").bind(staffId).first("media_id")).toBe(before);
+  const time = Date.now();
+  expect(await cleanupMedia(env.DB, { delete: async () => { throw new Error("synthetic cleanup failure"); } }, time)).toEqual({ deleted: 0, failed: 1 });
+  expect(await cleanupMedia(env.DB, env.ASSETS_BUCKET, time + 300_001)).toEqual({ deleted: 1, failed: 0 });
 }, 20_000);

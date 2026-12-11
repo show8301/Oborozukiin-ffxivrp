@@ -10,6 +10,10 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
   const body = await response.json() as { data: T; error?: { code: string; message: string } };
   if (!response.ok) {
+    if ((response.status === 401 && body.error?.code === "UNAUTHENTICATED") || response.status === 403 &&
+      ["FORBIDDEN", "PASSWORD_CHANGE_REQUIRED"].includes(body.error?.code ?? "")) {
+      window.dispatchEvent(new Event("session-invalidated"));
+    }
     throw new RequestError(response.status, body.error?.code ?? "UNKNOWN", body.error?.message ?? "請稍後再試");
   }
   return body.data;

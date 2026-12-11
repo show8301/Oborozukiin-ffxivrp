@@ -1,3 +1,4 @@
+import { validNewPassword } from "../../../shared/password-policy";
 import { audit, guardedWrite } from "../../db/writes";
 import { ApiError } from "../../http/api";
 import type { Actor, Role } from "../../http/api";
@@ -35,7 +36,7 @@ export async function changePassword(db: D1Database, actor: Actor, current: stri
     .bind(actor.id, actor.credentialVersion).first<{ password_hash: string }>();
   if (!verifyPassword(current, row?.password_hash)) throw new ApiError("INVALID_CREDENTIALS");
   if (current === password) throw new ApiError("VALIDATION_FAILED", "newPassword");
-  const hash = hashPassword(password);
+  const hash = newPasswordHash(password);
   const now = Date.now();
   await guardedWrite(db, actor, null, now, [
     db.prepare(`UPDATE users SET password_hash = ?, must_change_password = 0,
@@ -49,7 +50,7 @@ export async function createAccount(db: D1Database, actor: Actor, input: {
 }, requestId: string) {
   const id = crypto.randomUUID();
   await requireActiveStaff(db, input.staffId);
-  const hash = hashPassword(input.password);
+  const hash = newPasswordHash(input.password);
   const now = Date.now();
   await guardedWrite(db, actor, "ADMIN", now, [
     activeStaffGuard(db, input.staffId),
@@ -63,18 +64,21 @@ export async function createAccount(db: D1Database, actor: Actor, input: {
 }
 
 export async function updateAccount(db: D1Database, actor: Actor, id: string,
-  change: { roles?: Role[]; active?: boolean; staffId?: string | null }, requestId: string) {
+  change: { roles?: Role[]; active?: boolean; staffId?: string | null; password?: string }, requestId: string) {
   await requireUser(db, id);
   await requireActiveStaff(db, change.staffId);
   const now = Date.now();
+  if (change.password !== undefined && change.active !== true) throw new ApiError("VALIDATION_FAILED", "password");
+  const hash = change.password === undefined ? null : newPasswordHash(change.password);
   const roles = change.roles;
   const staffIdProvided = change.staffId !== undefined;
   const statements = [
     db.prepare(`UPDATE users SET is_active = COALESCE(?, is_active),
-      credential_version = credential_version + CASE WHEN ? = 0 AND is_active = 1 THEN 1 ELSE 0 END,
+      credential_version = credential_version + CASE WHEN ? IS NOT NULL OR (? = 0 AND is_active = 1) THEN 1 ELSE 0 END,
+      password_hash = COALESCE(?, password_hash), must_change_password = CASE WHEN ? IS NOT NULL THEN 1 ELSE must_change_password END,
       staff_id = CASE WHEN ? THEN ? ELSE staff_id END, updated_at = ?
       WHERE id = ?`)
-      .bind(change.active === undefined ? null : Number(change.active), change.active === undefined ? null : Number(change.active), Number(staffIdProvided), change.staffId ?? null, now, id),
+      .bind(change.active === undefined ? null : Number(change.active), hash, change.active === undefined ? null : Number(change.active), hash, hash, Number(staffIdProvided), change.staffId ?? null, now, id),
   ];
   if (roles) {
     for (const role of roles) {
@@ -94,13 +98,13 @@ export async function updateAccount(db: D1Database, actor: Actor, id: string,
       WHERE u.id = ? AND (? <> 1 OR ? = 1 OR u.staff_id IS NULL OR p.employment_status = 'ACTIVE')
     )`).bind(id, Number(change.active === true), Number(staffIdProvided)),
     ...statements,
-    audit(db, actor.id, "ACCOUNT_UPDATED", id, now, requestId),
+    audit(db, actor.id, hash ? "ACCOUNT_REACTIVATED" : "ACCOUNT_UPDATED", id, now, requestId),
   ]);
 }
 
 export async function resetPassword(db: D1Database, actor: Actor, id: string, password: string, requestId: string) {
   await requireUser(db, id);
-  const hash = hashPassword(password);
+  const hash = newPasswordHash(password);
   const now = Date.now();
   await guardedWrite(db, actor, "ADMIN", now, [
     db.prepare(`UPDATE users SET password_hash = ?, must_change_password = 1,
@@ -133,4 +137,9 @@ function activeStaffGuard(db: D1Database, id: string | null | undefined) {
 
 async function requireUser(db: D1Database, id: string) {
   if (!(await db.prepare("SELECT id FROM users WHERE id = ?").bind(id).first())) throw new ApiError("NOT_FOUND");
+}
+
+function newPasswordHash(password: string) {
+  if (!validNewPassword(password)) throw new ApiError("VALIDATION_FAILED", "password");
+  return hashPassword(password);
 }

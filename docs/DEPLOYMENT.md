@@ -117,3 +117,19 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 - 本輪為配置、API smoke 與瀏覽器導覽驗證，本機 ci:check 通過 lint、typecheck、12 項測試及 build；完整 E2E 沿用前次 4 項通過紀錄，本輪未重跑。
 
 [Custom Domains 官方設定](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+
+2026-12-10 靜態評審細調提交 `c2f3a3f` 已推送 dev 並由 Workers Builds 更新測試站。線上 HTML 資源為 `index-DC30IHHw.js`／`index-BOtnA_3T.css`。瀏覽器確認新首頁公告與店員列、客人／店員榜切換、掛軸／直式繪馬與單品和紙素材均可載入。建置切換期間短暫空白，重新導覽後恢復並通過驗證。未推送 main。
+
+同日筆觸與留白細調 `5b609ef` 已推送 dev 並完成自動部署。瀏覽器確認線上菜單 photo-brush-mask／毛筆分類／新和紙可載入，掛軸 align-items:center 與96px 72px內距、首頁照片220×260、第一名透明外底均符合本輪修訂。正式環境未更新。
+
+2026-12-11 柔化照片邊緣與分類文字定位提交 `a1a44f8` 已推送dev並完成自動部署。線上瀏覽器確認`photo-brush-soft-mask.webp`載入、飲品／茶點文字位移(-5px,-4px)、390px畫面正確且console errors為空。未更新main。
+
+## 2026-12-11 第一批開發與託管驗證邊界
+
+本輪於 `codex/batch-one-admin` 完成本機功能與隔離驗收，未推送 dev／main、未部署、未執行遠端 migration。新 `0003_account_lifecycle.sql` 必須在目標環境核准、備份與套用後才可驗收對應帳號寫入；既有自動部署不會套用 migration。託管 AUTH／媒體旗標不變，T08／T10 未通過前仍回 503。
+
+測試／正式站目前不能用來驗收新後台操作；本輪結果不代表已上線。KDF／媒體的託管樣本、CPU、記憶體、限流、R2 補償及還原驗收準備見 [第一批驗收](BATCH1_ACCEPTANCE.md#託管驗證準備仍待實際執行)。不要將本機暫時密碼或合成資料移入託管資料庫。
+
+### 第一批合入 dev 的授權
+
+使用者後續明確指示合入 dev，包含推送觸發既有 Staging 自動部署。此授權不包含 main／Production 發布、遠端 migration、付費變更或移除 T08／T10 閘門。上述「未推送」為本機實作完成時紀錄；本次將提交已驗收程式、需求基線與本批文件後合入 dev，部署結果需另行觀測。合併前發現上一輪文件更新誤將資料庫內容帶入 DEPLOYMENT／SECURITY／UI_DESIGN，已依原文件與本批開始時讀取的需求更新還原，保留各文件所屬補充。

@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: "./tests/e2e",
   use: { baseURL: url, ...devices["Desktop Chrome"] },
   webServer: {
-    command: "npm run preview -- --port 4173 --strictPort",
+    command: "node --experimental-strip-types scripts/e2e-preview.mjs",
     url: `${url}/api/health`,
   },
 });

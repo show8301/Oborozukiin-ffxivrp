@@ -1,0 +1,12 @@
+.portal-shell {
+  --color-surface: #242b39;
+  --color-panel: #303748;
+  --color-text: #eee7d8;
+  --color-muted: #d2c8b6;
+  --color-focus: #f3b9cd;
+  --color-border: #87857e;
+  --color-danger: #ffc2bf;
+  --space: 1rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+}

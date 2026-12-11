@@ -8,7 +8,7 @@ type MediaRole = "STAFF" | "ADMIN";
 type Image = { bytes: Uint8Array; width: number; height: number; sourceHash: string };
 
 export async function putStaffImage(
-  db: D1Database, bucket: R2Bucket, actor: Actor, role: MediaRole, staffId: string, avatar: boolean,
+  db: D1Database, bucket: Pick<R2Bucket, "put">, actor: Actor, role: MediaRole, staffId: string, avatar: boolean,
   image: Image, requestId: string, uploadKey: string | null,
 ) {
   await targetStaff(db, actor, role, staffId);
@@ -116,7 +116,7 @@ function activeTargetGuard(db: D1Database, staffId: string) {
     (SELECT 1 FROM staff_profiles WHERE id = ? AND employment_status = 'ACTIVE')`).bind(staffId);
 }
 
-export async function cleanupMedia(db: D1Database, bucket: R2Bucket, now = Date.now()) {
+export async function cleanupMedia(db: D1Database, bucket: Pick<R2Bucket, "delete">, now = Date.now()) {
   const { results } = await db.prepare(`SELECT id, object_key FROM media_objects m
     WHERE m.state IN ('PENDING','RETIRED') AND m.cleanup_at <= ?
       AND NOT EXISTS (SELECT 1 FROM staff_image_slots WHERE media_id = m.id)

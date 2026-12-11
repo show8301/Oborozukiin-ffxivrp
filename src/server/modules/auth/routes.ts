@@ -1,3 +1,4 @@
+import { validNewPassword } from "../../../shared/password-policy";
 import { Hono } from "hono";
 import { ApiError, requireLocalPhaseTwo, sameOrigin } from "../../http/api";
 import type { AppEnv, Role } from "../../http/api";
@@ -5,6 +6,11 @@ import { idField, jsonObject, textField } from "../../http/validation";
 import { ROLES } from "./repository";
 import { changePassword, createAccount, listAccounts, login, logout, resetPassword, updateAccount } from "./service";
 import { clearSession, publicActor, requireSession, setSession } from "./session";
+
+function passwordField(value: unknown, field = "password") {
+  if (!validNewPassword(value)) throw new ApiError("VALIDATION_FAILED", field);
+  return value;
+}
 
 function usernameField(value: unknown) {
   const name = textField(value, "username", 3, 64);
@@ -48,7 +54,7 @@ authRoutes.post("/logout", requireLocalPhaseTwo, sameOrigin, limited, async (con
 authRoutes.post("/change-password", requireLocalPhaseTwo, sameOrigin, limited, async (context) => {
   const input = await jsonObject(context.req.raw, ["currentPassword", "newPassword"]);
   await changePassword(context.env.DB, context.get("actor"), textField(input.currentPassword, "currentPassword", 1, 256),
-    textField(input.newPassword, "newPassword", 15, 256), context.get("requestId"));
+    passwordField(input.newPassword, "newPassword"), context.get("requestId"));
   clearSession(context);
   return context.body(null, 204);
 });
@@ -63,7 +69,7 @@ accountRoutes.post("/", requireLocalPhaseTwo, sameOrigin, admin, async (context)
   const input = await jsonObject(context.req.raw, ["username", "password", "roles", "staffId"]);
   const id = await createAccount(context.env.DB, context.get("actor"), {
     username: usernameField(input.username),
-    password: textField(input.password, "password", 15, 256),
+    password: passwordField(input.password),
     roles: roleFields(input.roles),
     staffId: input.staffId == null ? null : idField(input.staffId, "staffId"),
   }, context.get("requestId"));
@@ -71,12 +77,13 @@ accountRoutes.post("/", requireLocalPhaseTwo, sameOrigin, admin, async (context)
 });
 
 accountRoutes.patch("/:id", requireLocalPhaseTwo, sameOrigin, admin, async (context) => {
-  const input = await jsonObject(context.req.raw, ["roles", "staffId", "active"]);
+  const input = await jsonObject(context.req.raw, ["roles", "staffId", "active", "password"]);
   if (Object.keys(input).length === 0) throw new ApiError("VALIDATION_FAILED");
   if (input.active !== undefined && typeof input.active !== "boolean") throw new ApiError("VALIDATION_FAILED", "active");
   const id = idField(context.req.param("id"));
   await updateAccount(context.env.DB, context.get("actor"), id, {
     active: input.active,
+    password: input.password === undefined ? undefined : passwordField(input.password),
     roles: input.roles === undefined ? undefined : roleFields(input.roles),
     staffId: input.staffId == null ? input.staffId : idField(input.staffId, "staffId"),
   }, context.get("requestId"));
@@ -86,6 +93,6 @@ accountRoutes.patch("/:id", requireLocalPhaseTwo, sameOrigin, admin, async (cont
 accountRoutes.post("/:id/reset-password", requireLocalPhaseTwo, sameOrigin, admin, async (context) => {
   const input = await jsonObject(context.req.raw, ["password"]);
   await resetPassword(context.env.DB, context.get("actor"), idField(context.req.param("id")),
-    textField(input.password, "password", 15, 256), context.get("requestId"));
+    passwordField(input.password), context.get("requestId"));
   return context.body(null, 204);
 });

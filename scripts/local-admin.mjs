@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import process from "node:process";
 import { TextDecoder } from "node:util";
 import { getPlatformProxy } from "wrangler";
+import { validNewPassword } from "../src/shared/password-policy.ts";
 import { hashPassword } from "../src/server/modules/auth/password.ts";
 
 const [action, target, ...rest] = process.argv.slice(2);
@@ -22,10 +23,10 @@ async function readPassword() {
   let input = "";
   for await (const chunk of process.stdin) {
     input += decoder.decode(chunk, { stream: true });
-    if (input.length > 257) throw new Error("Password length out of range.");
+    if (input.length > 32) throw new Error("Password length out of range.");
   }
-  const password = (input + decoder.decode()).replace(/\r?\n$/, "");
-  if (password.length < 15 || password.length > 256) throw new Error("Password length out of range.");
+  const password = input + decoder.decode();
+  if (!validNewPassword(password)) throw new Error("Password length out of range.");
   return password;
 }
 

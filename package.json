@@ -25,7 +25,8 @@
     "cloudflare:config": "node scripts/cloudflare-config.mjs",
     "ci:check": "npm run lint && npm run typecheck && npm test && npm run build",
     "deploy:staging": "npm run cloudflare:config -- staging e67ccc61225ef1da4ab08ee258e099ac 48d93de6-899a-4cd5-a627-df77852e599e && wrangler deploy --strict --autoconfig=false --config dist/oborozuki_local/wrangler.staging.json",
-    "deploy:production": "npm run cloudflare:config -- production e67ccc61225ef1da4ab08ee258e099ac fb2e4d70-4bcc-4b34-aefc-15214ea62bf7 && wrangler deploy --strict --autoconfig=false --config dist/oborozuki_local/wrangler.production.json"
+    "deploy:production": "npm run cloudflare:config -- production e67ccc61225ef1da4ab08ee258e099ac fb2e4d70-4bcc-4b34-aefc-15214ea62bf7 && wrangler deploy --strict --autoconfig=false --config dist/oborozuki_local/wrangler.production.json",
+    "test:cli": "node --experimental-strip-types scripts/test-local-admin.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.0",

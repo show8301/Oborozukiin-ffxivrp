@@ -2,6 +2,8 @@
 
 以下欄位為候選邏輯模型。AUTH、STF、Media 的第一批 migration 設計見本節後方，需先通過相關審查閘門。POS 業績與 PAY schema 仍依賴 SRS T01–T04，MENU 計佣屬性依賴 T02。SQLite/D1；ID 建議 UUID TEXT，金額 INTEGER Gil，UTC 時間統一 INTEGER epoch milliseconds；布林值 0/1；必要欄位 NOT NULL、外鍵與 CHECK。所有金額計算需檢查 JS 安全整數範圍及乘加溢位。
 
+2026-12-11 更新，AUTH-05／06 已核准帳號正規化與復職政策。`username_key` 依英文字母大小寫不敏感判斷唯一性。復職沿用原 staff/user ID 與歷史關聯，原子完成必要狀態、重設憑證、強制改密碼、Session 撤銷及稽核。已綁帳號維持原本人，需防止解除後再綁定他人及並發繞過。依既有資料與 trigger 評估是否需要新增 migration，所有已套用 migration 保留，升級與重放都需驗證。
+
 | Table | 候選欄位（除 id 外） | 約束與用途 |
 |---|---|---|
 | users | username, password_hash, staff_id nullable, is_active, must_change_password, created_at, updated_at | username canonical unique；staff_id unique nullable |
@@ -25,12 +27,12 @@
 
 ## 階段 2 首批本機 Migration
 
-已新增 `0001_staff_auth.sql` 和 `0002_staff_media.sql`。沿用參數化 SQL 與 D1 原生 binding。使用 `npm run db:migrate:local` 套用，正式 migration 未執行。下表說明欄位與約束的設計來源。
+已新增 `0001_staff_auth.sql` 和 `0002_staff_media.sql`。沿用參數化 SQL 與 D1 原生 binding。使用 `npm run db:migrate:local` 套用，0001／0002 已依前次授權套用兩個託管環境；0003 本輪僅於隔離本機驗證。下表說明欄位與約束的設計來源。
 
 | 候選 Migration | 資料表與約束 |
 |---|---|
 | `0001_staff_and_auth.sql` | 先建 `staff_profiles`，包含已確認的文字欄位、職位、標籤、排序與公開／在職狀態。四職位與狀態用 CHECK，標籤型態及值由 service 驗證，提供公開查詢索引 `(employment_status, is_public, position, sort_order, id)`。圖像關聯由下一批加入。 |
-| 同批帳號及授權 | `users` 保留顯示帳號與 `username_key UNIQUE NOT NULL`，正規化規則待核准。帳號各可綁零或一位店員，`staff_id UNIQUE NULL` 外鍵 RESTRICT，店員資料可先建立。加入 `password_hash` 版本化格式、`credential_version`、`is_active`、`must_change_password` 與 UTC 時戳。店內職位與系統角色分開。已以 migration 種入 `roles(code PK, …)`，透過 `user_roles(user_id, role_code)` 複合主鍵形成多對多，另建 `(role_code, user_id)` 索引供角色管理與最後 ADMIN 檢查。 |
+| 同批帳號及授權 | `users` 保留顯示帳號與 `username_key UNIQUE NOT NULL`，正規化依 AUTH-05 大小寫不敏感。帳號各可綁零或一位店員，`staff_id UNIQUE NULL` 外鍵 RESTRICT，店員資料可先建立，已綁帳號依 AUTH-06 維持原本人。加入 `password_hash` 版本化格式、`credential_version`、`is_active`、`must_change_password` 與 UTC 時戳。店內職位與系統角色分開。已以 migration 種入 `roles(code PK, …)`，透過 `user_roles(user_id, role_code)` 複合主鍵形成多對多，另建 `(role_code, user_id)` 索引供角色管理與最後 ADMIN 檢查。 |
 | 同批 Session 及稽核 | 一帳號可有多個 `sessions`。存 `id`、`user_id` 外鍵、`token_hash UNIQUE`、建立時憑證版本、`created_at`、`expires_at`、`revoked_at`，檢查時間順序。對 `(user_id, revoked_at)`、`expires_at` 建索引，以撤銷和預留後續保留期清理。`audit_events` 採允許清單記錄 actor、事件、目標、request ID 與 UTC 時間。bootstrap 完成標記用單列約束，維運操作可記系統行為人。保留期與稽核可見範圍待核准。 |
 | `0002_staff_media.sql` | 候選 `media_objects` 記不可變物件 ID/key、店員 owner、經驗證的 MIME／大小／尺寸、上傳狀態與清理狀態。`staff_image_slots` 使用 `PRIMARY KEY(staff_id, slot)` 與 `CHECK(slot BETWEEN 0 AND 5)`，0 表形象照、1–5 表相簿，DB 結構強制五張上限。以複合 FK 查核媒體與插槽同屬店員，媒體 ID 唯一避免重用。對待清理狀態與時間建索引。此關聯取代上方候選表的 `avatar_key`／`staff_photos` 直接存 key 方案，避免雙份引用。T08 圖片政策已核准，雲端轉碼及用量仍待驗證。[媒體設計](MEDIA.md) |
 
@@ -91,3 +93,12 @@ CREATE INDEX ix_business_dates_status_starts ON business_dates(status, starts_at
 確認後快照不可覆寫；已發放後的修正、作廢衝銷方式待客戶核准。不可從當前職位/價格重新推算歷史薪資。
 
 本機 migration 以 SQLite trigger 強制離職停用帳號、憑證版本／停用變更撤銷 Session、一般操作不得使最後 ADMIN 失權。緊急維運 CLI 記稽核後可停用。媒體插槽以複合 FK 保證同 owner，slot 0 為頭像，1–5 為相簿。七日保留在 D1 表示為可清除時間，物件刪除必須發生於解除引用之後。
+
+## 第一批帳號生命週期 migration（2026-12-11）
+
+新增 `0003_account_lifecycle.sql`，不修改既有 migration，也不重寫帳號 ID、店員 ID、既有雜湊或歷史。
+
+- `immutable_staff_binding`：`OLD.staff_id IS NOT NULL` 時禁止改為其他 ID 或 NULL。第一個成功綁定後，並發的其他綁定會被 trigger 拒絕；批次全部回滾。
+- `require_reset_on_reactivation`：停用轉啟用必須在同一 UPDATE 帶新雜湊、更高 `credential_version` 與 `must_change_password=1`。由既有撤銷 trigger 撤銷所有舊 Session。新版本 API 將密碼重設、狀態與稽核置於同一 guarded batch。
+- 店員復職只更新 employment_status，不啟用帳號；帳號啟用時再次於同一 batch 核對本人在職。離職仍由既有 trigger 即時停用及撤銷，歷史不刪除。
+- 已驗證全新三批重放，以及只套 0001／0002 且已有帳號／綁定／憑證的資料庫升級。升級前後原列完全一致，新的禁止換綁與啟用條件生效。遠端 0003、備份恢復仍待目標環境核准與實測。

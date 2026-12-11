@@ -1,4 +1,6 @@
-import { Route, Routes } from "react-router";
+import { ProtectedLayout } from "./layouts/protected";
+import { AccountsPage, StaffManagementPage } from "./features/admin/pages";
+import { Navigate, Route, Routes } from "react-router";
 import { ChangePasswordPage, LoginPage } from "./features/auth/pages";
 import { OwnStaffPage } from "./features/staff/own-page";
 import { PublicStaffDetailPage } from "./features/staff/public-pages";
@@ -8,8 +10,14 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/change-password" element={<ChangePasswordPage />} />
-      <Route path="/staff-portal" element={<OwnStaffPage />} />
+      <Route element={<ProtectedLayout area="password" />}><Route path="/change-password" element={<ChangePasswordPage />} /></Route>
+      <Route path="/admin" element={<ProtectedLayout area="admin" />}>
+        <Route index element={<Navigate to="users" replace />} />
+        <Route path="users" element={<AccountsPage />} />
+        <Route path="staff" element={<StaffManagementPage />} />
+        <Route path="*" element={<><h1>找不到管理頁面</h1><p>請由導覽選擇已開放功能。</p></>} />
+      </Route>
+      <Route element={<ProtectedLayout area="staff" />}><Route path="/staff-portal" element={<OwnStaffPage />} /></Route>
       <Route path="/staff/:id" element={<PublicStaffDetailPage />} />
       <Route path="/*" element={<DesignSite />} />
     </Routes>

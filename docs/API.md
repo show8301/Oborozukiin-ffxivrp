@@ -31,7 +31,7 @@
 | GET/POST /admin/staff | A | 列表/新增 |
 | PATCH /admin/staff/:id | A | 編輯/離職/公開 |
 | GET/POST /admin/users | A | 帳號管理 |
-| PATCH /admin/users/:id | A | 啟停、角色綁定 |
+| PATCH /admin/users/:id | A | 啟停、角色及本人首次綁定，已綁帳號維持原本人 |
 | POST /admin/users/:id/reset-password | A | 重設及撤銷 session |
 | GET/POST /admin/menu/categories | A | 分類管理 |
 | PATCH /admin/menu/categories/:id | A | 分類更新 |
@@ -52,6 +52,12 @@
 | GET /admin/payroll/status | A | 公式未定時僅回狀態，不回虛構薪資 |
 
 薪資 future endpoints：`/admin/payroll/batches`、`/:id/preview`、`/:id/finalize`、`/:id/payments`，T01–T04 未決前不開放有副作用操作。不要讓 placeholder 回傳假成功。
+
+## 帳號政策更新（2026-12-11）
+
+AUTH-05／06 為本批正式需求。新密碼 8–32 字，允許英文、數字與符號，至少含一個英文字母及一個數字；建立、改密碼、重設及 CLI 使用相同規則。登入與 currentPassword 驗證保留既有密碼相容性。帳號為大小寫不敏感的 3–64 字英數及 `_`、`.`、`-`。初始／重設暫時密碼由管理者私訊交付。
+
+復職沿用原店員及帳號，ADMIN 重新啟用並重設密碼，強制下次改密碼。後端需防止只重新啟用而略過必要重設，並保留歷史與撤銷狀態。首次綁定本人與後續換綁需分辨，已綁帳號維持原本人，防止經解除再綁定繞過規則。2026-12-11 本機 API、service、CLI 與前端已同步，實測見 [第一批驗收](BATCH1_ACCEPTANCE.md)。第一批任務見 [Roadmap](ROADMAP.md#第一批開發任務登入帳號與店員管理)。
 
 ## 合約慣例
 成功 `{data: ..., meta?: ...}`；錯誤 `{error:{code,message,requestId,details?}}`。200/201/204、400 無效請求、401 未登入、403 無權限、404 不存在/隱藏資源、409 狀態衝突、429 限流、500 通用錯誤。驗證失敗不回堆疊。所有 mutation 使用 CSRF 防護。首次改密碼前僅允許 me/logout/change-password。
@@ -97,3 +103,11 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 - `GET /public/staff` 回職位分組映射，`GET /public/staff/:id` 回在職且公開的 DTO。本人透過 `GET/PATCH /staff-portal/profile` 維護介紹、關鍵詞、服務與 RP 程度。ADMIN 透過 `/admin/staff` 建立／列出，透過 `/admin/staff/:id` 讀取／更新，寫入離職時同步撤銷 Session。
 - `PUT/DELETE /staff-portal/avatar` 與 `POST /staff-portal/photos`、`DELETE /staff-portal/photos/:photoId` 管理本人圖片。ADMIN 使用 `/admin/staff/:id` 下同樣的子路徑。上傳 body 為原始圖片 bytes，Content-Type 為來源格式。可傳 UUID 格式 `Idempotency-Key` 重試同一圖片操作。回傳媒體 ID 並經 `/api/media/:id` 讀取。
 - 驗證與 write API 目前只在 loopback 本機開啟。非 loopback 回 503，正式 AUTH 與圖片上傳仍待雲端驗證。
+
+## 第一批已實作合約（2026-12-11，本機）
+
+- `PATCH /admin/users/:id` 接受 `roles?`、`staffId?`、`active?`、`password?`，拒絕其他欄位。`password` 只隨 `active: true` 使用，按 AUTH-05 驗證。停用帳號重新啟用必須在同一請求提供新的暫時密碼，原子重設憑證、強制改密碼、撤銷舊 Session 及稽核；未提供回 409 `CONFLICT`。已綁店員須在職，否則 403，狀態不變。單獨 `reset-password` 不會啟用停用帳號。
+- `staffId` 省略表示維持，未綁定時可首次指定在職本人；已綁定後只有相同 ID 可維持，換綁或清空回 409 `CONFLICT`。D1 trigger 防止並發或先解除再換綁。所有相關欄位與角色更新同批回滾，不留下部分異動。
+- 建立、改密碼、重設及重新啟用使用共用新密碼驗證。登入/currentPassword 仍接受既有 1–256 字，不 trim、不截斷、不改大小寫；帳號另以 `username_key` 小寫唯一。
+- `/admin/users`、`/admin/staff` 為實際操作頁。公開 `/staff` 仍屬靜態評審頁，不會因管理資料變更而更新該示意名單。`GET /public/staff` 與 `/staff/:id` 已讀取真實公開資料，公開條件由後端判斷。
+- API 未登入 401、角色不足 403；新密碼無效 400；重複帳號／換綁／未重設即啟用 409；最後 ADMIN 普通失權 409。既有 404／405+Allow、同源驗證、限流與 hosted 503 閘門維持。
