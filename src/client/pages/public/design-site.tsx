@@ -11,12 +11,17 @@ const staff = [
   { name: "角色示意 A", role: "經理", photo: "staff-a", bio: "喜歡在紙門邊留一盞燈，等來客慢慢入座。", service: "迎賓接待", rp: "輕 RP" },
   { name: "角色示意 B", role: "服務生", photo: "staff-b", bio: "喜歡茶香與閒談，常在和室為來客介紹當晚的茶點。", service: "茶席介紹", rp: "中 RP" },
   { name: "角色示意 C", role: "指名人員", photo: "staff-c", bio: "最熟悉月下的庭院，也喜歡聽旅人說路上的故事。", service: "庭院導覽", rp: "輕 RP" },
+  { name: "角色示意 D", role: "兼職", photo: "staff-a", bio: "喜歡整理旅途中的見聞，願以一盞茶陪你交換今晚的故事。", service: "旅途相談", rp: "輕 RP" },
+  { name: "角色示意 E", role: "兼職", photo: "staff-b", bio: "總在茶席留一份甜點，也為初次來訪的旅人留一個輕鬆的話題。", service: "茶席陪伴", rp: "輕 RP" },
+  { name: "角色示意 F", role: "兼職", photo: "staff-c", bio: "熟悉庭院裡每一處月光，喜歡帶來客尋找適合留影的角落。", service: "合照留念", rp: "中 RP" },
+  { name: "角色示意 G", role: "兼職", photo: "staff-a", bio: "偏愛雨後安靜的木廊，願意耐心聽你說完一段未完的冒險。", service: "閒談陪伴", rp: "中 RP" },
+  { name: "角色示意 H", role: "兼職", photo: "staff-b", bio: "帶著季節的小故事而來，期待與你在朧月下寫下新的相遇。", service: "故事互動", rp: "輕 RP" },
 ] as const;
 const menu = [
-  { category: "飲品", name: "焙茶", price: 300, description: "慢火烘焙的溫潤茶香，為月夜添上一點暖意。", photo: "tea", label: "" },
-  { category: "飲品", name: "櫻花茶", price: 350, description: "清透茶湯裡浮起淡淡櫻香，像春夜的一場輕聲問候。", photo: "sakura-tea", label: "推薦" },
-  { category: "茶點", name: "和菓子", price: 450, description: "細緻豆沙與柔軟外皮，將季節的色彩收進一口甜。", photo: "sweet", label: "限定" },
-  { category: "茶點", name: "迎客茶點", price: 0, description: "一份輕巧的迎客小點，陪你慢慢展開今晚的故事。", photo: "snack", label: "" },
+  { category: "飲品", name: "焙茶", price: 10000, description: "慢火烘焙的溫潤茶香，為月夜添上一點暖意。", photo: "tea", label: "" },
+  { category: "飲品", name: "櫻花茶", price: 10000, description: "清透茶湯裡浮起淡淡櫻香，像春夜的一場輕聲問候。", photo: "sakura-tea", label: "推薦" },
+  { category: "茶點", name: "和菓子", price: 10000, description: "細緻豆沙與柔軟外皮，將季節的色彩收進一口甜。", photo: "sweet", label: "限定" },
+  { category: "茶點", name: "迎客茶點", price: 10000, description: "一份輕巧的茶席小點，陪你慢慢展開今晚的故事。", photo: "snack", label: "" },
 ];
 
 function StaffPage() {
@@ -37,7 +42,7 @@ function StaffPage() {
           <button key={member.name} type="button" className={mobile ? "name-plaque" : "ema"} aria-pressed={selected === index} onClick={() => choose(index)}>
             <span>{member.name}</span>{selected === index && <small className={mobile ? "" : "sr-only"}>已選取</small>}
           </button>)}
-        {role === "兼職" && <p className="muted">名單待提供</p>}
+        
       </section>)}</div>;
   }
   return <div className="staff-layout">
@@ -87,12 +92,30 @@ function About() {
     <section><h2>遊戲內地址</h2><div className="about-prose"><p>循著庭院的燈火，找到月色深處的紙門。正式伺服器、住宅區、區號與門牌將在開館資訊確認後補上，來訪前也可回到首頁查看下次營業消息。</p><p className="address-placeholder">地址待提供</p><p className="muted">環境圖片為設計示意，後續可替換為遊戲內實景。</p></div></section>
   </div>;
 }
+const serviceGroups = [
+  { title: "角色互動", items: [
+    { name: "輕 R", price: "200,000", unit: "1 節", note: "" },
+    { name: "中 R", price: "350,000", unit: "1 節", note: "" },
+    { name: "重 R", price: "500,000", unit: "1 節", note: "" },
+  ] },
+  { title: "拍攝留念", items: [
+    { name: "拍攝（無簽繪）", price: "200,000", unit: "3 張", note: "" },
+    { name: "拍攝（有簽繪）", price: "350,000", unit: "1 張", note: "製作時間：2–3 個工作天" },
+  ] },
+  { title: "帶出場", items: [
+    { name: "帶出場", price: "350,000", unit: "1 節", note: "" },
+  ] },
+];
 function Menu() {
-  return <div className="container menu-content"><nav className="category-links" aria-label="菜單分類"><a href="#drinks"><span>飲品</span></a><a href="#sweets"><span>茶點</span></a></nav>
-    {["飲品", "茶點"].map((category, index) => <section key={category} id={index === 0 ? "drinks" : "sweets"}><h2 className="section-heading">{category}</h2><div className="menu-grid">
-      {menu.filter(item => item.category === category).map(item => <article className="menu-item" key={item.name}>
+  return <div className="container menu-content"><nav className="category-links" aria-label="菜單分類"><a href="#drinks"><span>飲品茶點</span></a><a href="#services"><span>服務項目</span></a></nav>
+    <section id="drinks"><h2 className="section-heading">飲品茶點</h2><p className="menu-section-note">後續各類餐酒水，單點 10,000 Gil。</p><div className="menu-grid">
+      {menu.map(item => <article className="menu-item" key={item.name}>
         <img src={asset(item.photo)} alt={item.name + " 示意"} loading="lazy" /><div><h3>{item.name} {item.label && <small className="menu-label">{item.label}</small>}</h3><p className="price">{item.price.toLocaleString()} Gil</p><p>{item.description}</p></div>
-      </article>)}</div></section>)}
+      </article>)}</div></section>
+    <section id="services" className="services-section" aria-labelledby="services-title"><h2 id="services-title" className="section-heading">服務項目</h2>
+      <div className="minimum-spend"><div><p className="eyebrow">入席低消</p><p className="minimum-price">50,000 <small>Gil</small></p></div><div><h3>將一席月夜，留給相伴的時光</h3><p>低消 5 萬 Gil 可折抵店內其他服務項目；使用折抵時，不另收取低消。</p></div></div>
+      <div className="service-groups">{serviceGroups.map(group => <section className="service-group" key={group.title}><h3>{group.title}</h3><dl>{group.items.map(item => <div className="service-row" key={item.name}><dt>{item.name}{item.note && <small>{item.note}</small>}</dt><dd><span>{item.price} <small>Gil</small></span><small>／ {item.unit}</small></dd></div>)}</dl></section>)}</div>
+    </section>
   </div>;
 }
 type RankingEntry = { rank: number; name: string; detail: string; value: string; photo?: string };

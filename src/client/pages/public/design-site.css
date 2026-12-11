@@ -846,3 +846,35 @@
   line-height: 1;
   transform: translate(-5px, -4px);
 }
+
+/* Service price list: quiet paper ledger with distinct units and conditions. */
+.design-site .category-links a { min-width: 188px; }
+.design-site .menu-section-note { color: #554d44; margin: -12px 0 28px; }
+.design-site .services-section { padding-top: 24px; scroll-margin-top: 24px; }
+.design-site .minimum-spend { display: grid; grid-template-columns: 230px 1fr; gap: 40px; align-items: center; padding: 36px 40px; background: #cba0aa18; border-block: 1px solid #b5a28b; }
+.design-site .minimum-price { font-family: Georgia, serif; font-size: 2.6rem; color: var(--plum); line-height: 1.3; }
+.design-site .minimum-price small { font-size: 1rem; }
+.design-site .minimum-spend h3 { font-size: 1.3rem; margin: 0 0 12px; }
+.design-site .service-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; padding-top: 16px; }
+.design-site .service-group { padding-block: 24px; }
+.design-site .service-group:first-child { grid-row: span 2; }
+.design-site .service-group > h3 { color: var(--plum); font-size: 1.4rem; margin: 0 0 12px; }
+.design-site .service-group dl { margin: 0; }
+.design-site .service-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; padding-block: 22px; border-bottom: 1px solid #b5a28b80; align-items: baseline; }
+.design-site .service-row dt { font-weight: 600; }
+.design-site .service-row dt small { display: block; margin-top: 8px; font-size: .8rem; font-weight: 400; color: #554d44; }
+.design-site .service-row dd { margin: 0; text-align: right; white-space: nowrap; }
+.design-site .service-row dd > span { color: var(--plum); font-family: Georgia,serif; font-size: 1.5rem; }
+.design-site .service-row dd small { font-family: system-ui,sans-serif; font-size: .8rem; }
+.design-site .service-row dd > small { display: block; color: #554d44; margin-top: 4px; }
+@media(max-width:767px) {
+  .design-site .category-links { gap: 6px; }
+  .design-site .category-links a { min-width: 0; flex: 1; font-size: 1rem; letter-spacing: .06em; padding-inline: 22px; }
+  .design-site .minimum-spend { grid-template-columns: 1fr; gap: 18px; padding: 28px 22px; }
+  .design-site .minimum-price { font-size: 2.2rem; }
+  .design-site .service-groups { grid-template-columns: 1fr; gap: 0; }
+  .design-site .service-group:first-child { grid-row: auto; }
+  .design-site .service-group { padding-block: 28px 8px; }
+  .design-site .service-row { gap: 12px; }
+  .design-site .service-row dd > span { font-size: 1.3rem; }
+}
