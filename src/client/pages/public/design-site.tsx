@@ -88,7 +88,7 @@ function About() {
   </div>;
 }
 function Menu() {
-  return <div className="container menu-content"><nav className="category-links" aria-label="菜單分類"><a href="#drinks">飲品</a><a href="#sweets">茶點</a></nav>
+  return <div className="container menu-content"><nav className="category-links" aria-label="菜單分類"><a href="#drinks"><span>飲品</span></a><a href="#sweets"><span>茶點</span></a></nav>
     {["飲品", "茶點"].map((category, index) => <section key={category} id={index === 0 ? "drinks" : "sweets"}><h2 className="section-heading">{category}</h2><div className="menu-grid">
       {menu.filter(item => item.category === category).map(item => <article className="menu-item" key={item.name}>
         <img src={asset(item.photo)} alt={item.name + " 示意"} loading="lazy" /><div><h3>{item.name} {item.label && <small className="menu-label">{item.label}</small>}</h3><p className="price">{item.price.toLocaleString()} Gil</p><p>{item.description}</p></div>

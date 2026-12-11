@@ -61,3 +61,16 @@ final result: passed
 - 這次僅CSS／素材及figcaption樣式變更，未另跑單元、整合或Playwright CLI E2E。先前12項測試的結果屬上一輪，不冒充本輪重跑。
 
 後續P3：筆觸濃淡與不規則程度可依店方評審再調；正式素材換入後重驗主體在遮罩內的裁切。
+
+## 第三輪：照片連續淡出與分類文字（2026-12-11）
+
+final result: passed
+
+視覺基準為前輪brush-pass截圖及店方「邊緣逐漸融入和紙、不明顯分界」回饋。來源 `docs/design/refinement-2026-12-10/brush-pass/`，實作在 `docs/design/refinement-2026-12-11/`。桌面1440×1000、手機390×844，密度1，截圖寬分別1440／390px。staff-comparison.jpg與menu-comparison.jpg使用兩輪桌面同座標裁切、同像素密度並排，已直接開啟比對。
+
+- [P2，已修正] 前輪照片乾筆硬邊過於明顯。新版alpha遮罩有連續半透明帶，實際截圖看得到照片向和紙淡出，中央臉部與茶杯清楚，無中央透明洞或不透明白框。
+- [P2，已修正] 分類文字右下接近筆觸外緣。只移動內層span左5px上4px、line-height:1。390px實際局部截圖確認文字在濃色區，1440px及320px也檢視。錨點與焦點仍在完整原連結區。
+- 字型、字級、色票與其他間距不變。文案不變。alpha圖保留原照片；圖像輪廓較前版柔和，主體未整張模糊。
+- 茶點連結跳至#sweets，320px scrollWidth=320，console errors為空。
+- lint、client TypeScript與build通過；未重跑單元／整合／Playwright CLI E2E，範圍只有圖片遮罩及文字定位。
+- 無剩餘P0/P1/P2；正式照片換入後再檢查臉部與餐點在透明過渡區的位置。
