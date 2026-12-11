@@ -42,7 +42,6 @@ function StaffPage() {
           <button key={member.name} type="button" className={mobile ? "name-plaque" : "ema"} aria-pressed={selected === index} onClick={() => choose(index)}>
             <span>{member.name}</span>{selected === index && <small className={mobile ? "" : "sr-only"}>已選取</small>}
           </button>)}
-        
       </section>)}</div>;
   }
   return <div className="staff-layout">
