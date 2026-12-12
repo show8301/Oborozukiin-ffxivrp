@@ -1,0 +1,927 @@
+{
+  "date": "2026-12-12",
+  "stagingWorker": "oborozuki-staging",
+  "pocVersion": "6877371a-e545-453b-81d4-760a1cadb375",
+  "parameters": {
+    "algorithm": "argon2id",
+    "version": 19,
+    "mKiB": 19456,
+    "t": 2,
+    "p": 1,
+    "saltBytes": 16,
+    "digestBytes": 32
+  },
+  "candidate": "hash-wasm@4.13.0 static WASM + noble BLAKE2b adapter (POC only)",
+  "browser": [
+    {
+      "name": "avatar",
+      "edge": 1600,
+      "sourceWidth": 2000,
+      "sourceHeight": 1500,
+      "sourceType": "image/jpeg",
+      "sourceBytes": 62354,
+      "bytes": 9338,
+      "type": "image/webp",
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "name": "large",
+      "edge": 1600,
+      "sourceWidth": 6000,
+      "sourceHeight": 4000,
+      "sourceType": "image/jpeg",
+      "sourceBytes": 368870,
+      "bytes": 8354,
+      "type": "image/webp",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "name": "gallery",
+      "edge": 2048,
+      "sourceWidth": 2400,
+      "sourceHeight": 1800,
+      "sourceType": "image/png",
+      "sourceBytes": 12712475,
+      "error": "壓縮後圖片仍超過 2 MB，請先縮小圖片後再試。"
+    },
+    {
+      "name": "gallery-small",
+      "edge": 2048,
+      "sourceWidth": 1600,
+      "sourceHeight": 1200,
+      "sourceType": "image/png",
+      "sourceBytes": 5346332,
+      "bytes": 1428276,
+      "type": "image/webp",
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "name": "product",
+      "edge": 1200,
+      "sourceWidth": 1800,
+      "sourceHeight": 1200,
+      "sourceType": "image/webp",
+      "sourceBytes": 19868,
+      "bytes": 5738,
+      "type": "image/webp",
+      "width": 1200,
+      "height": 800
+    }
+  ],
+  "cloud": {
+    "run": "opt-f36d286b",
+    "imageCalls": 20,
+    "records": [
+      {
+        "label": "status",
+        "path": "/__validation/status",
+        "status": 200,
+        "ray": "a68771d0ed10c373-LAX",
+        "clientElapsedMs": 617,
+        "body": {
+          "data": {
+            "run": "opt-f36d286b",
+            "images": true,
+            "now": 1797023096521,
+            "expires": 1797029562242
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "unauthorized",
+        "path": "/__validation/status",
+        "status": 404,
+        "ray": "a68771d26ae0c373-LAX",
+        "clientElapsedMs": 211,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND"
+          }
+        }
+      },
+      {
+        "label": "wasm-create-0",
+        "path": "/__validation/wasm-create",
+        "status": 200,
+        "ray": "a68771d3c86ec373-LAX",
+        "clientElapsedMs": 328,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-create-1",
+        "path": "/__validation/wasm-create",
+        "status": 200,
+        "ray": "a68771d5c964c373-LAX",
+        "clientElapsedMs": 264,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-create-2",
+        "path": "/__validation/wasm-create",
+        "status": 200,
+        "ray": "a68771d778f0c373-LAX",
+        "clientElapsedMs": 261,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-create-3",
+        "path": "/__validation/wasm-create",
+        "status": 200,
+        "ray": "a68771d91f16c373-LAX",
+        "clientElapsedMs": 297,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-reset-0",
+        "path": "/__validation/wasm-reset",
+        "status": 200,
+        "ray": "a68771daff2ac373-LAX",
+        "clientElapsedMs": 310,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-reset-1",
+        "path": "/__validation/wasm-reset",
+        "status": 200,
+        "ray": "a68771dcee9fc373-LAX",
+        "clientElapsedMs": 259,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-reset-2",
+        "path": "/__validation/wasm-reset",
+        "status": 200,
+        "ray": "a68771de8d2cc373-LAX",
+        "clientElapsedMs": 273,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-reset-3",
+        "path": "/__validation/wasm-reset",
+        "status": 200,
+        "ray": "a68771e03c4bc373-LAX",
+        "clientElapsedMs": 334,
+        "body": {
+          "data": {
+            "created": true,
+            "hash": "[synthetic hash redacted]",
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-verify-0",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771e24e4dc373-LAX",
+        "clientElapsedMs": 312,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-verify-1",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771e44e4dc373-LAX",
+        "clientElapsedMs": 272,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-verify-2",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771e5fd18c373-LAX",
+        "clientElapsedMs": 287,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-verify-3",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771e7cc21c373-LAX",
+        "clientElapsedMs": 272,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-wrong-0",
+        "path": "/__validation/wasm-wrong",
+        "status": 200,
+        "ray": "a68771e97af8c373-LAX",
+        "clientElapsedMs": 249,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-wrong-1",
+        "path": "/__validation/wasm-wrong",
+        "status": 200,
+        "ray": "a68771eb094fc373-LAX",
+        "clientElapsedMs": 281,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-wrong-2",
+        "path": "/__validation/wasm-wrong",
+        "status": 200,
+        "ray": "a68771ecc8dcc373-LAX",
+        "clientElapsedMs": 324,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-wrong-3",
+        "path": "/__validation/wasm-wrong",
+        "status": 200,
+        "ray": "a68771eeca36c373-LAX",
+        "clientElapsedMs": 349,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-unknown-0",
+        "path": "/__validation/wasm-unknown",
+        "status": 200,
+        "ray": "a68771f0fcebc373-LAX",
+        "clientElapsedMs": 254,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-unknown-1",
+        "path": "/__validation/wasm-unknown",
+        "status": 200,
+        "ray": "a68771f29cdfc373-LAX",
+        "clientElapsedMs": 255,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-unknown-2",
+        "path": "/__validation/wasm-unknown",
+        "status": 200,
+        "ray": "a68771f42ba6c373-LAX",
+        "clientElapsedMs": 260,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-unknown-3",
+        "path": "/__validation/wasm-unknown",
+        "status": 200,
+        "ray": "a68771f5cb0ec373-LAX",
+        "clientElapsedMs": 270,
+        "body": {
+          "data": {
+            "matched": false,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-concurrent-0",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771f78bfdc373-LAX",
+        "clientElapsedMs": 280,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-concurrent-2",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771f98c27402a-LAX",
+        "clientElapsedMs": 589,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-concurrent-1",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771f9591747fc-LAX",
+        "clientElapsedMs": 608,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "wasm-concurrent-3",
+        "path": "/__validation/wasm-verify",
+        "status": 200,
+        "ray": "a68771f9edda0baf-LAX",
+        "clientElapsedMs": 816,
+        "body": {
+          "data": {
+            "matched": true,
+            "memoryBytes": 20119552
+          },
+          "elapsedMs": 0
+        }
+      },
+      {
+        "label": "image-avatar-0",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68771fcae63c373-LAX",
+        "clientElapsedMs": 489,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 8326,
+            "format": "image/webp",
+            "sourceHash": "90d6f040028207f9ce0c371b7d16116814e0b77f27c19a889684e2ca13b01725"
+          },
+          "elapsedMs": 310
+        }
+      },
+      {
+        "label": "image-avatar-1",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68771ffadc3c373-LAX",
+        "clientElapsedMs": 290,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 8326,
+            "format": "image/webp",
+            "sourceHash": "90d6f040028207f9ce0c371b7d16116814e0b77f27c19a889684e2ca13b01725"
+          },
+          "elapsedMs": 113
+        }
+      },
+      {
+        "label": "image-avatar-2",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68772017fbdc373-LAX",
+        "clientElapsedMs": 287,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 8326,
+            "format": "image/webp",
+            "sourceHash": "90d6f040028207f9ce0c371b7d16116814e0b77f27c19a889684e2ca13b01725"
+          },
+          "elapsedMs": 107
+        }
+      },
+      {
+        "label": "image-large-0",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a6877203496bc373-LAX",
+        "clientElapsedMs": 356,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1067,
+            "bytes": 7542,
+            "format": "image/webp",
+            "sourceHash": "f4b58194e9acee53af6bd24e5239f12a2bcfd0bb2b34fc0c2752e77e5c838c47"
+          },
+          "elapsedMs": 161
+        }
+      },
+      {
+        "label": "image-large-1",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68772058df6c373-LAX",
+        "clientElapsedMs": 265,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1067,
+            "bytes": 7542,
+            "format": "image/webp",
+            "sourceHash": "f4b58194e9acee53af6bd24e5239f12a2bcfd0bb2b34fc0c2752e77e5c838c47"
+          },
+          "elapsedMs": 80
+        }
+      },
+      {
+        "label": "image-large-2",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68772072f30c373-LAX",
+        "clientElapsedMs": 256,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1067,
+            "bytes": 7542,
+            "format": "image/webp",
+            "sourceHash": "f4b58194e9acee53af6bd24e5239f12a2bcfd0bb2b34fc0c2752e77e5c838c47"
+          },
+          "elapsedMs": 79
+        }
+      },
+      {
+        "label": "image-gallery-small-0",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a6877208cffbc373-LAX",
+        "clientElapsedMs": 1482,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 1335744,
+            "format": "image/webp",
+            "sourceHash": "d9a30eed180e7ce825650de93a2490b4f747c7e007a30ac3f7aa6c8f75b968f6"
+          },
+          "elapsedMs": 574
+        }
+      },
+      {
+        "label": "image-gallery-small-1",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68772121decc373-LAX",
+        "clientElapsedMs": 848,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 1335744,
+            "format": "image/webp",
+            "sourceHash": "d9a30eed180e7ce825650de93a2490b4f747c7e007a30ac3f7aa6c8f75b968f6"
+          },
+          "elapsedMs": 457
+        }
+      },
+      {
+        "label": "image-gallery-small-2",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a6877217689bc373-LAX",
+        "clientElapsedMs": 751,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 1335744,
+            "format": "image/webp",
+            "sourceHash": "d9a30eed180e7ce825650de93a2490b4f747c7e007a30ac3f7aa6c8f75b968f6"
+          },
+          "elapsedMs": 417
+        }
+      },
+      {
+        "label": "image-product-0",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a687721c1f36c373-LAX",
+        "clientElapsedMs": 300,
+        "body": {
+          "data": {
+            "width": 1200,
+            "height": 800,
+            "bytes": 5018,
+            "format": "image/webp",
+            "sourceHash": "bd88fe8ec09c4bd56fe05d3c14530488262fbffedbed3b5435d9f987048cfb00"
+          },
+          "elapsedMs": 116
+        }
+      },
+      {
+        "label": "image-product-1",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a687721df901c373-LAX",
+        "clientElapsedMs": 233,
+        "body": {
+          "data": {
+            "width": 1200,
+            "height": 800,
+            "bytes": 5018,
+            "format": "image/webp",
+            "sourceHash": "bd88fe8ec09c4bd56fe05d3c14530488262fbffedbed3b5435d9f987048cfb00"
+          },
+          "elapsedMs": 51
+        }
+      },
+      {
+        "label": "image-product-2",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a687721f690cc373-LAX",
+        "clientElapsedMs": 243,
+        "body": {
+          "data": {
+            "width": 1200,
+            "height": 800,
+            "bytes": 5018,
+            "format": "image/webp",
+            "sourceHash": "bd88fe8ec09c4bd56fe05d3c14530488262fbffedbed3b5435d9f987048cfb00"
+          },
+          "elapsedMs": 62
+        }
+      },
+      {
+        "label": "image-concurrent-0",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a6877220f92ec373-LAX",
+        "clientElapsedMs": 311,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 8326,
+            "format": "image/webp",
+            "sourceHash": "90d6f040028207f9ce0c371b7d16116814e0b77f27c19a889684e2ca13b01725"
+          },
+          "elapsedMs": 116
+        }
+      },
+      {
+        "label": "image-concurrent-1",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a6877223297da5a1-LAX",
+        "clientElapsedMs": 670,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 8326,
+            "format": "image/webp",
+            "sourceHash": "90d6f040028207f9ce0c371b7d16116814e0b77f27c19a889684e2ca13b01725"
+          },
+          "elapsedMs": 115
+        }
+      },
+      {
+        "label": "image-concurrent-2",
+        "path": "/__validation/image",
+        "status": 200,
+        "ray": "a68772231ce40a4a-LAX",
+        "clientElapsedMs": 705,
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 8326,
+            "format": "image/webp",
+            "sourceHash": "90d6f040028207f9ce0c371b7d16116814e0b77f27c19a889684e2ca13b01725"
+          },
+          "elapsedMs": 125
+        }
+      },
+      {
+        "label": "image-reject-truncated",
+        "path": "/__validation/image",
+        "status": 422,
+        "ray": "a68772256e10c373-LAX",
+        "clientElapsedMs": 206,
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image-reject-wrong-mime",
+        "path": "/__validation/image",
+        "status": 422,
+        "ray": "a6877226bcd9c373-LAX",
+        "clientElapsedMs": 186,
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image-reject-svg",
+        "path": "/__validation/image",
+        "status": 422,
+        "ray": "a6877227d9ccc373-LAX",
+        "clientElapsedMs": 180,
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image-reject-oversize",
+        "path": "/__validation/image",
+        "status": 422,
+        "ray": "a68772292ff2c373-LAX",
+        "clientElapsedMs": 1904,
+        "body": {
+          "error": {
+            "code": "PAYLOAD_TOO_LARGE",
+            "message": "檔案或請求超過大小上限"
+          }
+        }
+      },
+      {
+        "label": "setup",
+        "path": "/__validation/setup",
+        "status": 200,
+        "ray": "a6877234e8e1c373-LAX",
+        "clientElapsedMs": 509,
+        "body": {
+          "data": {
+            "adminId": "210e2dd2-a0cb-4138-b914-c75ddb98075a",
+            "staffId": "e6c34b14-f1d8-4f1d-b9ed-754f6cbce536",
+            "userId": "46533587-1548-48e8-bd49-2daff7923f06",
+            "profileId": "bb0af245-b38f-407c-97a0-fd675c5052dd"
+          },
+          "elapsedMs": 285
+        }
+      },
+      {
+        "label": "r2-upload",
+        "path": "/api/staff-portal/avatar",
+        "status": 201,
+        "ray": "a6877238180ac373-LAX",
+        "clientElapsedMs": 2035,
+        "body": {
+          "data": {
+            "id": "b82543fc-8595-44fb-be80-cddd8dce6594"
+          }
+        }
+      },
+      {
+        "label": "r2-private-owner",
+        "path": "/api/media/b82543fc-8595-44fb-be80-cddd8dce6594",
+        "status": 200,
+        "ray": "a6877244d9a8c373-LAX",
+        "clientElapsedMs": 902,
+        "body": {
+          "type": "image/webp",
+          "bytes": 8326,
+          "webp": true
+        }
+      },
+      {
+        "label": "r2-private-anonymous",
+        "path": "/api/media/b82543fc-8595-44fb-be80-cddd8dce6594",
+        "status": 404,
+        "ray": "a687724a7c7ec373-LAX",
+        "clientElapsedMs": 349,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "找不到資源",
+            "requestId": "f2dc15f2-f3bb-480d-b522-6955268cce4c"
+          }
+        }
+      },
+      {
+        "label": "r2-remove",
+        "path": "/api/staff-portal/avatar",
+        "status": 204,
+        "ray": "a687724caeb1c373-LAX",
+        "clientElapsedMs": 1109,
+        "body": {
+          "empty": true
+        }
+      },
+      {
+        "label": "r2-removed-owner",
+        "path": "/api/media/b82543fc-8595-44fb-be80-cddd8dce6594",
+        "status": 404,
+        "ray": "a68772539f82c373-LAX",
+        "clientElapsedMs": 514,
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "找不到資源",
+            "requestId": "14766fe0-b47d-4182-9b24-4487bd2e1988"
+          }
+        }
+      },
+      {
+        "label": "retention",
+        "path": "/__validation/media-retention",
+        "status": 200,
+        "ray": "a6877256dfd4c373-LAX",
+        "clientElapsedMs": 347,
+        "body": {
+          "data": [
+            {
+              "state": "RETIRED",
+              "retention": 604803170
+            }
+          ],
+          "elapsedMs": 166
+        }
+      },
+      {
+        "label": "cleanup",
+        "path": "/__validation/cleanup",
+        "status": 200,
+        "ray": "a6877258fa07c373-LAX",
+        "clientElapsedMs": 876,
+        "body": {
+          "data": {
+            "deletedTestObjects": 1
+          },
+          "elapsedMs": 599
+        }
+      }
+    ]
+  },
+  "restored": {
+    "run": "opt-f36d286b",
+    "version": "1d9530e9-3519-42e3-a020-b81fa73451e6",
+    "bindings": [
+      {
+        "name": "ASSETS_BUCKET",
+        "type": "r2_bucket"
+      },
+      {
+        "name": "DB",
+        "type": "d1"
+      },
+      {
+        "name": "STATIC_CONTENT",
+        "type": "assets"
+      }
+    ],
+    "observability": {
+      "enabled": false
+    },
+    "requests": [
+      {
+        "path": "/api/health",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "status": 503
+      },
+      {
+        "path": "/api/staff-portal/avatar",
+        "method": "PUT",
+        "status": 503
+      },
+      {
+        "path": "/__validation/status",
+        "method": "POST",
+        "status": 404
+      }
+    ],
+    "counts": [
+      {
+        "users": 0,
+        "staff": 0,
+        "sessions": 0,
+        "media": 0,
+        "audit": 0,
+        "attempts": 0,
+        "blocks": 0,
+        "migrations": 3
+      }
+    ]
+  },
+  "r2EmptyVerifiedInDashboard": true,
+  "localChecks": {
+    "ciCheck": "passed: lint/typecheck/30 tests/build",
+    "e2e": "9 passed",
+    "limitations": "Initial slow argon2-browser local test interrupted; not counted as passed. E2E binary-size observation unsupported; actual Blob sizes measured in separate browser POC. Final E2E passed after trusted image-error handling fix."
+  }
+}

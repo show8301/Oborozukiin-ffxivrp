@@ -3,16 +3,17 @@ import { audit, guardedWrite } from "../../db/writes";
 import { ApiError } from "../../http/api";
 import type { Actor, Role } from "../../http/api";
 import { digest, hashPassword, newToken, verifyPassword } from "./password";
+import type { Pbkdf2Iterations } from "./password";
 import { createSession, findCredentials, finishLogin, loginRetryAfter, reserveLogin } from "./repository";
 
-export async function login(db: D1Database, username: string, password: string, ip: string) {
+export async function login(db: D1Database, username: string, password: string, ip: string, iterations?: Pbkdf2Iterations) {
   const key = username.toLowerCase();
   const [accountKey, ipKey] = await Promise.all([digest(key), digest(ip)]);
   const attempt = await reserveLogin(db, accountKey, ipKey, Date.now());
   if (!attempt) throw new ApiError("RATE_LIMITED", undefined, await loginRetryAfter(db, accountKey, ipKey, Date.now()));
 
   const account = await findCredentials(db, key);
-  const matched = verifyPassword(password, account?.password_hash);
+  const matched = await verifyPassword(password, account?.password_hash, iterations);
   if (!account || !matched) {
     await finishLogin(db, accountKey, attempt, true, Date.now());
     throw new ApiError("INVALID_CREDENTIALS");
@@ -31,12 +32,12 @@ export async function logout(db: D1Database, actor: Actor) {
     .bind(Date.now(), actor.tokenHash).run();
 }
 
-export async function changePassword(db: D1Database, actor: Actor, current: string, password: string, requestId: string) {
-  const row = await db.prepare("SELECT password_hash FROM users WHERE id = ? AND credential_version = ?")
-    .bind(actor.id, actor.credentialVersion).first<{ password_hash: string }>();
-  if (!verifyPassword(current, row?.password_hash)) throw new ApiError("INVALID_CREDENTIALS");
+export async function changePassword(db: D1Database, actor: Actor, current: string, password: string, requestId: string, iterations?: Pbkdf2Iterations, sessionPasswordHash?: string) {
+  const hashToVerify = sessionPasswordHash ?? (await db.prepare("SELECT password_hash FROM users WHERE id = ? AND credential_version = ?")
+    .bind(actor.id, actor.credentialVersion).first<{ password_hash: string }>())?.password_hash;
+  if (!await verifyPassword(current, hashToVerify, iterations)) throw new ApiError("INVALID_CREDENTIALS");
   if (current === password) throw new ApiError("VALIDATION_FAILED", "newPassword");
-  const hash = newPasswordHash(password);
+  const hash = await newPasswordHash(password, iterations);
   const now = Date.now();
   await guardedWrite(db, actor, null, now, [
     db.prepare(`UPDATE users SET password_hash = ?, must_change_password = 0,
@@ -47,10 +48,10 @@ export async function changePassword(db: D1Database, actor: Actor, current: stri
 
 export async function createAccount(db: D1Database, actor: Actor, input: {
   username: string; password: string; roles: Role[]; staffId: string | null;
-}, requestId: string) {
+}, requestId: string, iterations?: Pbkdf2Iterations) {
   const id = crypto.randomUUID();
   await requireActiveStaff(db, input.staffId);
-  const hash = newPasswordHash(input.password);
+  const hash = await newPasswordHash(input.password, iterations);
   const now = Date.now();
   await guardedWrite(db, actor, "ADMIN", now, [
     activeStaffGuard(db, input.staffId),
@@ -64,12 +65,12 @@ export async function createAccount(db: D1Database, actor: Actor, input: {
 }
 
 export async function updateAccount(db: D1Database, actor: Actor, id: string,
-  change: { roles?: Role[]; active?: boolean; staffId?: string | null; password?: string }, requestId: string) {
+  change: { roles?: Role[]; active?: boolean; staffId?: string | null; password?: string }, requestId: string, iterations?: Pbkdf2Iterations) {
   await requireUser(db, id);
   await requireActiveStaff(db, change.staffId);
   const now = Date.now();
   if (change.password !== undefined && change.active !== true) throw new ApiError("VALIDATION_FAILED", "password");
-  const hash = change.password === undefined ? null : newPasswordHash(change.password);
+  const hash = change.password === undefined ? null : await newPasswordHash(change.password, iterations);
   const roles = change.roles;
   const staffIdProvided = change.staffId !== undefined;
   const statements = [
@@ -102,9 +103,9 @@ export async function updateAccount(db: D1Database, actor: Actor, id: string,
   ]);
 }
 
-export async function resetPassword(db: D1Database, actor: Actor, id: string, password: string, requestId: string) {
+export async function resetPassword(db: D1Database, actor: Actor, id: string, password: string, requestId: string, iterations?: Pbkdf2Iterations) {
   await requireUser(db, id);
-  const hash = newPasswordHash(password);
+  const hash = await newPasswordHash(password, iterations);
   const now = Date.now();
   await guardedWrite(db, actor, "ADMIN", now, [
     db.prepare(`UPDATE users SET password_hash = ?, must_change_password = 1,
@@ -139,7 +140,7 @@ async function requireUser(db: D1Database, id: string) {
   if (!(await db.prepare("SELECT id FROM users WHERE id = ?").bind(id).first())) throw new ApiError("NOT_FOUND");
 }
 
-function newPasswordHash(password: string) {
+function newPasswordHash(password: string, iterations?: Pbkdf2Iterations) {
   if (!validNewPassword(password)) throw new ApiError("VALIDATION_FAILED", "password");
-  return hashPassword(password);
+  return hashPassword(password, iterations);
 }

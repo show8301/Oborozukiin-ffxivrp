@@ -17,7 +17,7 @@ try {
   const now = Date.now();
   const id = randomUUID();
   await DB.batch([
-    DB.prepare("INSERT INTO users (id, username, username_key, password_hash, must_change_password, created_at, updated_at) VALUES (?, 'e2e-admin', 'e2e-admin', ?, 0, ?, ?)").bind(id, hashPassword("SyntheticAdmin1!"), now, now),
+    DB.prepare("INSERT INTO users (id, username, username_key, password_hash, must_change_password, created_at, updated_at) VALUES (?, 'e2e-admin', 'e2e-admin', ?, 0, ?, ?)").bind(id, await hashPassword("SyntheticAdmin1!"), now, now),
     DB.prepare("INSERT INTO user_roles (user_id, role_code) VALUES (?, 'ADMIN')").bind(id),
   ]);
 } finally { await proxy.dispose(); }

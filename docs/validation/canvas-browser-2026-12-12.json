@@ -1,0 +1,291 @@
+{
+  "chromium": [
+    {
+      "engine": "chromium",
+      "name": "tiny",
+      "sourceBytes": 101,
+      "sourceWidth": 2,
+      "sourceHeight": 2,
+      "sourceType": "image/png",
+      "bytes": 88,
+      "type": "image/webp",
+      "width": 2,
+      "height": 2,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 2,
+          "height": 2,
+          "quality": 0.95,
+          "bytes": 88
+        }
+      ],
+      "elapsedMs": 12
+    },
+    {
+      "engine": "chromium",
+      "name": "scene",
+      "sourceBytes": 211575,
+      "sourceWidth": 4096,
+      "sourceHeight": 2048,
+      "sourceType": "image/jpeg",
+      "bytes": 72966,
+      "type": "image/webp",
+      "width": 4096,
+      "height": 2048,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 4096,
+          "height": 2048,
+          "quality": 0.95,
+          "bytes": 72966
+        }
+      ],
+      "elapsedMs": 362
+    },
+    {
+      "engine": "chromium",
+      "name": "dense-a",
+      "sourceBytes": 5769010,
+      "sourceWidth": 1500,
+      "sourceHeight": 1200,
+      "sourceType": "image/png",
+      "bytes": 1534370,
+      "type": "image/webp",
+      "width": 1500,
+      "height": 1200,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 1500,
+          "height": 1200,
+          "quality": 0.95,
+          "bytes": 1725700
+        },
+        {
+          "width": 1500,
+          "height": 1200,
+          "quality": 0.91,
+          "bytes": 1534370
+        }
+      ],
+      "elapsedMs": 723
+    },
+    {
+      "engine": "chromium",
+      "name": "dense-b",
+      "sourceBytes": 5346332,
+      "sourceWidth": 1600,
+      "sourceHeight": 1200,
+      "sourceType": "image/png",
+      "bytes": 1481124,
+      "type": "image/webp",
+      "width": 1600,
+      "height": 1200,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 1600,
+          "height": 1200,
+          "quality": 0.95,
+          "bytes": 1830684
+        },
+        {
+          "width": 1600,
+          "height": 1200,
+          "quality": 0.91,
+          "bytes": 1626408
+        },
+        {
+          "width": 1600,
+          "height": 1200,
+          "quality": 0.87,
+          "bytes": 1481124
+        }
+      ],
+      "elapsedMs": 1054
+    },
+    {
+      "engine": "chromium",
+      "name": "dense-large",
+      "sourceBytes": 6083953,
+      "sourceWidth": 3000,
+      "sourceHeight": 2000,
+      "sourceType": "image/jpeg",
+      "bytes": 1536006,
+      "type": "image/webp",
+      "width": 1920,
+      "height": 1280,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 3000,
+          "height": 2000,
+          "quality": 0.95,
+          "bytes": 5429956
+        },
+        {
+          "width": 3000,
+          "height": 2000,
+          "quality": 0.91,
+          "bytes": 4799162
+        },
+        {
+          "width": 3000,
+          "height": 2000,
+          "quality": 0.87,
+          "bytes": 4350440
+        },
+        {
+          "width": 2400,
+          "height": 1600,
+          "quality": 0.95,
+          "bytes": 3074042
+        },
+        {
+          "width": 2400,
+          "height": 1600,
+          "quality": 0.91,
+          "bytes": 2673042
+        },
+        {
+          "width": 2400,
+          "height": 1600,
+          "quality": 0.87,
+          "bytes": 2379522
+        },
+        {
+          "width": 1920,
+          "height": 1280,
+          "quality": 0.95,
+          "bytes": 1978956
+        },
+        {
+          "width": 1920,
+          "height": 1280,
+          "quality": 0.91,
+          "bytes": 1724226
+        },
+        {
+          "width": 1920,
+          "height": 1280,
+          "quality": 0.87,
+          "bytes": 1536006
+        }
+      ],
+      "elapsedMs": 5735
+    },
+    {
+      "engine": "chromium",
+      "name": "transparent",
+      "sourceBytes": 694,
+      "sourceWidth": 32,
+      "sourceHeight": 24,
+      "sourceType": "image/png",
+      "bytes": 208,
+      "type": "image/webp",
+      "width": 32,
+      "height": 24,
+      "alpha": 0,
+      "attempts": [
+        {
+          "width": 32,
+          "height": 24,
+          "quality": 0.95,
+          "bytes": 208
+        }
+      ],
+      "elapsedMs": 2
+    },
+    {
+      "engine": "chromium",
+      "name": "orientation",
+      "sourceBytes": 1186,
+      "sourceWidth": 200,
+      "sourceHeight": 100,
+      "sourceType": "image/jpeg",
+      "bytes": 216,
+      "type": "image/webp",
+      "width": 100,
+      "height": 200,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 100,
+          "height": 200,
+          "quality": 0.95,
+          "bytes": 216
+        }
+      ],
+      "elapsedMs": 2
+    },
+    {
+      "engine": "chromium",
+      "name": "webp-source",
+      "sourceBytes": 740,
+      "sourceWidth": 64,
+      "sourceHeight": 48,
+      "sourceType": "image/webp",
+      "bytes": 280,
+      "type": "image/webp",
+      "width": 64,
+      "height": 48,
+      "alpha": 255,
+      "attempts": [
+        {
+          "width": 64,
+          "height": 48,
+          "quality": 0.95,
+          "bytes": 280
+        }
+      ],
+      "elapsedMs": 1
+    },
+    {
+      "engine": "webkit",
+      "unavailable": true,
+      "reason": "Browser executable unavailable; not counted as passed"
+    }
+  ],
+  "safari": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15",
+    "records": [
+      {
+        "name": "tiny",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      },
+      {
+        "name": "scene",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      },
+      {
+        "name": "dense-a",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      },
+      {
+        "name": "dense-b",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      },
+      {
+        "name": "dense-large",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      },
+      {
+        "name": "transparent",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      },
+      {
+        "name": "orientation",
+        "error": "瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。",
+        "attempts": []
+      }
+    ]
+  }
+}

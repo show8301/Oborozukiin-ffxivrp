@@ -1,11 +1,20 @@
 import { validNewPassword } from "../../../shared/password-policy";
 import { Hono } from "hono";
-import { ApiError, requireLocalPhaseTwo, sameOrigin } from "../../http/api";
-import type { AppEnv, Role } from "../../http/api";
+import { ApiError, isLocalPhaseTwo, isPhaseTwoAllowed, isStagingTrial, requireLocalPhaseTwo, sameOrigin } from "../../http/api";
+import type { ApiContext, AppEnv, Role } from "../../http/api";
 import { idField, jsonObject, textField } from "../../http/validation";
+import { passwordTestIterations } from "./password";
 import { ROLES } from "./repository";
 import { changePassword, createAccount, listAccounts, login, logout, resetPassword, updateAccount } from "./service";
 import { clearSession, publicActor, requireSession, setSession } from "./session";
+
+function candidate(context: ApiContext) {
+  if (isStagingTrial(context)) return 5000;
+  const value = (context.env as WorkerEnv & { KDF_TEST_ITERATIONS?: string }).KDF_TEST_ITERATIONS;
+  if (!isPhaseTwoAllowed(context)) throw new ApiError("SERVICE_UNAVAILABLE");
+  try { return passwordTestIterations(value); }
+  catch { throw new ApiError("SERVICE_UNAVAILABLE"); }
+}
 
 function passwordField(value: unknown, field = "password") {
   if (!validNewPassword(value)) throw new ApiError("VALIDATION_FAILED", field);
@@ -35,8 +44,11 @@ authRoutes.post("/login", requireLocalPhaseTwo, sameOrigin, async (context) => {
   const input = await jsonObject(context.req.raw, ["username", "password"]);
   const username = usernameField(input.username);
   const password = textField(input.password, "password", 1, 256);
-  // Local requests all share the loopback limit. Never accept a caller-supplied forwarded IP.
-  const result = await login(context.env.DB, username, password, "loopback");
+  // CF-Connecting-IP is populated by the Cloudflare edge for the bounded hosted validation.
+  // Never use X-Forwarded-For or a client body value as the source IP.
+  const ip = isLocalPhaseTwo(context) ? "loopback" : context.req.header("CF-Connecting-IP");
+  if (!ip) throw new ApiError("SERVICE_UNAVAILABLE");
+  const result = await login(context.env.DB, username, password, ip, candidate(context));
   setSession(context, result.token);
   return context.json({ data: { mustChangePassword: result.mustChangePassword } });
 });
@@ -51,10 +63,10 @@ authRoutes.post("/logout", requireLocalPhaseTwo, sameOrigin, limited, async (con
   return context.body(null, 204);
 });
 
-authRoutes.post("/change-password", requireLocalPhaseTwo, sameOrigin, limited, async (context) => {
+authRoutes.post("/change-password", requireLocalPhaseTwo, sameOrigin, requireSession({ allowPasswordChange: true, includePassword: true }), async (context) => {
   const input = await jsonObject(context.req.raw, ["currentPassword", "newPassword"]);
   await changePassword(context.env.DB, context.get("actor"), textField(input.currentPassword, "currentPassword", 1, 256),
-    passwordField(input.newPassword, "newPassword"), context.get("requestId"));
+    passwordField(input.newPassword, "newPassword"), context.get("requestId"), candidate(context), context.get("passwordHash"));
   clearSession(context);
   return context.body(null, 204);
 });
@@ -72,7 +84,7 @@ accountRoutes.post("/", requireLocalPhaseTwo, sameOrigin, admin, async (context)
     password: passwordField(input.password),
     roles: roleFields(input.roles),
     staffId: input.staffId == null ? null : idField(input.staffId, "staffId"),
-  }, context.get("requestId"));
+  }, context.get("requestId"), candidate(context));
   return context.json({ data: { id } }, 201);
 });
 
@@ -86,13 +98,13 @@ accountRoutes.patch("/:id", requireLocalPhaseTwo, sameOrigin, admin, async (cont
     password: input.password === undefined ? undefined : passwordField(input.password),
     roles: input.roles === undefined ? undefined : roleFields(input.roles),
     staffId: input.staffId == null ? input.staffId : idField(input.staffId, "staffId"),
-  }, context.get("requestId"));
+  }, context.get("requestId"), candidate(context));
   return context.body(null, 204);
 });
 
 accountRoutes.post("/:id/reset-password", requireLocalPhaseTwo, sameOrigin, admin, async (context) => {
   const input = await jsonObject(context.req.raw, ["password"]);
   await resetPassword(context.env.DB, context.get("actor"), idField(context.req.param("id")),
-    passwordField(input.password), context.get("requestId"));
+    passwordField(input.password), context.get("requestId"), candidate(context));
   return context.body(null, 204);
 });

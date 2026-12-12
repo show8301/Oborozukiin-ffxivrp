@@ -50,6 +50,11 @@ async function prepareConfig() {
       pattern: environment === "staging" ? "dev.oborozuki-in.net" : "oborozuki-in.net",
       custom_domain: true,
     }],
+    ...(environment === "staging" ? { vars: {
+      STAGING_AUTH_TRIAL: "enabled",
+      STAGING_MEDIA_TRIAL: "enabled",
+      STAGING_PBKDF2_ITERATIONS: "5000",
+    } } : {}),
     assets: {
       directory: "../client",
       binding: "STATIC_CONTENT",

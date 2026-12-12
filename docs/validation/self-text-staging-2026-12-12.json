@@ -1,0 +1,171 @@
+{
+  "run": "text-5d7c72b9",
+  "baselineVersion": "2a688096-f607-4916-8d5b-80e3afcb0276",
+  "scope": "self introduction save and one reload only",
+  "sessionFixture": true,
+  "sourceDeployed": false,
+  "productionTouched": false,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200,
+      "relativeEndMs": 1376,
+      "timing": {
+        "startTime": 1797089647194.8938,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "secureConnectionStart": 0,
+        "connectEnd": 0,
+        "requestStart": 0.184,
+        "responseStart": 413.305,
+        "responseEnd": 415.536
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff-portal/profile",
+      "status": 200,
+      "relativeEndMs": 1904,
+      "timing": {
+        "startTime": 1797089647627.914,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.241,
+        "responseStart": 508.243,
+        "responseEnd": 511.908
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff-portal/profile",
+      "status": 200,
+      "relativeEndMs": 3219,
+      "timing": {
+        "startTime": 1797089648231.4192,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.149,
+        "responseStart": 1221.046,
+        "responseEnd": 1224.177
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200,
+      "relativeEndMs": 5050,
+      "timing": {
+        "startTime": 1797089650887.649,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.19,
+        "responseStart": 397.109,
+        "responseEnd": 402.76
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff-portal/profile",
+      "status": 200,
+      "relativeEndMs": 5674,
+      "timing": {
+        "startTime": 1797089651290.355,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.325,
+        "responseStart": 617.344,
+        "responseEnd": 620.572
+      }
+    }
+  ],
+  "checks": [
+    {
+      "operation": "save",
+      "status": 200,
+      "responseTextMatches": true,
+      "successMessage": true
+    },
+    {
+      "operation": "independent-get",
+      "status": 200,
+      "responseTextMatches": true
+    },
+    {
+      "operation": "reload",
+      "status": 200,
+      "responseTextMatches": true,
+      "displayTextMatches": true,
+      "assertionTimeoutMs": 5000,
+      "reloadToAssertionMs": 1911,
+      "locator": {
+        "exactLabelMatches": 0,
+        "textboxMatches": 1,
+        "labelText": "個人介紹Staging 合成本人介紹 text-5d7c72b9\n儲存後重新整理確認"
+      }
+    },
+    {
+      "operation": "database-read",
+      "textMatches": true
+    }
+  ],
+  "validationVersion": "b8b46e9c-bd49-476f-94aa-b7b083ed9da8",
+  "result": "passed",
+  "cleanupCounts": [
+    {
+      "users": 0,
+      "staff": 0,
+      "sessions": 0,
+      "audit": 0,
+      "attempts": 0,
+      "blocks": 0,
+      "media": 0,
+      "migrations": 3
+    }
+  ],
+  "finalVersion": "40b8001e-e735-4690-8c1b-66111dc44b38",
+  "finalBindings": [
+    {
+      "name": "ASSETS_BUCKET",
+      "type": "r2_bucket"
+    },
+    {
+      "name": "DB",
+      "type": "d1"
+    },
+    {
+      "name": "STATIC_CONTENT",
+      "type": "assets"
+    }
+  ],
+  "closedGate": [
+    {
+      "path": "/api/staff-portal/profile",
+      "method": "PATCH",
+      "status": 503
+    },
+    {
+      "path": "/api/auth/login",
+      "method": "POST",
+      "status": 503
+    }
+  ],
+  "cleaned": true,
+  "cleanupNote": "Settings restore removed expiry but retained secret binding; explicit secret DELETE completed, then final bindings and counts matched baseline.",
+  "cpu": "not measured; scoped functional acceptance only",
+  "memory": "not measured",
+  "imagesTested": false
+}

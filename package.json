@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project workers",
-    "test:kdf": "vitest run --project workers tests/integration/password-kdf.test.ts --disableConsoleIntercept",
+    "test:kdf": "vitest run --project workers tests/integration/password-kdf.test.ts tests/integration/pbkdf2.test.ts --disableConsoleIntercept",
     "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",

@@ -1,4 +1,11 @@
 # 朧月館 Oborozuki
+
+2026-12-12 人工試用已開放：[Staging 登入](https://dev.oborozuki-in.net/login)，PBKDF2 5,000 次、正常 Session 與圖片上傳；保留 ADMIN／STAFF 合成驗收帳號，首次登入須改密碼。15 files／57 tests 與最小 Staging 操作通過，CPU／完整 T08／T10 仍未驗收，Production 未動。[試用交付與限制](docs/STAGING_TRIAL_2026-12-12.md)。下列關閉紀錄保留為前輪歷史。
+
+最新規劃：已核准僅Staging採PBKDF2 5,000次並開放登入／圖片供人工試用，維持Free及既有安全驗證；**尚待開發對話實作與部署，不表示目前已能登入**。交接依[ROADMAP](docs/ROADMAP.md)，下方部署與測試數據為各輪實際紀錄。
+
+2026-12-12 最新：依使用者指示先部署目前功能至 [Staging](https://dev.oborozuki-in.net)，包含 AUTH 改密碼 D1 RPC 3→2 修正，合成資料與臨時診斷已清理。正式 KDF 未選，一般登入／圖片寫入仍關閉；本機 52 tests／10 E2E 通過，Staging 網頁驗收僅部分完成。未動 Production 或合併 Git 分支。[部署、成本與待決策](docs/STAGING_BATCH1_FOLLOWUP_2026-12-12.md)
+
 FF14 RP 店公開網站及店務系統。現階段提供本機開發、登入、店員資料與圖片管理。正式 AUTH 與圖片上傳等待雲端安全及用量驗證。
 
 ## 本機開發
@@ -51,7 +58,7 @@ unset oborozuki_local_password
 | [Security](docs/SECURITY.md) | 安全及驗收閘門 |
 | [UI Design](docs/UI_DESIGN.md) | 介面設計方向 |
 | [Deployment](docs/DEPLOYMENT.md) | 環境與部署策略 |
-| [Roadmap](docs/ROADMAP.md) | 實作順序與驗收 |
+| [Roadmap](docs/ROADMAP.md) | 唯一開發規劃入口：最新狀態、下一個小任務及五批順序；v2／鹿苑對照保留為參考 |
 | [決策紀錄](docs/DECISIONS.md) | 本機驗證、需核准的選型與上線閘門 |
 | [階段 2 開發前審查](docs/STAGE2_REVIEW.md) | 本機重測、候選設計、風險與核准事項 |
 | [Media](docs/MEDIA.md) | 候選 R2 圖片驗證、授權及刪除流程 |
@@ -69,3 +76,13 @@ Cloudflare 兩環境及網域已建置；T11 的最小權限、移交與復原�
 先執行 `npm run db:migrate:local`，套用至 `0003_account_lifecycle.sql`。CLI 及表單的新密碼皆為 8–32 字，英文與數字至少各一個，可含符號；登入及目前密碼保留舊憑證相容性。離職再復職須先恢復在職，再於帳號頁勾選啟用並設定新暫時密碼。本人綁定一旦設定即不可解除或換綁。
 
 後台共用桌面側欄、手機選單；帳號與店員管理開放，其餘四項顯示開發中且停用。完整本機驗收紀錄見 [第一批交付](docs/BATCH1_ACCEPTANCE.md)。E2E 與 CLI 驗收均建立獨立 `.wrangler/` 狀態目錄，只使用合成資料，不共用日常開發或雲端 D1/R2。未將本批推送 dev/main 或執行遠端 migration，雲端登入／圖片仍維持關閉。
+
+## 2026-12-12 雲端安全驗證
+
+最新 Canvas／低迭代 PBKDF2 任務已實作並完成 Staging 合成測試。本機 lint／typecheck／49 tests／build、10 E2E、KDF 10 tests 及五種 CLI 政策各 9 個斷言通過。552 個雲端請求符合預期，但 10k PBKDF2 完整改密碼兩批 p95 均 11 ms、最大 18／12 ms，1.5 MiB 附近圖片完整發布最大 20 ms，T10／T08 仍未符合 Free 餘裕。原生 Safari 本輪無 Canvas WebP encoder，會停止上傳並顯示錯誤。未選正式 KDF、未開放託管寫入；Staging 已清理還原，ImageKit 暫停，Production 未動。[最新完整報告](docs/CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
+
+最新接續政策已核准圖片改由 Canvas 處理，三用途最高 4096 px、品質 95／91／87、超限縮尺寸、≤1.5 MiB，按儲存／發布後才上傳。Worker 改 WebP 結構檢查並取消重新編碼，ImageKit 暫停，密碼維持低迭代 PBKDF2 評估。以下為先前轉碼／同強度 KDF 的實測歷史，新流程開發與驗收入口見 [T08／T10 最新任務](docs/ROADMAP.md#t08t10-接續測試任務canvas-結構驗證與低迭代-pbkdf2)。
+
+第一批已於先前合入 dev（`c175a2f`）。本輪只在 Staging 使用合成資料跑 T10／T08，結果為 KDF 及一個並發轉碼請求觸發 CPU 超限，原生 PBKDF2 600,000 次遭 runtime 拒絕；兩道啟用閘門仍未通過。測完已清理合成資料並還原 Worker，登入／上傳維持關閉。Staging 已套用 0003，Production 未套用／未部署。詳細數據及需人工確認的費用選項見 [雲端驗證報告](docs/CLOUD_VALIDATION_2026-12-12.md)。
+
+後續依授權完成單一 Worker／Free 優化：同參數 WASM Argon2id、瀏覽器 WebP 壓縮失敗即停止、後端保留安全重編碼並減少複製。Staging 複測 WASM 24／24 完成，但 CPU 71–158 ms；高熵圖片 25–53 ms、完整上傳 26 ms，仍未符合 Free 10 ms，T10／T08 不啟用。最終本機 30 tests、9 E2E、lint／typecheck／build 通過；Staging 已清理還原，未動 Production 或付費。[最新優化與實測](docs/FREE_OPTIMIZATION_2026-12-12.md)

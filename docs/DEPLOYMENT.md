@@ -1,5 +1,19 @@
 # Cloudflare 部署草案
 
+## 2026-12-13 dev 自動部署對齊
+
+本輪將已手動部署的 Canvas／WebP、AUTH 查詢優化、文字定位修正及 Staging 5,000 次人工試用設定納入 dev。沿用既有 Workers Builds：`dev` → `oborozuki-staging`，`npm ci && npm run ci:check` → `npm run deploy:staging`，無 migration 或帳號初始化命令；保留驗收帳號與使用者資料。main／Production 不在本輪範圍。
+
+Cloudflare 新版 UUID 會隨自動部署改變，應以該次 Git commit、建置成功與實際 active version／綁定核對。憑證與 `.wrangler/` 不納入 Git；未改動的公開設計、交接與 AGENTS 編輯另保留工作樹。過往「尚未合入 dev」為當時紀錄，不代表本輪整合狀態。
+
+2026-12-12 最新 Staging 已部署人工試用版 `30dd9212-20f0-41d5-bd63-1806cc66b661`：一般登入及圖片開放，5k PBKDF2 僅限 Staging；Production 未動。開關、保留帳號、實測及回復見[試用交付](STAGING_TRIAL_2026-12-12.md)。歷史關閉紀錄保留。
+
+## 最新 Staging Canvas／PBKDF2 驗證（2026-12-12）
+
+已沿用既有 Staging Worker／D1／R2 跑四候選及 Canvas 結構驗證，無 Images binding、新資源、付費或遠端 migration。552 個合成請求符合預期，但完整 AUTH／大圖發布 CPU 不符 Free 餘裕，gate 不解除。暫時版本／操作清單見 [本輪報告](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)。
+
+清理 46 個本 run R2 物件及全部合成 D1 資料，先用普通關閘版本撤秘密，再回原 `1d9530e9-3519-42e3-a020-b81fa73451e6`。已驗 DB／ASSETS_BUCKET／STATIC_CONTENT 三個原 bindings，無 KDF_TEST_ITERATIONS／診斷 vars／Images／臨時秘密，本輪 observability 關閉。R2 Staging 物件頁空白、0 B、公開存取停用。health 200、login/upload 503、原密鑰診斷 404。未推送 dev/main、未動 Production；ImageKit 維持暫停。
+
 ## 公開網站視覺預覽
 
 2026-12-10 本輪將「月庭迎客」設計接入五個公開路由。首頁營業與地址沿用籌備／待提供狀態，店員、菜單、消費榜使用標示清楚的靜態示意資料。店員列表含桌面繪馬與手機卷軸切換，供測試環境視覺驗收，正式公開資料接線仍待後續開發。本輪加入簡單手機主導覽和頁尾，以支援五頁完整切換。
@@ -133,3 +147,20 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 ### 第一批合入 dev 的授權
 
 使用者後續明確指示合入 dev，包含推送觸發既有 Staging 自動部署。此授權不包含 main／Production 發布、遠端 migration、付費變更或移除 T08／T10 閘門。上述「未推送」為本機實作完成時紀錄；本次將提交已驗收程式、需求基線與本批文件後合入 dev，部署結果需另行觀測。合併前發現上一輪文件更新誤將資料庫內容帶入 DEPLOYMENT／SECURITY／UI_DESIGN，已依原文件與本批開始時讀取的需求更新還原，保留各文件所屬補充。
+
+## 2026-12-12 T10／T08 Staging 驗證與還原
+
+使用者授權只在 Staging 做雲端合成資料驗證，其後另核准 Images Free binding，最多 100 次圖片請求，未核准付費。已匯出空業務資料的 Staging D1 備份並套用 0003；兩個暫時 POC 版本為 `481272fd-5136-4249-957b-e768ebefb479`、`b707d590-df2f-4084-a8f9-921105707097`。使用現有 Worker、D1、R2 與新增核准的 Images Free binding，內建 invocation logs 供 CPU 觀測。
+
+現行 KDF 與一個並發轉碼請求出現 CPU 超限，T10／T08 維持未通過。測試後已移除八個合成 R2 物件，D1 帳號／店員／Session／媒體／稽核／限流資料均回到 0；0003 保留於 Staging。臨時密鑰、驗證變數、Images 綁定及本輪 observability 設定均撤下，最終 Worker 精確還原 `1d9530e9-3519-42e3-a020-b81fa73451e6`。複驗 health 200、一般登入／上傳 503、原密鑰呼叫診斷入口 404、Staging 綁定正確。
+
+本輪不操作 Production、不升級帳號方案、未合併或推送 dev/main。完整數據、備份／還原細節與費用決策見 [雲端驗證](CLOUD_VALIDATION_2026-12-12.md)。Workers Paid 為帳號層級，若考慮採用需另確認同帳號其他 Worker 的影響，不能以本輪僅測 Staging 為由自行升級。
+
+### 後續單一 Worker／Free 優化驗證
+
+只在 Staging 暫時部署 `6877371a-e545-453b-81d4-760a1cadb375`，執行同強度 WASM 與瀏覽器預壓縮圖片 POC，未跑遠端 migration、未開新資源或付費方案。53 個合成請求包含 20 次圖片相關請求。WASM 與較重圖片流程仍超 Free CPU，T10／T08 不解除。
+
+已清空本輪 D1 合成帳號／Session／媒體／稽核與一個 R2 物件。依「一般關閘版本 → 刪短期 secret → rollback」還原 `1d9530e9-3519-42e3-a020-b81fa73451e6`；DB/R2/Assets 三個 bindings 與原值相符，Images、驗證變數及 observability 已撤下。一般登入／上傳 503、診斷 404、health 200 已實測。Production 與 dev/main 不變。[本輪完整證據](FREE_OPTIMIZATION_2026-12-12.md)
+# 2026-12-12 最新 Staging 手動部署
+
+依使用者「先部署、暫緩追加驗收」指示，普通 Staging 已部署目前工作樹版本 `2a688096-f607-4916-8d5b-80e3afcb0276`，包含第一批既有功能、Canvas／結構檢查及改密碼 D1 RPC 3→2 修正。D1 migration 已有三批，沒有新增套用；短效診斷能力與合成資料已清理。一般登入／圖片仍關閉，不代表 T10／T08 已驗收；正式 KDF 參數待核准。未 push dev/main 或操作 Production，後續 Git 自動部署可能覆蓋手動版本。[交付與部署證據](STAGING_BATCH1_FOLLOWUP_2026-12-12.md)

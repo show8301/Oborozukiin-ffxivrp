@@ -1,0 +1,6960 @@
+{
+  "run": "cb-7872def6",
+  "iterations": 10000,
+  "cpu": {
+    "source": "Cloudflare Dashboard Workers Logs cpuTimeMs; index order",
+    "groups": {
+      "baseline-b1-change": {
+        "values": [
+          12,
+          6,
+          6,
+          8,
+          6,
+          7,
+          5,
+          5,
+          5,
+          5,
+          8,
+          6,
+          5,
+          5,
+          9,
+          5,
+          5,
+          6,
+          4,
+          5
+        ],
+        "n": 20,
+        "p50": 5,
+        "p95": 9,
+        "max": 12
+      },
+      "baseline-b2-change": {
+        "values": [
+          6,
+          5,
+          5,
+          10,
+          4,
+          5,
+          5,
+          6,
+          5,
+          5,
+          5,
+          5,
+          8,
+          5,
+          5,
+          6,
+          7,
+          5,
+          5,
+          6
+        ],
+        "n": 20,
+        "p50": 5,
+        "p95": 8,
+        "max": 10
+      },
+      "baseline-b1-pair": {
+        "values": [
+          3,
+          5,
+          4,
+          7,
+          3,
+          3,
+          4,
+          3,
+          4,
+          7
+        ],
+        "n": 10,
+        "p50": 4,
+        "p95": 7,
+        "max": 7
+      },
+      "baseline-b2-pair": {
+        "values": [
+          3,
+          4,
+          3,
+          3,
+          3,
+          4,
+          4,
+          3,
+          3,
+          4
+        ],
+        "n": 10,
+        "p50": 3,
+        "p95": 4,
+        "max": 4
+      },
+      "baseline-b1-login": {
+        "values": [
+          7,
+          4,
+          4,
+          4,
+          4,
+          5,
+          8,
+          6,
+          4,
+          5,
+          5,
+          5,
+          4,
+          4,
+          4,
+          8,
+          4,
+          5,
+          4,
+          4
+        ],
+        "n": 20,
+        "p50": 4,
+        "p95": 8,
+        "max": 8
+      },
+      "optimized-b1-change": {
+        "values": [
+          9,
+          6,
+          6,
+          5,
+          5,
+          5,
+          6,
+          4,
+          6,
+          4,
+          6,
+          4,
+          4,
+          4,
+          5,
+          4,
+          4,
+          4,
+          5,
+          5
+        ],
+        "n": 20,
+        "p50": 5,
+        "p95": 6,
+        "max": 9
+      }
+    },
+    "optimizedSecondBatch": "not collected; user stopped further acceptance"
+  },
+  "costs": [
+    {
+      "mode": "baseline",
+      "records": [
+        {
+          "sample": "cb-7872def6-baseline-b0-setup-0-0",
+          "op": "setup",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b0-maintenance-0-1",
+          "op": "maintenance",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-0-2",
+          "op": "change",
+          "batch": 1,
+          "index": 0,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 571,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 178,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 220,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-0-3",
+          "op": "login",
+          "batch": 1,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 204,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-1-4",
+          "op": "change",
+          "batch": 1,
+          "index": 1,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 558,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-1-5",
+          "op": "login",
+          "batch": 1,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 10,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 166,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-2-6",
+          "op": "change",
+          "batch": 1,
+          "index": 2,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 562,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-2-7",
+          "op": "login",
+          "batch": 1,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 929,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 336,
+                "rowsRead": 12,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-3-8",
+          "op": "change",
+          "batch": 1,
+          "index": 3,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 563,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 176,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-3-9",
+          "op": "login",
+          "batch": 1,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 794,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 14,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-4-10",
+          "op": "change",
+          "batch": 1,
+          "index": 4,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 561,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 218,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-4-11",
+          "op": "login",
+          "batch": 1,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 16,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 176,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-5-12",
+          "op": "change",
+          "batch": 1,
+          "index": 5,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 557,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-5-13",
+          "op": "login",
+          "batch": 1,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 810,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 18,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-6-14",
+          "op": "change",
+          "batch": 1,
+          "index": 6,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-6-15",
+          "op": "login",
+          "batch": 1,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 805,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 20,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 215,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-7-16",
+          "op": "change",
+          "batch": 1,
+          "index": 7,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 566,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 181,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-7-17",
+          "op": "login",
+          "batch": 1,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 22,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-8-18",
+          "op": "change",
+          "batch": 1,
+          "index": 8,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 553,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-8-19",
+          "op": "login",
+          "batch": 1,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 798,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 24,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 166,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-9-20",
+          "op": "change",
+          "batch": 1,
+          "index": 9,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 555,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-9-21",
+          "op": "login",
+          "batch": 1,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 803,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 26,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-10-22",
+          "op": "change",
+          "batch": 1,
+          "index": 10,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-10-23",
+          "op": "login",
+          "batch": 1,
+          "index": 10,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 803,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 28,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-11-24",
+          "op": "change",
+          "batch": 1,
+          "index": 11,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 555,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-11-25",
+          "op": "login",
+          "batch": 1,
+          "index": 11,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 803,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 30,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-12-26",
+          "op": "change",
+          "batch": 1,
+          "index": 12,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-12-27",
+          "op": "login",
+          "batch": 1,
+          "index": 12,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 32,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 202,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-13-28",
+          "op": "change",
+          "batch": 1,
+          "index": 13,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 544,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 166,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-13-29",
+          "op": "login",
+          "batch": 1,
+          "index": 13,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 792,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 34,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-14-30",
+          "op": "change",
+          "batch": 1,
+          "index": 14,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 558,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 218,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-14-31",
+          "op": "login",
+          "batch": 1,
+          "index": 14,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 36,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-15-32",
+          "op": "change",
+          "batch": 1,
+          "index": 15,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 565,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 176,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 220,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-15-33",
+          "op": "login",
+          "batch": 1,
+          "index": 15,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 808,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 38,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 216,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-16-34",
+          "op": "change",
+          "batch": 1,
+          "index": 16,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 555,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 176,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-16-35",
+          "op": "login",
+          "batch": 1,
+          "index": 16,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 40,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-17-36",
+          "op": "change",
+          "batch": 1,
+          "index": 17,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 555,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-17-37",
+          "op": "login",
+          "batch": 1,
+          "index": 17,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 806,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 42,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 176,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-18-38",
+          "op": "change",
+          "batch": 1,
+          "index": 18,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-18-39",
+          "op": "login",
+          "batch": 1,
+          "index": 18,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 794,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 206,
+                "rowsRead": 44,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-change-19-40",
+          "op": "change",
+          "batch": 1,
+          "index": 19,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 551,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-login-19-41",
+          "op": "login",
+          "batch": 1,
+          "index": 19,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 791,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 206,
+                "rowsRead": 46,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-0-42",
+          "op": "pair",
+          "batch": 1,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-1-43",
+          "op": "pair",
+          "batch": 1,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-2-44",
+          "op": "pair",
+          "batch": 1,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-3-45",
+          "op": "pair",
+          "batch": 1,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-4-46",
+          "op": "pair",
+          "batch": 1,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-5-47",
+          "op": "pair",
+          "batch": 1,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-6-48",
+          "op": "pair",
+          "batch": 1,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-7-49",
+          "op": "pair",
+          "batch": 1,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-8-50",
+          "op": "pair",
+          "batch": 1,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b1-pair-9-51",
+          "op": "pair",
+          "batch": 1,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b0-maintenance-0-52",
+          "op": "maintenance",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-0-53",
+          "op": "change",
+          "batch": 2,
+          "index": 0,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 176,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-0-54",
+          "op": "login",
+          "batch": 2,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 803,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 8,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-1-55",
+          "op": "change",
+          "batch": 2,
+          "index": 1,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 554,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-1-56",
+          "op": "login",
+          "batch": 2,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 791,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 10,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-2-57",
+          "op": "change",
+          "batch": 2,
+          "index": 2,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 551,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-2-58",
+          "op": "login",
+          "batch": 2,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 794,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 12,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-3-59",
+          "op": "change",
+          "batch": 2,
+          "index": 3,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 567,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 222,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-3-60",
+          "op": "login",
+          "batch": 2,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 794,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 207,
+                "rowsRead": 14,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-4-61",
+          "op": "change",
+          "batch": 2,
+          "index": 4,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 559,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-4-62",
+          "op": "login",
+          "batch": 2,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 207,
+                "rowsRead": 16,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-5-63",
+          "op": "change",
+          "batch": 2,
+          "index": 5,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-5-64",
+          "op": "login",
+          "batch": 2,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 18,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-6-65",
+          "op": "change",
+          "batch": 2,
+          "index": 6,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 554,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-6-66",
+          "op": "login",
+          "batch": 2,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 811,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 20,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 220,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-7-67",
+          "op": "change",
+          "batch": 2,
+          "index": 7,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 553,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-7-68",
+          "op": "login",
+          "batch": 2,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 798,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 22,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-8-69",
+          "op": "change",
+          "batch": 2,
+          "index": 8,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 554,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-8-70",
+          "op": "login",
+          "batch": 2,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 24,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 212,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-9-71",
+          "op": "change",
+          "batch": 2,
+          "index": 9,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 555,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-9-72",
+          "op": "login",
+          "batch": 2,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 805,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 26,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-10-73",
+          "op": "change",
+          "batch": 2,
+          "index": 10,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 553,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-10-74",
+          "op": "login",
+          "batch": 2,
+          "index": 10,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 804,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 28,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-11-75",
+          "op": "change",
+          "batch": 2,
+          "index": 11,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 548,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-11-76",
+          "op": "login",
+          "batch": 2,
+          "index": 11,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 804,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 30,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 214,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-12-77",
+          "op": "change",
+          "batch": 2,
+          "index": 12,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 552,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-12-78",
+          "op": "login",
+          "batch": 2,
+          "index": 12,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 808,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 32,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-13-79",
+          "op": "change",
+          "batch": 2,
+          "index": 13,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 551,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-13-80",
+          "op": "login",
+          "batch": 2,
+          "index": 13,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 34,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-14-81",
+          "op": "change",
+          "batch": 2,
+          "index": 14,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 552,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-14-82",
+          "op": "login",
+          "batch": 2,
+          "index": 14,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 792,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 36,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-15-83",
+          "op": "change",
+          "batch": 2,
+          "index": 15,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 550,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 164,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-15-84",
+          "op": "login",
+          "batch": 2,
+          "index": 15,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 803,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 38,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-16-85",
+          "op": "change",
+          "batch": 2,
+          "index": 16,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 556,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-16-86",
+          "op": "login",
+          "batch": 2,
+          "index": 16,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 812,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 40,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 219,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-17-87",
+          "op": "change",
+          "batch": 2,
+          "index": 17,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 554,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-17-88",
+          "op": "login",
+          "batch": 2,
+          "index": 17,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 785,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 207,
+                "rowsRead": 42,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 204,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 203,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-18-89",
+          "op": "change",
+          "batch": 2,
+          "index": 18,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 550,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-18-90",
+          "op": "login",
+          "batch": 2,
+          "index": 18,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 44,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-change-19-91",
+          "op": "change",
+          "batch": 2,
+          "index": 19,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 549,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-login-19-92",
+          "op": "login",
+          "batch": 2,
+          "index": 19,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 46,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 212,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-0-93",
+          "op": "pair",
+          "batch": 2,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-1-94",
+          "op": "pair",
+          "batch": 2,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-2-95",
+          "op": "pair",
+          "batch": 2,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-3-96",
+          "op": "pair",
+          "batch": 2,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-4-97",
+          "op": "pair",
+          "batch": 2,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-5-98",
+          "op": "pair",
+          "batch": 2,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-6-99",
+          "op": "pair",
+          "batch": 2,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-7-100",
+          "op": "pair",
+          "batch": 2,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-8-101",
+          "op": "pair",
+          "batch": 2,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b2-pair-9-102",
+          "op": "pair",
+          "batch": 2,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-baseline-b0-maintenance-0-103",
+          "op": "maintenance",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        }
+      ],
+      "summary": {
+        "requests": 104,
+        "expectedOutcomes": 104,
+        "changeRpc": [
+          3
+        ],
+        "changeElapsedMs": {
+          "n": 40,
+          "p50": 555,
+          "p95": 566,
+          "max": 571
+        }
+      }
+    },
+    {
+      "mode": "optimized",
+      "records": [
+        {
+          "sample": "cb-7872def6-optimized-b0-maintenance-0-0",
+          "op": "maintenance",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-0-1",
+          "op": "change",
+          "batch": 1,
+          "index": 0,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 382,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-0-2",
+          "op": "login",
+          "batch": 1,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-1-3",
+          "op": "change",
+          "batch": 1,
+          "index": 1,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 396,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 222,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-1-4",
+          "op": "login",
+          "batch": 1,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 795,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 10,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 204,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-2-5",
+          "op": "change",
+          "batch": 1,
+          "index": 2,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 383,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-2-6",
+          "op": "login",
+          "batch": 1,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 12,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-3-7",
+          "op": "change",
+          "batch": 1,
+          "index": 3,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 391,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-3-8",
+          "op": "login",
+          "batch": 1,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 14,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-4-9",
+          "op": "change",
+          "batch": 1,
+          "index": 4,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 387,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 218,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-4-10",
+          "op": "login",
+          "batch": 1,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 806,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 16,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-5-11",
+          "op": "change",
+          "batch": 1,
+          "index": 5,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 383,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-5-12",
+          "op": "login",
+          "batch": 1,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 18,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-6-13",
+          "op": "change",
+          "batch": 1,
+          "index": 6,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 386,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-6-14",
+          "op": "login",
+          "batch": 1,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 20,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-7-15",
+          "op": "change",
+          "batch": 1,
+          "index": 7,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-7-16",
+          "op": "login",
+          "batch": 1,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 22,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-8-17",
+          "op": "change",
+          "batch": 1,
+          "index": 8,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 383,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-8-18",
+          "op": "login",
+          "batch": 1,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 24,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-9-19",
+          "op": "change",
+          "batch": 1,
+          "index": 9,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 395,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 224,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-9-20",
+          "op": "login",
+          "batch": 1,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 26,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-10-21",
+          "op": "change",
+          "batch": 1,
+          "index": 10,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 386,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-10-22",
+          "op": "login",
+          "batch": 1,
+          "index": 10,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 28,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-11-23",
+          "op": "change",
+          "batch": 1,
+          "index": 11,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-11-24",
+          "op": "login",
+          "batch": 1,
+          "index": 11,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 798,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 30,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-12-25",
+          "op": "change",
+          "batch": 1,
+          "index": 12,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-12-26",
+          "op": "login",
+          "batch": 1,
+          "index": 12,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 32,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-13-27",
+          "op": "change",
+          "batch": 1,
+          "index": 13,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 388,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-13-28",
+          "op": "login",
+          "batch": 1,
+          "index": 13,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 815,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 219,
+                "rowsRead": 34,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 216,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-14-29",
+          "op": "change",
+          "batch": 1,
+          "index": 14,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-14-30",
+          "op": "login",
+          "batch": 1,
+          "index": 14,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 36,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-15-31",
+          "op": "change",
+          "batch": 1,
+          "index": 15,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-15-32",
+          "op": "login",
+          "batch": 1,
+          "index": 15,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 38,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-16-33",
+          "op": "change",
+          "batch": 1,
+          "index": 16,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 385,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-16-34",
+          "op": "login",
+          "batch": 1,
+          "index": 16,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 40,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 166,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-17-35",
+          "op": "change",
+          "batch": 1,
+          "index": 17,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 378,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-17-36",
+          "op": "login",
+          "batch": 1,
+          "index": 17,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 811,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 217,
+                "rowsRead": 42,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-18-37",
+          "op": "change",
+          "batch": 1,
+          "index": 18,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 382,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-18-38",
+          "op": "login",
+          "batch": 1,
+          "index": 18,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 44,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 212,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 204,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-change-19-39",
+          "op": "change",
+          "batch": 1,
+          "index": 19,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 385,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-login-19-40",
+          "op": "login",
+          "batch": 1,
+          "index": 19,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 804,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 46,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-0-41",
+          "op": "pair",
+          "batch": 1,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-1-42",
+          "op": "pair",
+          "batch": 1,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-2-43",
+          "op": "pair",
+          "batch": 1,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-3-44",
+          "op": "pair",
+          "batch": 1,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-4-45",
+          "op": "pair",
+          "batch": 1,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-5-46",
+          "op": "pair",
+          "batch": 1,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-6-47",
+          "op": "pair",
+          "batch": 1,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-7-48",
+          "op": "pair",
+          "batch": 1,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-8-49",
+          "op": "pair",
+          "batch": 1,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b1-pair-9-50",
+          "op": "pair",
+          "batch": 1,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b0-maintenance-0-51",
+          "op": "maintenance",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-0-52",
+          "op": "change",
+          "batch": 2,
+          "index": 0,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 378,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-0-53",
+          "op": "login",
+          "batch": 2,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 812,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 212,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-1-54",
+          "op": "change",
+          "batch": 2,
+          "index": 1,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 383,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-1-55",
+          "op": "login",
+          "batch": 2,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 10,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-2-56",
+          "op": "change",
+          "batch": 2,
+          "index": 2,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 386,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 175,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-2-57",
+          "op": "login",
+          "batch": 2,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 788,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 206,
+                "rowsRead": 12,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-3-58",
+          "op": "change",
+          "batch": 2,
+          "index": 3,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 380,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-3-59",
+          "op": "login",
+          "batch": 2,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 799,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 14,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 204,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-4-60",
+          "op": "change",
+          "batch": 2,
+          "index": 4,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-4-61",
+          "op": "login",
+          "batch": 2,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 16,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 213,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-5-62",
+          "op": "change",
+          "batch": 2,
+          "index": 5,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 386,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-5-63",
+          "op": "login",
+          "batch": 2,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 18,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-6-64",
+          "op": "change",
+          "batch": 2,
+          "index": 6,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 388,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-6-65",
+          "op": "login",
+          "batch": 2,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 20,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-7-66",
+          "op": "change",
+          "batch": 2,
+          "index": 7,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 387,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 218,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-7-67",
+          "op": "login",
+          "batch": 2,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 798,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 22,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-8-68",
+          "op": "change",
+          "batch": 2,
+          "index": 8,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 378,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 208,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-8-69",
+          "op": "login",
+          "batch": 2,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 209,
+                "rowsRead": 24,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 211,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 203,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-9-70",
+          "op": "change",
+          "batch": 2,
+          "index": 9,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 386,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 171,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-9-71",
+          "op": "login",
+          "batch": 2,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 800,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 26,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-10-72",
+          "op": "change",
+          "batch": 2,
+          "index": 10,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 381,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-10-73",
+          "op": "login",
+          "batch": 2,
+          "index": 10,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 28,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 210,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-11-74",
+          "op": "change",
+          "batch": 2,
+          "index": 11,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 381,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 167,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-11-75",
+          "op": "login",
+          "batch": 2,
+          "index": 11,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 796,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 30,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-12-76",
+          "op": "change",
+          "batch": 2,
+          "index": 12,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 381,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-12-77",
+          "op": "login",
+          "batch": 2,
+          "index": 12,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 792,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 32,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-13-78",
+          "op": "change",
+          "batch": 2,
+          "index": 13,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 168,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-13-79",
+          "op": "login",
+          "batch": 2,
+          "index": 13,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 793,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 210,
+                "rowsRead": 34,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 205,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-14-80",
+          "op": "change",
+          "batch": 2,
+          "index": 14,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 386,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-14-81",
+          "op": "login",
+          "batch": 2,
+          "index": 14,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 794,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 212,
+                "rowsRead": 36,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 165,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-15-82",
+          "op": "change",
+          "batch": 2,
+          "index": 15,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 388,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 173,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-15-83",
+          "op": "login",
+          "batch": 2,
+          "index": 15,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 802,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 213,
+                "rowsRead": 38,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-16-84",
+          "op": "change",
+          "batch": 2,
+          "index": 16,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 384,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 169,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-16-85",
+          "op": "login",
+          "batch": 2,
+          "index": 16,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 40,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 208,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-17-86",
+          "op": "change",
+          "batch": 2,
+          "index": 17,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 385,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 170,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-17-87",
+          "op": "login",
+          "batch": 2,
+          "index": 17,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 801,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 216,
+                "rowsRead": 42,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 206,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-18-88",
+          "op": "change",
+          "batch": 2,
+          "index": 18,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 377,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 205,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-18-89",
+          "op": "login",
+          "batch": 2,
+          "index": 18,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 797,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 211,
+                "rowsRead": 44,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 207,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-change-19-90",
+          "op": "change",
+          "batch": 2,
+          "index": 19,
+          "status": 204,
+          "expected": 204,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 389,
+            "calls": [
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 174,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 215,
+                "rowsRead": 8,
+                "rowsWritten": 7
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-login-19-91",
+          "op": "login",
+          "batch": 2,
+          "index": 19,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": {
+            "elapsedMs": 804,
+            "calls": [
+              {
+                "method": "batch",
+                "statements": 4,
+                "elapsedMs": 214,
+                "rowsRead": 46,
+                "rowsWritten": 5
+              },
+              {
+                "method": "first",
+                "statements": 1,
+                "elapsedMs": 172,
+                "rowsRead": null,
+                "rowsWritten": null
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 2,
+                "rowsWritten": 4
+              },
+              {
+                "method": "run",
+                "statements": 1,
+                "elapsedMs": 209,
+                "rowsRead": 1,
+                "rowsWritten": 2
+              }
+            ]
+          },
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-0-92",
+          "op": "pair",
+          "batch": 2,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-1-93",
+          "op": "pair",
+          "batch": 2,
+          "index": 1,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-2-94",
+          "op": "pair",
+          "batch": 2,
+          "index": 2,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-3-95",
+          "op": "pair",
+          "batch": 2,
+          "index": 3,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-4-96",
+          "op": "pair",
+          "batch": 2,
+          "index": 4,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-5-97",
+          "op": "pair",
+          "batch": 2,
+          "index": 5,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-6-98",
+          "op": "pair",
+          "batch": 2,
+          "index": 6,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-7-99",
+          "op": "pair",
+          "batch": 2,
+          "index": 7,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-8-100",
+          "op": "pair",
+          "batch": 2,
+          "index": 8,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b2-pair-9-101",
+          "op": "pair",
+          "batch": 2,
+          "index": 9,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        },
+        {
+          "sample": "cb-7872def6-optimized-b0-maintenance-0-102",
+          "op": "maintenance",
+          "batch": 0,
+          "index": 0,
+          "status": 200,
+          "expected": 200,
+          "passed": true,
+          "colo": "SJC",
+          "profile": null,
+          "platform1102": false
+        }
+      ],
+      "summary": {
+        "requests": 103,
+        "expectedOutcomes": 103,
+        "changeRpc": [
+          2
+        ],
+        "changeElapsedMs": {
+          "n": 40,
+          "p50": 384,
+          "p95": 391,
+          "max": 396
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import process from "node:process";
 import { TextDecoder } from "node:util";
 import { getPlatformProxy } from "wrangler";
 import { validNewPassword } from "../src/shared/password-policy.ts";
-import { hashPassword } from "../src/server/modules/auth/password.ts";
+import { hashPassword, passwordTestIterations } from "../src/server/modules/auth/password.ts";
 
 const [action, target, ...rest] = process.argv.slice(2);
 const creation = action === "bootstrap" || action === "recover";
@@ -31,7 +31,7 @@ async function readPassword() {
 }
 
 async function run() {
-  const hash = creation ? hashPassword(await readPassword()) : null;
+  const hash = creation ? await hashPassword(await readPassword(), passwordTestIterations(process.env.OBOROZUKI_KDF_TEST_ITERATIONS)) : null;
   const statePath = process.env.OBOROZUKI_LOCAL_STATE_PATH;
   const proxy = await getPlatformProxy({
     configPath: "wrangler.jsonc",

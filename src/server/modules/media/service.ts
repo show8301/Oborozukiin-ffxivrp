@@ -13,15 +13,25 @@ export async function putStaffImage(
 ) {
   await targetStaff(db, actor, role, staffId);
   if (uploadKey) {
-    const replay = await db.prepare(`SELECT m.id, m.source_hash, s.slot
+    const replay = await db.prepare(`SELECT m.id, m.source_hash, m.state, s.slot,
+      EXISTS(SELECT 1 FROM audit_events a WHERE a.entity_id = m.id AND a.action = ?) AS retryable_kind,
+      EXISTS(SELECT 1 FROM audit_events a WHERE a.entity_id = m.id AND a.action = 'STAFF_MEDIA_UPLOADED') AS published
       FROM media_objects m LEFT JOIN staff_image_slots s ON s.media_id = m.id
-      WHERE m.staff_id = ? AND m.upload_key = ?`).bind(staffId, uploadKey)
-      .first<{ id: string; source_hash: string; slot: number | null }>();
+      WHERE m.staff_id = ? AND m.upload_key = ?`).bind(avatar ? "STAFF_AVATAR_INTENT" : "STAFF_PHOTO_INTENT", staffId, uploadKey)
+      .first<{ id: string; source_hash: string; state: string; slot: number | null; retryable_kind: number; published: number }>();
     if (replay) {
-      if (replay.source_hash !== image.sourceHash || replay.slot === null || (replay.slot === 0) !== avatar) {
-        throw new ApiError("CONFLICT");
+      if (replay.source_hash !== image.sourceHash) throw new ApiError("CONFLICT");
+      if (replay.slot !== null) {
+        if ((replay.slot === 0) !== avatar) throw new ApiError("CONFLICT");
+        return replay.id;
       }
-      return replay.id;
+      if (replay.state !== "RETIRED" || replay.published || !replay.retryable_kind) throw new ApiError("CONFLICT");
+      // A failed, never-published intent stays cleanable; release only its retry key.
+      await guardedWrite(db, actor, role, Date.now(), [
+        activeTargetGuard(db, staffId),
+        db.prepare(`UPDATE media_objects SET upload_key = NULL WHERE id = ? AND state = 'RETIRED'
+          AND NOT EXISTS(SELECT 1 FROM audit_events WHERE entity_id = ? AND action = 'STAFF_MEDIA_UPLOADED')`).bind(replay.id, replay.id),
+      ]);
     }
   }
   const previous = avatar ? await currentAvatar(db, staffId) : null;
@@ -34,6 +44,7 @@ export async function putStaffImage(
       VALUES (?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(id, staffId, objectKey, image.bytes.length, image.width, image.height, now, now + 3_600_000,
         uploadKey, image.sourceHash),
+    audit(db, actor.id, avatar ? "STAFF_AVATAR_INTENT" : "STAFF_PHOTO_INTENT", id, now, requestId),
   ]);
 
   try {

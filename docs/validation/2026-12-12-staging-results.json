@@ -1,0 +1,1856 @@
+{
+  "run": "cv-f16d8cf3",
+  "date": "2026-12-12",
+  "stagingWorker": "oborozuki-staging",
+  "kdf": {
+    "kdf-create": {
+      "200": 1,
+      "1102": 3
+    },
+    "kdf-reset": {
+      "1102": 4
+    },
+    "kdf-verify": {
+      "200": 3,
+      "1102": 5
+    },
+    "kdf-wrong": {
+      "1102": 4
+    },
+    "kdf-unknown": {
+      "1102": 4
+    },
+    "kdf-pbkdf2": {
+      "NotSupportedError": 4
+    }
+  },
+  "probe": [
+    {
+      "operation": "status",
+      "index": 0,
+      "status": 200,
+      "ray": "a687131dad347803-SJC",
+      "body": {
+        "data": {
+          "run": "cv-f16d8cf3",
+          "images": true,
+          "now": 1797019217649,
+          "expires": 1797026329426
+        },
+        "elapsedMs": 0
+      }
+    },
+    {
+      "operation": "status",
+      "index": 1,
+      "status": 404,
+      "ray": "a687131f49ec7803-SJC",
+      "body": {
+        "error": {
+          "code": "NOT_FOUND"
+        }
+      }
+    },
+    {
+      "operation": "kdf-create",
+      "index": 0,
+      "status": 200,
+      "ray": "a68713208d377803-SJC",
+      "body": {
+        "data": {
+          "format": "argon2id$v=19$m=19456,t=2,p=1",
+          "created": true
+        },
+        "elapsedMs": 0
+      }
+    },
+    {
+      "operation": "kdf-create",
+      "index": 1,
+      "status": 503,
+      "ray": "a68713298ec97803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-create",
+      "index": 2,
+      "status": 503,
+      "ray": "a6871330998b7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-create",
+      "index": 3,
+      "status": 503,
+      "ray": "a6871331ecbf7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-reset",
+      "index": 0,
+      "status": 503,
+      "ray": "a687133368947803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-reset",
+      "index": 1,
+      "status": 503,
+      "ray": "a68713348b857803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-reset",
+      "index": 2,
+      "status": 503,
+      "ray": "a68713360f527803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-reset",
+      "index": 3,
+      "status": 503,
+      "ray": "a68713377b437803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 0,
+      "status": 503,
+      "ray": "a68713389e3e7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 1,
+      "status": 503,
+      "ray": "a6871339c95e7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 2,
+      "status": 503,
+      "ray": "a687133b0c5f7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 3,
+      "status": 503,
+      "ray": "a687133c4f7c7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-wrong",
+      "index": 0,
+      "status": 503,
+      "ray": "a687133d5a297803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-wrong",
+      "index": 1,
+      "status": 503,
+      "ray": "a687133efe177803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-wrong",
+      "index": 2,
+      "status": 503,
+      "ray": "a6871340495d7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-wrong",
+      "index": 3,
+      "status": 503,
+      "ray": "a68713424e377803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-unknown",
+      "index": 0,
+      "status": 503,
+      "ray": "a687134389857803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-unknown",
+      "index": 1,
+      "status": 503,
+      "ray": "a6871344bc657803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-unknown",
+      "index": 2,
+      "status": 503,
+      "ray": "a6871345df9d7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-unknown",
+      "index": 3,
+      "status": 503,
+      "ray": "a6871346fab37803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-pbkdf2",
+      "index": 0,
+      "status": 422,
+      "ray": "a68713481e8f7803-SJC",
+      "body": {
+        "error": {
+          "code": "NotSupportedError",
+          "message": "Pbkdf2 failed: iteration counts above 100000 are not supported (requested 600000)."
+        }
+      }
+    },
+    {
+      "operation": "kdf-pbkdf2",
+      "index": 1,
+      "status": 422,
+      "ray": "a687134939737803-SJC",
+      "body": {
+        "error": {
+          "code": "NotSupportedError",
+          "message": "Pbkdf2 failed: iteration counts above 100000 are not supported (requested 600000)."
+        }
+      }
+    },
+    {
+      "operation": "kdf-pbkdf2",
+      "index": 2,
+      "status": 422,
+      "ray": "a687134a2c287803-SJC",
+      "body": {
+        "error": {
+          "code": "NotSupportedError",
+          "message": "Pbkdf2 failed: iteration counts above 100000 are not supported (requested 600000)."
+        }
+      }
+    },
+    {
+      "operation": "kdf-pbkdf2",
+      "index": 3,
+      "status": 422,
+      "ray": "a687134c29bb7803-SJC",
+      "body": {
+        "error": {
+          "code": "NotSupportedError",
+          "message": "Pbkdf2 failed: iteration counts above 100000 are not supported (requested 600000)."
+        }
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 100,
+      "status": 503,
+      "ray": "a687134d5dbd7803-SJC",
+      "body": {
+        "platformError": "1102"
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 102,
+      "status": 200,
+      "ray": "a687134f7d4e0902-LAX",
+      "body": {
+        "data": {
+          "matched": true
+        },
+        "elapsedMs": 0
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 103,
+      "status": 200,
+      "ray": "a687134f7de42a88-LAX",
+      "body": {
+        "data": {
+          "matched": true
+        },
+        "elapsedMs": 0
+      }
+    },
+    {
+      "operation": "kdf-verify",
+      "index": 101,
+      "status": 200,
+      "ray": "a687134f6ffbed36-SJC",
+      "body": {
+        "data": {
+          "matched": true
+        },
+        "elapsedMs": 0
+      }
+    }
+  ],
+  "functional": {
+    "cases": 92,
+    "imageCalls": 24,
+    "unexpected": [
+      "concurrent normalize 1"
+    ],
+    "records": [
+      {
+        "label": "public login remains gated",
+        "status": 503,
+        "expected": 503,
+        "passed": true,
+        "ray": "a687140d2a970b82-SJC",
+        "body": {
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "此功能暫時無法使用",
+            "requestId": "186a02fb-3e59-4dab-98ef-85bd9744fe13"
+          }
+        }
+      },
+      {
+        "label": "synthetic fixture setup",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687140e6d1b0b82-SJC",
+        "body": {
+          "data": {
+            "adminId": "8e752665-d81d-437c-8351-72b9f34fdce0",
+            "staffId": "b27396a9-4efe-4e6c-b443-54deeb3f0df4",
+            "userId": "90bd5ef8-a1c2-44ce-8708-562455ff1c3b",
+            "profileId": "ae8c45ef-96e6-4fa0-96c2-a2370340d204"
+          },
+          "elapsedMs": 351
+        }
+      },
+      {
+        "label": "admin me secure HTTPS cookie",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871411bcec0b82-SJC",
+        "body": {
+          "data": {
+            "id": "8e752665-d81d-437c-8351-72b9f34fdce0",
+            "username": "cv-f16d8cf38e752665-d81d-437c-8351-72b9f34fdce0",
+            "staffId": "b27396a9-4efe-4e6c-b443-54deeb3f0df4",
+            "roles": [
+              "STAFF",
+              "ADMIN"
+            ],
+            "mustChangePassword": false,
+            "expiresAt": 1797105656101
+          }
+        }
+      },
+      {
+        "label": "session exact 24h boundary",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871413f9c60b82-SJC",
+        "body": {
+          "data": {
+            "before": true,
+            "at": false,
+            "duration": 86400000
+          },
+          "elapsedMs": 515
+        }
+      },
+      {
+        "label": "unauthenticated",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "ray": "a68714183a4d0b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "請先登入",
+            "requestId": "6db9c21d-e1c1-4bc9-b9a9-c789c1f0513f"
+          }
+        }
+      },
+      {
+        "label": "staff cannot list accounts",
+        "status": 403,
+        "expected": 403,
+        "passed": true,
+        "ray": "a68714192c190b82-SJC",
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "沒有操作權限",
+            "requestId": "e0694ba2-4578-4fee-8110-6c52819ee491"
+          }
+        }
+      },
+      {
+        "label": "cross origin rejection",
+        "status": 403,
+        "expected": 403,
+        "passed": true,
+        "ray": "a687141b58600b82-SJC",
+        "body": {
+          "error": {
+            "code": "CSRF_REJECTED",
+            "message": "請從本站發送請求",
+            "requestId": "a5b6bd5a-2844-4ae3-b75c-da1caf713670"
+          }
+        }
+      },
+      {
+        "label": "owner update",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687141c6a990b82-SJC",
+        "body": {
+          "data": {
+            "id": "ae8c45ef-96e6-4fa0-96c2-a2370340d204",
+            "characterName": "cv-f16d8cf3STAFF",
+            "nickname": "cv-f16d8cf3STAFF",
+            "position": "SERVER",
+            "introduction": "Cloud synthetic profile",
+            "keywords": [
+              "synthetic"
+            ],
+            "services": [],
+            "rpLevels": [
+              "LIGHT"
+            ],
+            "avatarId": null,
+            "photoIds": []
+          }
+        }
+      },
+      {
+        "label": "protect last ADMIN",
+        "status": 409,
+        "expected": 409,
+        "passed": true,
+        "ray": "a68714220f270b82-SJC",
+        "body": {
+          "error": {
+            "code": "LAST_ADMIN",
+            "message": "請先交接管理權限",
+            "requestId": "3386f5ae-7918-4d76-8d09-f5823364cfa6"
+          }
+        }
+      },
+      {
+        "label": "remove role on next request",
+        "status": 204,
+        "expected": 204,
+        "passed": true,
+        "ray": "a6871426a99a0b82-SJC",
+        "body": {
+          "platformError": "non-json"
+        }
+      },
+      {
+        "label": "removed STAFF cannot access self",
+        "status": 403,
+        "expected": 403,
+        "passed": true,
+        "ray": "a687142b3c260b82-SJC",
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "沒有操作權限",
+            "requestId": "ac555b49-36d4-45b0-877d-d5209db43057"
+          }
+        }
+      },
+      {
+        "label": "restore test STAFF role",
+        "status": 204,
+        "expected": 204,
+        "passed": true,
+        "ray": "a687142d49320b82-SJC",
+        "body": {
+          "platformError": "non-json"
+        }
+      },
+      {
+        "label": "owner cannot modify administrative fields",
+        "status": 400,
+        "expected": 400,
+        "passed": true,
+        "ray": "a6871431dbbf0b82-SJC",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "請檢查輸入資料",
+            "requestId": "d320854c-568c-4e8f-a7c0-04112ec00b80"
+          }
+        }
+      },
+      {
+        "label": "image small.jpeg",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871433e8640b82-SJC",
+        "body": {
+          "data": {
+            "width": 320,
+            "height": 240,
+            "bytes": 212,
+            "format": "image/webp",
+            "sourceHash": "252b54deba745b3dbe9a207e8c30c2118e3db8c5d4a95ea482980fad1c2166e1"
+          },
+          "elapsedMs": 207
+        }
+      },
+      {
+        "label": "image small.png",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714361cf40b82-SJC",
+        "body": {
+          "data": {
+            "width": 320,
+            "height": 240,
+            "bytes": 212,
+            "format": "image/webp",
+            "sourceHash": "abe6bc03418185dab43e463bb3714d10cad00e2577a867389ab8bb722b5e76b3"
+          },
+          "elapsedMs": 75
+        }
+      },
+      {
+        "label": "image small.webp",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871437a8bf0b82-SJC",
+        "body": {
+          "data": {
+            "width": 320,
+            "height": 240,
+            "bytes": 212,
+            "format": "image/webp",
+            "sourceHash": "52e230ab53d3242c5f8ed0a0a27c5ef697cb212d16ea43f7295dc6197cd149d5"
+          },
+          "elapsedMs": 79
+        }
+      },
+      {
+        "label": "image avatar.png",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714391bdc0b82-SJC",
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1200,
+            "bytes": 3486,
+            "format": "image/webp",
+            "sourceHash": "1af8aa45e107e726d952a13e1298babdb93587cda09e5d84e4981e5482a4e387"
+          },
+          "elapsedMs": 162
+        }
+      },
+      {
+        "label": "image boundary-24mp.png",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687143b08570b82-SJC",
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1066,
+            "bytes": 3124,
+            "format": "image/webp",
+            "sourceHash": "2e0c4a78b6700060838c83f5e2539fa4ad7afe6120405bc5fea085860f6f4e59"
+          },
+          "elapsedMs": 241
+        }
+      },
+      {
+        "label": "image edge-8192.png",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687143eafe50b82-SJC",
+        "body": {
+          "data": {
+            "width": 1600,
+            "height": 1,
+            "bytes": 116,
+            "format": "image/webp",
+            "sourceHash": "25c03e51a71953300b62cb6c5e4726ffbe6ce3328ec366be2fe409542dad4d0e"
+          },
+          "elapsedMs": 70
+        }
+      },
+      {
+        "label": "image over-edge.png",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a68714400b5a0b82-SJC",
+        "body": {
+          "error": {
+            "code": "PAYLOAD_TOO_LARGE",
+            "message": "檔案或請求超過大小上限"
+          }
+        }
+      },
+      {
+        "label": "image over-pixels.png",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a68714411d9b0b82-SJC",
+        "body": {
+          "error": {
+            "code": "PAYLOAD_TOO_LARGE",
+            "message": "檔案或請求超過大小上限"
+          }
+        }
+      },
+      {
+        "label": "image animated.webp",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a6871442081b0b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image MIME mismatch",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a6871442ea3f0b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image truncated",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a6871443cc510b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image active SVG rejected",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a6871444be880b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNSUPPORTED_MEDIA_TYPE",
+            "message": "不支援此檔案或請求格式"
+          }
+        }
+      },
+      {
+        "label": "image original bytes over 20 MiB",
+        "status": 422,
+        "expected": 422,
+        "passed": true,
+        "ray": "a6871445d9040b82-SJC",
+        "body": {
+          "error": {
+            "code": "PAYLOAD_TOO_LARGE",
+            "message": "檔案或請求超過大小上限"
+          }
+        }
+      },
+      {
+        "label": "concurrent normalize 0",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871453e81f0b82-SJC",
+        "body": {
+          "data": {
+            "width": 320,
+            "height": 240,
+            "bytes": 212,
+            "format": "image/webp",
+            "sourceHash": "abe6bc03418185dab43e463bb3714d10cad00e2577a867389ab8bb722b5e76b3"
+          },
+          "elapsedMs": 74
+        }
+      },
+      {
+        "label": "concurrent normalize 1",
+        "status": 503,
+        "expected": 200,
+        "passed": false,
+        "ray": "a6871455a843f497-SJC",
+        "body": {
+          "platformError": "1102"
+        }
+      },
+      {
+        "label": "concurrent normalize 2",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871455a9114f08-SJC",
+        "body": {
+          "data": {
+            "width": 320,
+            "height": 240,
+            "bytes": 212,
+            "format": "image/webp",
+            "sourceHash": "abe6bc03418185dab43e463bb3714d10cad00e2577a867389ab8bb722b5e76b3"
+          },
+          "elapsedMs": 77
+        }
+      },
+      {
+        "label": "R2 private avatar upload",
+        "status": 201,
+        "expected": 201,
+        "passed": true,
+        "ray": "a6871457d9c30b82-SJC",
+        "body": {
+          "data": {
+            "id": "7511da2d-5da0-401a-815c-fcb5a91c2118"
+          }
+        }
+      },
+      {
+        "label": "R2 anonymous private denied",
+        "status": 404,
+        "expected": 404,
+        "passed": true,
+        "ray": "a68714632d650b82-SJC",
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "找不到資源",
+            "requestId": "f1a32eb3-6dbe-48c6-93b9-e62c65e905c6"
+          }
+        }
+      },
+      {
+        "label": "R2 owner private read",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687146529ba0b82-SJC",
+        "body": {
+          "type": "image/webp",
+          "bytes": 212
+        }
+      },
+      {
+        "label": "admin publish synthetic profile",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687146acce60b82-SJC",
+        "body": {
+          "data": {
+            "id": "ae8c45ef-96e6-4fa0-96c2-a2370340d204",
+            "characterName": "cv-f16d8cf3STAFF",
+            "nickname": "cv-f16d8cf3STAFF",
+            "position": "SERVER",
+            "introduction": "Cloud synthetic profile",
+            "keywords": [
+              "synthetic"
+            ],
+            "services": [],
+            "rpLevels": [
+              "LIGHT"
+            ],
+            "avatarId": "7511da2d-5da0-401a-815c-fcb5a91c2118",
+            "photoIds": [],
+            "sortOrder": 0,
+            "isPublic": true,
+            "employmentStatus": "ACTIVE"
+          }
+        }
+      },
+      {
+        "label": "R2 public read",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714704fed0b82-SJC",
+        "body": {
+          "type": "image/webp",
+          "bytes": 212
+        }
+      },
+      {
+        "label": "R2 avatar replacement",
+        "status": 201,
+        "expected": 201,
+        "passed": true,
+        "ray": "a68714739e840b82-SJC",
+        "body": {
+          "data": {
+            "id": "7be76571-f49b-4399-bd25-dfa42dc940d4"
+          }
+        }
+      },
+      {
+        "label": "old avatar unavailable immediately",
+        "status": 404,
+        "expected": 404,
+        "passed": true,
+        "ray": "a687147fd9b10b82-SJC",
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "找不到資源",
+            "requestId": "097e6b92-55aa-4b20-987c-b0c294168148"
+          }
+        }
+      },
+      {
+        "label": "seven-day retained metadata",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871481cdc70b82-SJC",
+        "body": {
+          "data": [
+            {
+              "state": "RETIRED",
+              "retention": 604805223
+            }
+          ],
+          "elapsedMs": 179
+        }
+      },
+      {
+        "label": "concurrent gallery slot 0",
+        "status": 201,
+        "passed": true,
+        "ray": "a6871483d9f20b82-SJC",
+        "body": {
+          "data": {
+            "id": "89462bfd-0f5e-4d34-9db3-4c98b37b1d89"
+          }
+        }
+      },
+      {
+        "label": "concurrent gallery slot 3",
+        "status": 201,
+        "passed": true,
+        "ray": "a68714858b532302-SJC",
+        "body": {
+          "data": {
+            "id": "0a08934b-982c-4299-8cd4-d1147b4b5c35"
+          }
+        }
+      },
+      {
+        "label": "concurrent gallery slot 5",
+        "status": 201,
+        "passed": true,
+        "ray": "a68714859d7d1d41-SJC",
+        "body": {
+          "data": {
+            "id": "a3679c24-c6fd-44d3-9304-3d53841c40f6"
+          }
+        }
+      },
+      {
+        "label": "concurrent gallery slot 4",
+        "status": 201,
+        "passed": true,
+        "ray": "a68714858e5974f9-SJC",
+        "body": {
+          "data": {
+            "id": "213f6814-4a12-42d1-b7c6-cd998972c599"
+          }
+        }
+      },
+      {
+        "label": "concurrent gallery slot 1",
+        "status": 201,
+        "passed": true,
+        "ray": "a68714858fda2fe9-SJC",
+        "body": {
+          "data": {
+            "id": "4414307d-0de1-4d6d-94c7-2e121a60f5ae"
+          }
+        }
+      },
+      {
+        "label": "concurrent gallery slot 2",
+        "status": 409,
+        "passed": true,
+        "ray": "a68714860945637e-LAX",
+        "body": {
+          "error": {
+            "code": "PHOTO_LIMIT_REACHED",
+            "message": "相簿最多五張圖片",
+            "requestId": "9a8f819a-d0cb-4989-91dd-7056d2a76f2e"
+          }
+        }
+      },
+      {
+        "label": "five gallery slots under concurrency",
+        "passed": true
+      },
+      {
+        "label": "account limiter failure 0",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687149508b20b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 413
+        }
+      },
+      {
+        "label": "account limiter failure 1",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687149898f60b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 416
+        }
+      },
+      {
+        "label": "account limiter failure 2",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687149c187e0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 421
+        }
+      },
+      {
+        "label": "account limiter failure 3",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687149fa8950b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 420
+        }
+      },
+      {
+        "label": "account limiter failure 4",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714a3286f0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 420
+        }
+      },
+      {
+        "label": "account limiter blocks sixth",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714a6bf990b82-SJC",
+        "body": {
+          "data": {
+            "accepted": false
+          },
+          "elapsedMs": 211
+        }
+      },
+      {
+        "label": "account limiter temporal recovery",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714a8fc140b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 425
+        }
+      },
+      {
+        "label": "IP limiter attempt 0",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714ac8b020b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 411
+        }
+      },
+      {
+        "label": "IP limiter attempt 1",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714b00a5b0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 425
+        }
+      },
+      {
+        "label": "IP limiter attempt 2",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714b399c60b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 418
+        }
+      },
+      {
+        "label": "IP limiter attempt 3",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714b719d60b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 421
+        }
+      },
+      {
+        "label": "IP limiter attempt 4",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714bada0f0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 426
+        }
+      },
+      {
+        "label": "IP limiter attempt 5",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714bea9c10b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 419
+        }
+      },
+      {
+        "label": "IP limiter attempt 6",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714c229260b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 417
+        }
+      },
+      {
+        "label": "IP limiter attempt 7",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714c5b94d0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 420
+        }
+      },
+      {
+        "label": "IP limiter attempt 8",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714c938fe0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 425
+        }
+      },
+      {
+        "label": "IP limiter attempt 9",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714cd596e0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 424
+        }
+      },
+      {
+        "label": "IP limiter attempt 10",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714d0f88b0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 422
+        }
+      },
+      {
+        "label": "IP limiter attempt 11",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714d4afbb0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 415
+        }
+      },
+      {
+        "label": "IP limiter attempt 12",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714d84f320b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 418
+        }
+      },
+      {
+        "label": "IP limiter attempt 13",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714dbdefd0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 411
+        }
+      },
+      {
+        "label": "IP limiter attempt 14",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714df5f670b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 426
+        }
+      },
+      {
+        "label": "IP limiter attempt 15",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714e2ef400b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 424
+        }
+      },
+      {
+        "label": "IP limiter attempt 16",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714e6ff610b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 421
+        }
+      },
+      {
+        "label": "IP limiter attempt 17",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714eacedb0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 420
+        }
+      },
+      {
+        "label": "IP limiter attempt 18",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714eeaed00b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 421
+        }
+      },
+      {
+        "label": "IP limiter attempt 19",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714f27fac0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 423
+        }
+      },
+      {
+        "label": "IP limiter attempt 20",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714f658240b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 415
+        }
+      },
+      {
+        "label": "IP limiter attempt 21",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714f9df190b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 424
+        }
+      },
+      {
+        "label": "IP limiter attempt 22",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68714fdff800b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 419
+        }
+      },
+      {
+        "label": "IP limiter attempt 23",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68715018e660b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 411
+        }
+      },
+      {
+        "label": "IP limiter attempt 24",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68715050d910b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 421
+        }
+      },
+      {
+        "label": "IP limiter attempt 25",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a68715088c140b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 417
+        }
+      },
+      {
+        "label": "IP limiter attempt 26",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687150c1c230b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 418
+        }
+      },
+      {
+        "label": "IP limiter attempt 27",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687150f9aec0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 418
+        }
+      },
+      {
+        "label": "IP limiter attempt 28",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687151319ec0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 413
+        }
+      },
+      {
+        "label": "IP limiter attempt 29",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687151698e90b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 419
+        }
+      },
+      {
+        "label": "IP limiter attempt 30",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687151a18680b82-SJC",
+        "body": {
+          "data": {
+            "accepted": false
+          },
+          "elapsedMs": 330
+        }
+      },
+      {
+        "label": "IP limiter temporal recovery",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687151d1ebe0b82-SJC",
+        "body": {
+          "data": {
+            "accepted": true
+          },
+          "elapsedMs": 424
+        }
+      },
+      {
+        "label": "actual login success probe",
+        "status": 200,
+        "passed": true,
+        "ray": "a68715213eb10b82-SJC",
+        "body": {
+          "data": {
+            "mustChangePassword": false
+          }
+        },
+        "cookieAttributes": [
+          " Max-Age=86400",
+          " Path=/",
+          " HttpOnly",
+          " Secure",
+          " SameSite=Lax"
+        ]
+      },
+      {
+        "label": "actual login wrong probe",
+        "status": 401,
+        "passed": true,
+        "ray": "a68715285de00b82-SJC",
+        "body": {
+          "error": {
+            "code": "INVALID_CREDENTIALS",
+            "message": "帳號或密碼不正確",
+            "requestId": "f450ecf5-e677-4c46-b2cb-6f435dda2ce8"
+          }
+        }
+      },
+      {
+        "label": "forced change/reset probe",
+        "status": 204,
+        "passed": true,
+        "ray": "a687152e2bde0b82-SJC",
+        "body": {
+          "platformError": "non-json"
+        }
+      },
+      {
+        "label": "departure revokes session",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a6871533c8e60b82-SJC",
+        "body": {
+          "data": {
+            "id": "ae8c45ef-96e6-4fa0-96c2-a2370340d204",
+            "characterName": "cv-f16d8cf3STAFF",
+            "nickname": "cv-f16d8cf3STAFF",
+            "position": "SERVER",
+            "introduction": "Cloud synthetic profile",
+            "keywords": [
+              "synthetic"
+            ],
+            "services": [],
+            "rpLevels": [
+              "LIGHT"
+            ],
+            "avatarId": "7be76571-f49b-4399-bd25-dfa42dc940d4",
+            "photoIds": [
+              "89462bfd-0f5e-4d34-9db3-4c98b37b1d89",
+              "0a08934b-982c-4299-8cd4-d1147b4b5c35",
+              "a3679c24-c6fd-44d3-9304-3d53841c40f6",
+              "213f6814-4a12-42d1-b7c6-cd998972c599",
+              "4414307d-0de1-4d6d-94c7-2e121a60f5ae"
+            ],
+            "sortOrder": 0,
+            "isPublic": true,
+            "employmentStatus": "DEPARTED"
+          }
+        }
+      },
+      {
+        "label": "departed picture denied",
+        "status": 404,
+        "expected": 404,
+        "passed": true,
+        "ray": "a68715392cb90b82-SJC",
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "找不到資源",
+            "requestId": "15a3b324-feb3-4d4b-a046-962ad03f320c"
+          }
+        }
+      },
+      {
+        "label": "departed session denied",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "ray": "a687153b29320b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "請先登入",
+            "requestId": "f8ab42b0-a114-4161-ba94-b1a1adb797f6"
+          }
+        }
+      },
+      {
+        "label": "admin logout only current session",
+        "status": 204,
+        "expected": 204,
+        "passed": true,
+        "ray": "a687153d2dfd0b82-SJC",
+        "body": {
+          "platformError": "non-json"
+        },
+        "cookieAttributes": [
+          " Max-Age=0",
+          " Path=/",
+          " HttpOnly",
+          " Secure",
+          " SameSite=Lax"
+        ]
+      },
+      {
+        "label": "logout session revoked",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "ray": "a68715406c890b82-SJC",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "請先登入",
+            "requestId": "85021c72-a474-482e-9f78-a3d9b726ecb7"
+          }
+        }
+      },
+      {
+        "label": "cleanup synthetic fixtures",
+        "status": 200,
+        "expected": 200,
+        "passed": true,
+        "ray": "a687154268cc0b82-SJC",
+        "body": {
+          "data": {
+            "deletedTestObjects": 8
+          },
+          "elapsedMs": 2069
+        }
+      }
+    ]
+  },
+  "auth": [
+    {
+      "label": "seed synthetic fixtures",
+      "status": 200,
+      "body": {
+        "data": {
+          "adminId": "8e752665-d81d-437c-8351-72b9f34fdce0",
+          "staffId": "b27396a9-4efe-4e6c-b443-54deeb3f0df4",
+          "userId": "90bd5ef8-a1c2-44ce-8708-562455ff1c3b",
+          "profileId": "ae8c45ef-96e6-4fa0-96c2-a2370340d204"
+        },
+        "elapsedMs": 298
+      },
+      "ray": "a68719c92985276a-LAX"
+    },
+    {
+      "label": "first device login",
+      "status": 200,
+      "body": {
+        "data": {
+          "mustChangePassword": false
+        }
+      },
+      "ray": "a68719cf399a276a-LAX"
+    },
+    {
+      "label": "second device login",
+      "status": 200,
+      "body": {
+        "data": {
+          "mustChangePassword": false
+        }
+      },
+      "ray": "a68719d98ff2276a-LAX"
+    },
+    {
+      "label": "logout first device",
+      "status": 204,
+      "body": null,
+      "ray": "a68719e3cdef276a-LAX"
+    },
+    {
+      "label": "second device still valid",
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "90bd5ef8-a1c2-44ce-8708-562455ff1c3b",
+          "username": "cv-f16d8cf390bd5ef8-a1c2-44ce-8708-562455ff1c3b",
+          "staffId": "ae8c45ef-96e6-4fa0-96c2-a2370340d204",
+          "roles": [
+            "STAFF"
+          ],
+          "mustChangePassword": false,
+          "expiresAt": 1797105893832
+        }
+      },
+      "ray": "a68719e76b00276a-LAX"
+    },
+    {
+      "label": "admin reset",
+      "status": 204,
+      "body": null,
+      "ray": "a68719e9ade7276a-LAX"
+    },
+    {
+      "label": "old session revoked by reset",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "請先登入",
+          "requestId": "1a574079-d912-4e65-bcc4-5e352619354d"
+        }
+      },
+      "ray": "a68719ef6d7d276a-LAX"
+    },
+    {
+      "label": "login reset password",
+      "status": 200,
+      "body": {
+        "data": {
+          "mustChangePassword": true
+        }
+      },
+      "ray": "a68719f19822276a-LAX"
+    },
+    {
+      "label": "reset requires change",
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "90bd5ef8-a1c2-44ce-8708-562455ff1c3b",
+          "username": "cv-f16d8cf390bd5ef8-a1c2-44ce-8708-562455ff1c3b",
+          "staffId": "ae8c45ef-96e6-4fa0-96c2-a2370340d204",
+          "roles": [
+            "STAFF"
+          ],
+          "mustChangePassword": true,
+          "expiresAt": 1797105897610
+        }
+      },
+      "ray": "a68719f9aaef276a-LAX"
+    },
+    {
+      "label": "self denied before change",
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "PASSWORD_CHANGE_REQUIRED",
+          "message": "請先修改密碼",
+          "requestId": "da83f51d-92d6-439a-ac96-eefc2d0a79c8"
+        }
+      },
+      "ray": "a68719fbde86276a-LAX"
+    },
+    {
+      "label": "mandatory password change with full KDF work",
+      "status": 204,
+      "body": null,
+      "ray": "a68719fe093e276a-LAX"
+    },
+    {
+      "label": "disable account",
+      "status": 204,
+      "body": null,
+      "ray": "a6871a05cbf4276a-LAX"
+    },
+    {
+      "label": "disabled old session rejected",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "請先登入",
+          "requestId": "568029a0-a110-4ab7-8331-0fed1cc71a36"
+        }
+      },
+      "ray": "a6871a0aeadf276a-LAX"
+    },
+    {
+      "label": "last ADMIN departure is immediate",
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "b27396a9-4efe-4e6c-b443-54deeb3f0df4",
+          "characterName": "cv-f16d8cf3ADMIN",
+          "nickname": "cv-f16d8cf3ADMIN",
+          "position": "SERVER",
+          "introduction": "",
+          "keywords": [],
+          "services": [],
+          "rpLevels": [],
+          "avatarId": null,
+          "photoIds": [],
+          "sortOrder": 0,
+          "isPublic": false,
+          "employmentStatus": "DEPARTED"
+        }
+      },
+      "ray": "a6871a0e1f4d276a-LAX"
+    },
+    {
+      "label": "departed ADMIN session rejected",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "請先登入",
+          "requestId": "315b6e67-db04-4647-b346-51abc59db732"
+        }
+      },
+      "ray": "a6871a13ef7d276a-LAX"
+    },
+    {
+      "label": "cleanup synthetic fixtures",
+      "status": 200,
+      "body": {
+        "data": {
+          "deletedTestObjects": 0
+        },
+        "elapsedMs": 376
+      },
+      "ray": "a6871a160aae276a-LAX"
+    }
+  ],
+  "cleanup": {
+    "run": "cv-f16d8cf3",
+    "counts": [
+      {
+        "users": 0,
+        "staff": 0,
+        "sessions": 0,
+        "media": 0,
+        "audit": 0,
+        "attempts": 0,
+        "blocks": 0,
+        "migrations": 3
+      }
+    ],
+    "backupSha256": "deaaedc83558dfca88b3d23a223530106bde3cab94571199bdee6dc0138e82b6"
+  },
+  "restored": {
+    "run": "cv-f16d8cf3",
+    "version": "1d9530e9-3519-42e3-a020-b81fa73451e6",
+    "bindings": [
+      {
+        "name": "ASSETS_BUCKET",
+        "type": "r2_bucket"
+      },
+      {
+        "name": "DB",
+        "type": "d1"
+      },
+      {
+        "name": "STATIC_CONTENT",
+        "type": "assets"
+      }
+    ],
+    "requests": [
+      {
+        "path": "/api/health",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "status": 503
+      },
+      {
+        "path": "/api/staff-portal/avatar",
+        "method": "PUT",
+        "status": 503
+      },
+      {
+        "path": "/__validation/status",
+        "method": "POST",
+        "status": 404
+      }
+    ]
+  }
+}

@@ -20,6 +20,7 @@ export async function readBounded(body: ReadableStream<Uint8Array> | null, limit
   } finally {
     reader.releaseLock();
   }
+  if (chunks.length === 1) return chunks[0]!;
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {

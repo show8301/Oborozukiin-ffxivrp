@@ -1,5 +1,13 @@
 # API 與權限草案
 
+## 2026-12-12 接續測試方向
+
+T10 已授權保留現有帳號／Session 與 API 權限模式，測試標準 PBKDF2-HMAC-SHA256 較低迭代候選。建立、改密碼、重設與復職等流程須一併驗證，算法格式與 API 錯誤一致。
+
+T08 最新已核准 Canvas 產出 WebP，三用途長邊 ≤4096 px，品質 95／91／87、87% 超限縮尺寸，≤1.5 MiB，儲存／發布後上傳。既有上傳路由接收原始 body bytes，但新上傳格式僅為 `image/webp` 成品，由 Worker 檢查實際上限 1,572,864 bytes、結構、尺寸、動畫及 metadata，取消後端解碼／重新編碼。呼叫端、body validator 與錯誤提示同步調整；ImageKit 暫停。舊成品仍依既有媒體 ID 及 D1 權限讀取。測試任務及啟用判準見 Roadmap 最新 T08／T10 任務。
+
+新上傳超過 body／尺寸上限回 413；非 WebP、結構異常、動畫或不允許 metadata 回 415，沿用既有錯誤 envelope。缺少或虛報 Content-Length 的串流仍受實際 bytes 限制。新 API 不驗證品質數值是否為 95／91／87，也不把客戶端傳來的來源尺寸／壓縮成功標記當成可信證據。
+
 同源 `/api`，JSON，CSV 與圖片為例外。階段 2 採路由專用驗證。服務端從 session 取得 actor，不接受 client 自稱身份。以下 endpoint 為候選，需按 SRS 定案。P=公開、U=已登入、S=STAFF 且有本人資料、O=POS_OPERATOR 或 ADMIN、A=ADMIN。角色疊加。
 
 | Method & Path（/api 下） | 權限 | 用途 |
@@ -77,6 +85,10 @@ Public DTO 明確 allowlist，禁止回傳帳密、內部備註、客人 ID 或�
 
 ## 階段 2 共用 API 合約
 
+2026-12-12 Canvas／PBKDF2 接續實作維持本節 status 與權限。新上傳只收 WebP 成品、≤1,572,864 bytes／4096 px，實際 body 串流計量、不信任 Content-Length；後端獨立結構驗證，取消解碼重編碼。來源 JPEG／PNG／WebP 的本機限制及 Canvas 品質不能由 API 成品反推。選圖不呼叫寫入，明確儲存才送。同 `Idempotency-Key`、內容及用途，已發布且仍引用者回同媒體 ID；從未發布的失敗 intent 可重試；已撤下成功者不復活，內容／用途不符回 409。既有授權／稽核／補償不變。
+
+四個 PBKDF2 測試候選已接 async service／HTTP／CLI，沒有新增公開參數可讓 client 指定成本；由 server 顯式測試設定選取。一般託管 login／upload 仍 503，診斷 entrypoint 不屬本合約且已撤下。552 個實際雲端功能結果符合預期，CPU 仍未通過。[最新報告](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
+
 保留既有成功 `{data, meta?}` 與失敗 `{error:{code,message,requestId,details?}}`。每個進 API 的請求由 Worker 產生一次 request ID，同一 ID 用於 `X-Request-Id` 回應 header、錯誤 envelope 與安全日誌。客戶端判斷使用穩定的 `code`，`message` 可在地化。驗證 `details` 僅公開允許清單的 `fields: [{path, code}]`，不回原始輸入、堆疊、SQL、Cookie 或密碼。中央錯誤處理負責映射領域錯誤，預期的儲存暫時性錯誤與未預期錯誤分別處理。
 
 | HTTP | 候選 Error Code／用途 |
@@ -101,7 +113,7 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 
 - AUTH 支援 `POST /auth/login`、`GET /auth/me`、`POST /auth/logout` 及 `POST /auth/change-password`。改密碼成功回 204、清除 Session，使用者重新登入。ADMIN 可列出／建立帳號、修改角色及綁定、停用與重設密碼。
 - `GET /public/staff` 回職位分組映射，`GET /public/staff/:id` 回在職且公開的 DTO。本人透過 `GET/PATCH /staff-portal/profile` 維護介紹、關鍵詞、服務與 RP 程度。ADMIN 透過 `/admin/staff` 建立／列出，透過 `/admin/staff/:id` 讀取／更新，寫入離職時同步撤銷 Session。
-- `PUT/DELETE /staff-portal/avatar` 與 `POST /staff-portal/photos`、`DELETE /staff-portal/photos/:photoId` 管理本人圖片。ADMIN 使用 `/admin/staff/:id` 下同樣的子路徑。上傳 body 為原始圖片 bytes，Content-Type 為來源格式。可傳 UUID 格式 `Idempotency-Key` 重試同一圖片操作。回傳媒體 ID 並經 `/api/media/:id` 讀取。
+- `PUT/DELETE /staff-portal/avatar` 與 `POST /staff-portal/photos`、`DELETE /staff-portal/photos/:photoId` 管理本人圖片。ADMIN 使用 `/admin/staff/:id` 下同樣的子路徑。上傳 body 沿用 binary bytes；依 2026-12-12 新政策，新的上傳僅接收 `image/webp` 成品，大小 ≤1.5 MiB、長邊 ≤4096 px，按儲存／發布才送出。可傳 UUID 格式 `Idempotency-Key` 重試同一圖片操作。回傳媒體 ID 並經 `/api/media/:id` 讀取。
 - 驗證與 write API 目前只在 loopback 本機開啟。非 loopback 回 503，正式 AUTH 與圖片上傳仍待雲端驗證。
 
 ## 第一批已實作合約（2026-12-11，本機）
@@ -111,3 +123,9 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 - 建立、改密碼、重設及重新啟用使用共用新密碼驗證。登入/currentPassword 仍接受既有 1–256 字，不 trim、不截斷、不改大小寫；帳號另以 `username_key` 小寫唯一。
 - `/admin/users`、`/admin/staff` 為實際操作頁。公開 `/staff` 仍屬靜態評審頁，不會因管理資料變更而更新該示意名單。`GET /public/staff` 與 `/staff/:id` 已讀取真實公開資料，公開條件由後端判斷。
 - API 未登入 401、角色不足 403；新密碼無效 400；重複帳號／換綁／未重設即啟用 409；最後 ADMIN 普通失權 409。既有 404／405+Allow、同源驗證、限流與 hosted 503 閘門維持。
+
+## 2026-12-12 Staging 驗證邊界
+
+本輪曾短暫以精確 Staging hostname＋短期 Authorization 密鑰＋到期條件允許合成驗證請求，並以 CF-Connecting-IP 走真正 HTTPS／Secure Cookie 路徑；未把託管請求偽裝為 loopback。POC entrypoint 不由一般 server entrypoint 引入，診斷 wrapper 的 422 只用於驗證，不改正式 API 合約。普通未授權 AUTH／上傳始終 503。測試結束後已還原普通 Worker、刪除臨時密鑰與 binding，診斷路徑 404。T10／T08 因 CPU 及剩餘驗收未通過，尚不提供公開 Staging 登入／上傳。[雲端實測](CLOUD_VALIDATION_2026-12-12.md)
+
+後續 Free 優化維持 API 路由、HTTP status、授權與上傳政策。瀏覽器壓縮失敗時不發請求，顯示可信的圖片錯誤；API 仍驗證所有上傳並安全重編碼。新增的 WASM 診斷 operation 只存在短期 POC entrypoint，測後已撤下，不屬正式 API；T10／T08 仍未通過。[最新實測](FREE_OPTIMIZATION_2026-12-12.md)

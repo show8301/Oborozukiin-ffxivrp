@@ -3,7 +3,7 @@ import type { MiddlewareHandler } from "hono";
 import { ApiError, isLocalPhaseTwo } from "../../http/api";
 import type { Actor, ApiContext, AppEnv, Role } from "../../http/api";
 import { digest } from "./password";
-import { findActor } from "./repository";
+import { findActor, findActorWithPassword } from "./repository";
 
 function cookieName(context: ApiContext) {
   return isLocalPhaseTwo(context) ? "oborozuki_local_session" : "__Host-oborozuki_session";
@@ -21,15 +21,19 @@ export function clearSession(context: ApiContext) {
   deleteCookie(context, cookieName(context), cookieOptions(context));
 }
 
-export async function readActor(context: ApiContext) {
+export async function readActor(context: ApiContext, includePassword = false) {
   const token = getCookie(context, cookieName(context));
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  return findActor(context.env.DB, await digest(token), Date.now());
+  const tokenHash = await digest(token);
+  if (!includePassword) return findActor(context.env.DB, tokenHash, Date.now());
+  const session = await findActorWithPassword(context.env.DB, tokenHash, Date.now());
+  if (session) context.set("passwordHash", session.passwordHash);
+  return session?.actor ?? null;
 }
 
-export function requireSession(options: { role?: Role; allowPasswordChange?: boolean } = {}): MiddlewareHandler<AppEnv> {
+export function requireSession(options: { role?: Role; allowPasswordChange?: boolean; includePassword?: boolean } = {}): MiddlewareHandler<AppEnv> {
   return async (context, next) => {
-    const actor = await readActor(context);
+    const actor = await readActor(context, options.includePassword);
     if (!actor) throw new ApiError("UNAUTHENTICATED");
     if (actor.mustChangePassword && !options.allowPasswordChange) throw new ApiError("PASSWORD_CHANGE_REQUIRED");
     if (options.role && !actor.roles.includes(options.role)) throw new ApiError("FORBIDDEN");

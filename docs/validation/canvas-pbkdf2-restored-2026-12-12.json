@@ -1,0 +1,55 @@
+{
+  "run": "cb-5cd675a2",
+  "version": "1d9530e9-3519-42e3-a020-b81fa73451e6",
+  "bindings": [
+    {
+      "name": "ASSETS_BUCKET",
+      "type": "r2_bucket"
+    },
+    {
+      "name": "DB",
+      "type": "d1"
+    },
+    {
+      "name": "STATIC_CONTENT",
+      "type": "assets"
+    }
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "requests": [
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/api/staff-portal/avatar",
+      "method": "PUT",
+      "status": 503
+    },
+    {
+      "path": "/__validation/status",
+      "method": "POST",
+      "status": 404
+    }
+  ],
+  "counts": [
+    {
+      "users": 0,
+      "staff": 0,
+      "sessions": 0,
+      "media": 0,
+      "audit": 0,
+      "attempts": 0,
+      "blocks": 0,
+      "migrations": 3
+    }
+  ]
+}

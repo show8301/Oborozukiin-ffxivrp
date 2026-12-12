@@ -1,8 +1,12 @@
 # 第一批：登入、帳號與店員管理驗收
 
+2026-12-12 最新補缺：52 本機 tests／10 E2E 通過；Staging 真實網頁僅部分完成，文字重整 assertion timeout 記為 1 failed，不覆寫成通過。使用者後續要求先部署、暫停追加驗收，普通 Staging 已更新，AUTH／圖片 gate 保留。D1 RPC 3→2 的成本比較、已測範圍及未走到的生命週期測項見 [最新交付](STAGING_BATCH1_FOLLOWUP_2026-12-12.md)。
+
 2026-12-11。需求 AUTH-01～06、STF-01～04、ADM-01、SRS §11。狀態：**本機交付通過，託管安全及上線驗收待完成**。開發分支 `codex/batch-one-admin`，未推送 dev/main、未部署或執行遠端 migration。原有跨對話未提交規格及交接內容保留。本文件記錄本輪程式與實測，不覆蓋 SRS 的已確認／候選／TBD 分界。
 
 ## 已接線功能
+
+最新 T08／T10 接續驗收（2026-12-12）：按新 Canvas／結構驗證與低迭代 PBKDF2 政策更新實作，本機 ci:check 13 files／49 tests、lint／typecheck／build、10 Chromium E2E、KDF 10 tests、CLI 五種政策各 9 斷言通過。Staging 552 個 HTTP 結果符合預期，但 10k 改密碼 p95 11 ms／max 18 ms、大圖完整發布 p95 17／max 20 ms，仍不符 Free 餘裕。Safari 本輪無 Canvas WebP encoder，實體手機、自然畫質與清理排程仍待驗證。最新證據及逐項未測限制見 [Canvas／PBKDF2 報告](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)，下方早期轉碼驗收表只作歷史，不覆蓋新政策；未啟用正式功能。
 
 | 頁面／模組 | 本輪交付 |
 |---|---|
@@ -69,3 +73,9 @@ E2E 及 CLI 每次建立獨立 `.wrangler/e2e-<uuid>`／`.wrangler/cli-test-<uui
 ## 文件異動
 
 本輪更新 README、API、DATABASE、SECURITY、UI_DESIGN、DEPLOYMENT、ROADMAP、DECISIONS、migrations/README，新增本驗收文件。SRS、公開 Design System 與 `oborozuki_handoff.md` 的既有跨對話異動保留，未覆寫其需求或示意素材。
+
+## 2026-12-12 後續雲端驗證
+
+本批先前已合入 dev（c175a2f）。使用者另核准 Staging 合成驗證及 Images Free，已備份並僅在 Staging 套用 0003。真實雲端功能部分通過，但 KDF 及並發轉碼出現 CPU 超限，T10／T08 未通過；測後合成資料與臨時能力已清理、Worker 還原。最新狀態與成本待決策見 [完整雲端驗證](CLOUD_VALIDATION_2026-12-12.md)，不以先前本機通過取代雲端閘門。
+
+後續單一 Worker／Free 優化完成本機 lint／typecheck／30 tests／build、9 E2E；包含 WASM 同參數交叉驗證，以及 WebP 實際請求與 Canvas 失敗不傳原圖。Staging 53 個請求完成，WASM 24／24 HTTP 200 但實際 CPU 71–158 ms，圖片高熵 25–53 ms、完整上傳 26 ms，T10／T08 仍未通過。已清理並精確還原 Staging，未動 Production、未推送分支。[後續實測](FREE_OPTIMIZATION_2026-12-12.md)

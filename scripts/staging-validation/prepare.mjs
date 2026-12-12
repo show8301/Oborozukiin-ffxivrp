@@ -1,0 +1,12 @@
+import console from "node:console";
+import { randomBytes,randomUUID } from 'node:crypto';
+import { readFile,writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const baseline=JSON.parse(await readFile('.wrangler/staging-validation/baseline.json','utf8'));
+if(baseline.settings.bindings.find(b=>b.name==='DB')?.id!=='48d93de6-899a-4cd5-a627-df77852e599e')throw new Error('Unexpected staging DB');
+const state={token:randomBytes(32).toString('base64url'),adminToken:randomBytes(32).toString('base64url'),userToken:randomBytes(32).toString('base64url'),run:'cv-'+randomUUID().slice(0,8),admin:randomUUID(),staff:randomUUID(),user:randomUUID(),profile:randomUUID(),expires:Date.now()+90*60_000,baselineVersion:baseline.deployments.deployments[0].versions[0].version_id};
+await writeFile('.wrangler/staging-validation/state.json',JSON.stringify(state),{mode:0o600});
+await writeFile('.wrangler/staging-validation/secrets.json',JSON.stringify({STAGING_VALIDATION_TOKEN:state.token}),{mode:0o600});
+const config={name:'oborozuki-staging',account_id:'e67ccc61225ef1da4ab08ee258e099ac',main:resolve('src/server/validation/entry.ts'),compatibility_date:'2026-12-09',workers_dev:true,preview_urls:false,routes:[{pattern:'dev.oborozuki-in.net',custom_domain:true}],assets:{directory:resolve('dist/client'),binding:'STATIC_CONTENT',not_found_handling:'none',run_worker_first:['/api','/api/*','/__validation/*']},d1_databases:[{binding:'DB',database_id:'48d93de6-899a-4cd5-a627-df77852e599e',database_name:'oborozuki-staging',migrations_dir:resolve('migrations')}],r2_buckets:[{binding:'ASSETS_BUCKET',bucket_name:'oborozuki-staging'}],images:{binding:'LOCAL_IMAGES'},observability:{enabled:true,logs:{invocation_logs:true,head_sampling_rate:1}},vars:{STAGING_VALIDATION_EXPIRES:String(state.expires),VALIDATION_RUN:state.run,VALIDATION_ADMIN:state.admin,VALIDATION_STAFF:state.staff,VALIDATION_USER:state.user,VALIDATION_PROFILE:state.profile}};
+await writeFile('.wrangler/staging-validation/wrangler.json',JSON.stringify(config,null,2));
+console.log(JSON.stringify({run:state.run,worker:config.name,expires:new Date(state.expires).toISOString()}));

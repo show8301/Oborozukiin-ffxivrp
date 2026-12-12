@@ -1,13 +1,43 @@
 # 安全設計草案與上線閘門
 
+## 2026-12-12 Staging 人工試用授權（最新）
+
+已實作並部署：一般瀏覽器以正常 Session 使用 Staging 後台及圖片；`STAGING_AUTH_TRIAL`＋精確 `STAGING_PBKDF2_ITERATIONS=5000` 與圖片寫入開關分開判斷，限既有測試網域；Production 不開放。5k 本機向量及 HTTP lifecycle、關閘／權限測試已通過，Staging 最小操作通過但 CPU 未測，不視為 T08／T10 完整通過。保留人工驗收帳號並強制首次改密碼。[交付與回復](STAGING_TRIAL_2026-12-12.md)
+
+[C] 2026-12-12 最新 Staging 試用決策：使用者指定 PBKDF2-HMAC-SHA256 **5,000 次**，以維持 Free 且可正常操作為優先；授權開放一般瀏覽器登入／後台及現有圖片上傳供人工試用，不再以先補齊完整 CPU 餘裕證據作為 Staging 開放前置。這是較低密碼工作因子的測試站決策，不能視同與原方案相同安全強度；Production 參數與啟用不變。保留輸入／WebP 結構驗證、限流、角色與本人權限、Session 撤銷及 D1／R2 發布一致性，使用合成驗收帳號與測試資料。圖片規格不變，ImageKit 暫停。開放試用不等同 T08／T10 完整通過，CPU／相容性與失敗如實記錄；執行任務見 [ROADMAP](ROADMAP.md)。
+
+以下未完成／關閉與暫停紀錄反映先前輪次；最新授權不改寫歷史實測，也不宣稱已完成啟用。
+
 ## 密碼與 Session
-- 使用安全 KDF（優先 Argon2id 或可行的 PBKDF2），每帳號隨機 salt、演算法及參數版本；不可明文、可逆加密或單次 SHA-256。正式參數遵循最新 OWASP Password Storage 指引並於 Workers 部署實測。
-- Workers Free 每次 invocation CPU 限制目前文件列為 10 ms；安全 KDF 必須以實際環境 POC 評估建立/驗證/重設。不得為免費額度降低安全強度；不符合則暫停正式登入並請負責人評估付費或其他方案。
+
+最新第一批補缺：改密碼專用 Session 查詢取得 server-only 憑證，省去一次 users 重讀；沒有加入 Actor／公開 DTO，guarded write 仍重驗憑證版本並撤銷全部 Session。52 本機 tests 通過，10k 候選第一批完整改密碼 CPU p95 6／max 9 ms，第二批 CPU 未補採，不視為正式參數或啟用核准。使用者改為先部署普通 Staging，診斷及合成資料已清理，一般登入維持關閉。[本輪證據／限制](STAGING_BATCH1_FOLLOWUP_2026-12-12.md)
+
+最新實測：四候選完整流程均未證明 Free 餘裕。10k 一般改密碼兩批各 20 筆 p95 均 11 ms、max 18／12 ms；故不選正式參數、不開放託管登入。全部候選低於 OWASP SHA256 600k 建議，不能以線上限流視為等同離線強度。[本輪比較、風險與移轉／回滾](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
+
+2026-12-12 使用者確認密碼繼續採伺服器低迭代 PBKDF2 評估。客戶端密碼運算及 PAKE 僅保留為先前討論，本次測試以現有帳密／Session 流程為範圍，正式迭代數待結果定案。
+
+2026-12-12 最新評估授權優先於下列歷史選型說明。使用者選擇維持原帳密方式與 Workers Free，允許實作並測試較低迭代的標準 PBKDF2-HMAC-SHA256。正式迭代數需依完整帳號流程 CPU 與風險報告定案。先前同強度 Argon2id／600,000 次 PBKDF2 的限制保留為歷史實測基準。
+
+候選使用 Web Crypto、每次隨機 16-byte salt、32-byte 輸出、明確版本與迭代數及參數允許清單。以完整建立、登入、首次／一般改密碼、重設、CLI 及未知帳號流程比較各候選，特別計入改密碼的兩次 KDF。參數不足 OWASP 現行建議的離線猜測風險需明示，線上限流與額外秘密不能當成等同強度的證據。舊 Argon2id 雜湊以原算法識別，雲端舊憑證移轉方案與回滾相容性須另列，不可重新標記成 PBKDF2 或無紀錄地覆寫。
+
+已實作 async KDF：`pbkdf2-sha256$v=1$i=<iterations>$<salt-hex>$<digest-hex>`，嚴格限制 100000／50000／25000／10000／5000、版本、16-byte salt／32-byte digest；Web Crypto 與原生固定時間比較。未知／畸形記錄以當前候選 dummy 工作，舊 Argon 記錄維持原算法。API 的 `KDF_TEST_ITERATIONS` 及 CLI 的 `OBOROZUKI_KDF_TEST_ITERATIONS` 只作顯式測試選項，省略仍用原本機 Argon 候選；正式預設未選。
+
+Staging 開始及結束均無帳號，未移轉真實憑證；Production 未盤點。本機已測 ADMIN 受控重設舊 Argon 為候選，但不能從 hash 直接轉算法。未來若寫入 PBKDF2，回滾須保留雙格式 reader 或先關閘並按核准備份／重設計畫處理，不能退回不認新格式的 binary。混合工作因子的運算時間差與實際舊帳號移轉仍待設計及核准。
+
+本輪 552 個合成請求符合預期，未觀測 1102，仍有超 10 ms CPU。benchmark 間只透過精確 Staging 受控入口清理本 run 限流，正常登入仍走真實 IP／D1 限流；未跑多來源／自然 15 分鐘恢復，不宣稱完整限流雲端驗收完成。測後秘密、驗證入口及變數已撤下，保留 503 gate。
+
+候選及驗收詳見 [T08／T10 接續測試任務](ROADMAP.md#t08t10-接續測試任務canvas-結構驗證與低迭代-pbkdf2)。目前為測試授權，正式登入啟用狀態仍由測試結果與決策紀錄管理。
+
+- 使用具工作因子的 KDF，每帳號隨機 salt、演算法及參數版本；不可明文、可逆加密或單次 SHA-256。Argon2id／PBKDF2 的原基準保留供比較，低迭代 PBKDF2 依本節最新授權與 OWASP 建議差異進行實測及風險決策。
+- Workers Free 每次 invocation CPU 限制目前文件列為 10 ms；KDF 必須以實際環境 POC 評估建立/驗證/重設。低迭代 PBKDF2 依本節最新授權測試，正式風險與參數待定案。
 - 隨機不可預測 Session token（至少 256 bits），D1 存 SHA-256 token hash，與密碼雜湊用途不同。Cookie 建議 `__Host-oborozuki_session`、Path=/、Secure、HttpOnly、SameSite=Lax、無 Domain；固定 24h，伺服器檢查 expires_at、revoked_at、user active 與角色。Local HTTP 例外獨立配置不得外流。
 - 登入時輪替 token；改密碼/重設/離職撤銷既有 Session，強制改密碼流程只開放必要 API。角色即時讀取，不信任 client；管理帳號初始化使用一次性安全流程，不硬編碼初始密碼。
 - 登入限流依帳號與 IP 綜合，通用錯誤避免帳號枚舉；實測 free plan 可用的限流機制。錯誤訊息、日誌不含秘密。
 
 ## Web / 資料安全
+
+2026-12-12 已核准圖片安全模型調整。Canvas 產生 ≤4096 px、≤1.5 MiB WebP，按儲存／發布才上傳。Worker 獨立檢查 body 上限、RIFF／WebP 結構、尺寸、動畫及 metadata，保留身份／owner、插槽與 D1／R2 一致性，取消完整解碼／重編碼。使用者接受結構有效不能等同完整解碼成功的殘餘風險。安全供檔採固定 image/webp、nosniff 與現有 no-store／現行引用判權，異常檔案與非必要 metadata 拒絕，詳見 MEDIA。
+
 - 所有 mutation 驗證 Origin/CSRF token 等同源防護；CORS 預設不開放；設定 CSP、frame-ancestors、nosniff、Referrer-Policy；HTTPS。
 - 驗證輸入長度、枚舉、整數、日期、ID、業務權限；SQL 全部參數化，動態排序白名單；React 文字預設轉義，禁止未消毒 HTML。
 - R2 private bucket，Worker 控制公開/私有圖片；不可允許任意路徑或覆蓋他人檔案；上傳檔案大小/數量/格式由後端限制，驗證 magic bytes，拒絕 SVG/HTML 等主動內容（候選）；前端壓縮不是安全檢查。圖片撤下時處理 cache，避免離職/隱藏內容長期公開。
@@ -61,3 +91,15 @@
 管理與本人 Layout 進入時讀取 me，API 401 清除記憶體狀態並導向登入，權限不足顯示說明；角色失權與待改密碼會重讀最新 Session。已載入 Session 到固定到期時間亦離開頁面。側欄、停用入口與前端驗證均不取代 API 授權，D1 guarded write 再次核對 Session、憑證版本、角色及本人。原生確認對話框用於敏感管理操作及撤下圖片。
 
 已測試固定到期前 1 ms 有效／到期當下失效、讀取 actor 後角色被移除的寫入拒絕、重設／離職後舊版本登入完成寫入零筆、Session 撤銷及復職舊憑證失效；禁止換綁與重新啟用約束均在 D1 原子批次中。詳細測項、CLI 與瀏覽器證據見 [第一批驗收](BATCH1_ACCEPTANCE.md)。此為本機相容性與安全流程證據，不能推論託管 CPU／記憶體、限流部署效果或 Free Plan 安全餘裕已通過。
+
+## 2026-12-12 Staging T10／T08 實測
+
+已在使用者核准的 Staging 及 Images Free 做合成資料驗證。現有 Argon2id（19 MiB／t2／p1）24 個續測樣本中 20 個 503／1102，完成樣本的實際 CPU 亦超過 Free 的 10 ms 額度；原生 PBKDF2-SHA256 600,000 次 4／4 被 runtime 拒絕。未降低 KDF 強度。Images 三個並發轉碼有一個 CPU 中止，峰值記憶體未取得，T10／T08 均不得標記通過。
+
+Session／角色／同源、重設／改密碼／停用／最後 ADMIN 離職，以及圖片授權與相簿上限已取得部分實際雲端證據；完整多來源限流、長時間與最壞樣本仍待驗證。驗證入口採精確 Staging host＋短期密鑰＋到期條件，一般入口始終未開放；已撤銷密鑰、清理合成資料及還原 Worker。完整證據、量測限制與付費方案待決事項見 [雲端報告](CLOUD_VALIDATION_2026-12-12.md)。
+
+### 同強度 WASM／瀏覽器壓縮後續複測
+
+使用者已核准先維持單一 Worker／Free 優化。固定 Argon2id 參數的 WASM POC 與 noble 交叉驗證通過，實際 Staging 24／24 完成，但 Dashboard CPU 為 71–158 ms，仍超 Free 10 ms，不替換一般 AUTH 路徑或啟用登入。未知帳號仍做同成本運算，沒有較弱 fallback。linear memory 20,119,552 bytes 不代表整個 isolate 峰值已驗收。
+
+瀏覽器必須先產出合規 WebP，失敗不傳原檔；後端仍解碼／重新編碼、驗 metadata、授權及 R2 物件。一般小圖約 5–9 ms，但高熵圖 25–53 ms、完整上傳 26 ms，T08 仍未通過。臨時能力已撤下、合成資料清空、Staging 還原，Production 與方案未動。[本輪實際證據及限制](FREE_OPTIMIZATION_2026-12-12.md)

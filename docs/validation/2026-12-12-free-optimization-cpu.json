@@ -1,0 +1,219 @@
+{
+  "run": "opt-f36d286b",
+  "source": "Cloudflare Dashboard > oborozuki-staging > Observability, visible $workers.cpuTimeMs column; transcribed from DOM; not API performance.now()",
+  "logTimeZone": "Asia/Taipei",
+  "firstKdfLog": "2026-12-12 05:04:56.946",
+  "lastKdfLog": "2026-12-12 05:05:03.115",
+  "rows": [
+    {
+      "sample": "opt-f36d286b-wasm-create-0",
+      "cpuMs": 130
+    },
+    {
+      "sample": "opt-f36d286b-wasm-create-1",
+      "cpuMs": 86
+    },
+    {
+      "sample": "opt-f36d286b-wasm-create-2",
+      "cpuMs": 81
+    },
+    {
+      "sample": "opt-f36d286b-wasm-create-3",
+      "cpuMs": 120
+    },
+    {
+      "sample": "opt-f36d286b-wasm-reset-0",
+      "cpuMs": 83
+    },
+    {
+      "sample": "opt-f36d286b-wasm-reset-1",
+      "cpuMs": 82
+    },
+    {
+      "sample": "opt-f36d286b-wasm-reset-2",
+      "cpuMs": 96
+    },
+    {
+      "sample": "opt-f36d286b-wasm-reset-3",
+      "cpuMs": 113
+    },
+    {
+      "sample": "opt-f36d286b-wasm-verify-0",
+      "cpuMs": 128
+    },
+    {
+      "sample": "opt-f36d286b-wasm-verify-1",
+      "cpuMs": 92
+    },
+    {
+      "sample": "opt-f36d286b-wasm-verify-2",
+      "cpuMs": 78
+    },
+    {
+      "sample": "opt-f36d286b-wasm-verify-3",
+      "cpuMs": 96
+    },
+    {
+      "sample": "opt-f36d286b-wasm-wrong-0",
+      "cpuMs": 74
+    },
+    {
+      "sample": "opt-f36d286b-wasm-wrong-1",
+      "cpuMs": 103
+    },
+    {
+      "sample": "opt-f36d286b-wasm-wrong-2",
+      "cpuMs": 131
+    },
+    {
+      "sample": "opt-f36d286b-wasm-wrong-3",
+      "cpuMs": 143
+    },
+    {
+      "sample": "opt-f36d286b-wasm-unknown-0",
+      "cpuMs": 79
+    },
+    {
+      "sample": "opt-f36d286b-wasm-unknown-1",
+      "cpuMs": 79
+    },
+    {
+      "sample": "opt-f36d286b-wasm-unknown-2",
+      "cpuMs": 77
+    },
+    {
+      "sample": "opt-f36d286b-wasm-unknown-3",
+      "cpuMs": 81
+    },
+    {
+      "sample": "opt-f36d286b-wasm-concurrent-0",
+      "cpuMs": 97
+    },
+    {
+      "sample": "opt-f36d286b-wasm-concurrent-1",
+      "cpuMs": 96
+    },
+    {
+      "sample": "opt-f36d286b-wasm-concurrent-2",
+      "cpuMs": 71
+    },
+    {
+      "sample": "opt-f36d286b-wasm-concurrent-3",
+      "cpuMs": 158
+    },
+    {
+      "sample": "opt-f36d286b-image-avatar-0",
+      "cpuMs": 9
+    },
+    {
+      "sample": "opt-f36d286b-image-avatar-1",
+      "cpuMs": 5
+    },
+    {
+      "sample": "opt-f36d286b-image-avatar-2",
+      "cpuMs": 7
+    },
+    {
+      "sample": "opt-f36d286b-image-large-0",
+      "cpuMs": 5
+    },
+    {
+      "sample": "opt-f36d286b-image-large-1",
+      "cpuMs": 8
+    },
+    {
+      "sample": "opt-f36d286b-image-large-2",
+      "cpuMs": 5
+    },
+    {
+      "sample": "opt-f36d286b-image-gallery-small-0",
+      "cpuMs": 53
+    },
+    {
+      "sample": "opt-f36d286b-image-gallery-small-1",
+      "cpuMs": 25
+    },
+    {
+      "sample": "opt-f36d286b-image-gallery-small-2",
+      "cpuMs": 39
+    },
+    {
+      "sample": "opt-f36d286b-image-product-0",
+      "cpuMs": 8
+    },
+    {
+      "sample": "opt-f36d286b-image-product-1",
+      "cpuMs": 5
+    },
+    {
+      "sample": "opt-f36d286b-image-product-2",
+      "cpuMs": 5
+    },
+    {
+      "sample": "opt-f36d286b-image-concurrent-0",
+      "cpuMs": 9
+    },
+    {
+      "sample": "opt-f36d286b-image-concurrent-1",
+      "cpuMs": 6
+    },
+    {
+      "sample": "opt-f36d286b-image-concurrent-2",
+      "cpuMs": 6
+    },
+    {
+      "sample": "opt-f36d286b-r2-upload",
+      "cpuMs": 26
+    },
+    {
+      "sample": "opt-f36d286b-r2-private-owner",
+      "cpuMs": 4
+    },
+    {
+      "sample": "opt-f36d286b-r2-private-anonymous",
+      "cpuMs": 2
+    },
+    {
+      "sample": "opt-f36d286b-r2-remove",
+      "cpuMs": 4
+    },
+    {
+      "sample": "opt-f36d286b-r2-removed-owner",
+      "cpuMs": 2
+    },
+    {
+      "sample": "opt-f36d286b-setup",
+      "cpuMs": 4
+    },
+    {
+      "sample": "opt-f36d286b-retention",
+      "cpuMs": 2
+    },
+    {
+      "sample": "opt-f36d286b-cleanup",
+      "cpuMs": 3
+    },
+    {
+      "sample": "opt-f36d286b-image-reject-oversize",
+      "cpuMs": 0
+    },
+    {
+      "sample": "opt-f36d286b-image-reject-svg",
+      "cpuMs": 1
+    },
+    {
+      "sample": "opt-f36d286b-image-reject-wrong-mime",
+      "cpuMs": 2
+    },
+    {
+      "sample": "opt-f36d286b-image-reject-truncated",
+      "cpuMs": 1
+    }
+  ],
+  "limitations": [
+    "Integer displayed CPU values; no isolate peak memory",
+    "Single region LAX and short run, not a sustained-load guarantee",
+    "24/24 KDF CPU values exceed Free 10 ms despite HTTP 200",
+    "Images managed backend CPU/memory not exposed"
+  ]
+}

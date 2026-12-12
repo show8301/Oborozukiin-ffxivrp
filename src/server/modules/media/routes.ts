@@ -1,10 +1,9 @@
-import { AVATAR_EDGE, GALLERY_EDGE } from "../../../shared/image-policy";
 import { Hono } from "hono";
-import { ApiError, isLocalPhaseTwo, requireLocalPhaseTwo, sameOrigin } from "../../http/api";
+import { ApiError, isPhaseTwoAllowed, requireMediaTrial, sameOrigin } from "../../http/api";
 import type { ApiContext, AppEnv } from "../../http/api";
 import { idField } from "../../http/validation";
 import { readActor, requireSession } from "../auth/session";
-import { normalizeImage } from "./image";
+import { validateUploadedImage } from "./image";
 import { getStaffImage, putStaffImage, removeStaffImage } from "./service";
 
 const staff = requireSession({ role: "STAFF" });
@@ -18,9 +17,8 @@ function ownStaffId(context: ApiContext) {
 }
 
 async function upload(context: ApiContext, role: Role, staffId: string, avatar: boolean) {
-  const { DB, ASSETS_BUCKET, LOCAL_IMAGES } = context.env;
-  if (!LOCAL_IMAGES) throw new ApiError("SERVICE_UNAVAILABLE");
-  const image = await normalizeImage(context.req.raw, LOCAL_IMAGES, avatar ? AVATAR_EDGE : GALLERY_EDGE);
+  const { DB, ASSETS_BUCKET } = context.env;
+  const image = await validateUploadedImage(context.req.raw);
   const uploadKey = context.req.header("Idempotency-Key");
   const id = await putStaffImage(DB, ASSETS_BUCKET, context.get("actor"), role, staffId, avatar, image,
     context.get("requestId"), uploadKey === undefined ? null : idField(uploadKey, "Idempotency-Key"));
@@ -35,28 +33,28 @@ async function remove(context: ApiContext, role: Role, staffId: string, id: stri
 }
 
 export const mediaRoutes = new Hono<AppEnv>().get("/:id", async (context) => {
-  const actor = isLocalPhaseTwo(context) ? await readActor(context) : null;
+  const actor = isPhaseTwoAllowed(context) ? await readActor(context) : null;
   return getStaffImage(context.env.DB, context.env.ASSETS_BUCKET, idField(context.req.param("id")), actor);
 });
 
 export const ownMediaRoutes = new Hono<AppEnv>()
-  .put("/avatar", requireLocalPhaseTwo, sameOrigin, staff, (context) => upload(context, "STAFF", ownStaffId(context), true))
-  .delete("/avatar", requireLocalPhaseTwo, sameOrigin, staff, (context) => remove(context, "STAFF", ownStaffId(context), null))
-  .post("/photos", requireLocalPhaseTwo, sameOrigin, staff, (context) => upload(context, "STAFF", ownStaffId(context), false))
-  .delete("/photos/:photoId", requireLocalPhaseTwo, sameOrigin, staff, (context) =>
+  .put("/avatar", requireMediaTrial, sameOrigin, staff, (context) => upload(context, "STAFF", ownStaffId(context), true))
+  .delete("/avatar", requireMediaTrial, sameOrigin, staff, (context) => remove(context, "STAFF", ownStaffId(context), null))
+  .post("/photos", requireMediaTrial, sameOrigin, staff, (context) => upload(context, "STAFF", ownStaffId(context), false))
+  .delete("/photos/:photoId", requireMediaTrial, sameOrigin, staff, (context) =>
     remove(context, "STAFF", ownStaffId(context), idField(context.req.param("photoId"), "photoId")),
   );
 
 export const adminMediaRoutes = new Hono<AppEnv>()
-  .put("/:id/avatar", requireLocalPhaseTwo, sameOrigin, admin, (context) =>
+  .put("/:id/avatar", requireMediaTrial, sameOrigin, admin, (context) =>
     upload(context, "ADMIN", idField(context.req.param("id")), true),
   )
-  .delete("/:id/avatar", requireLocalPhaseTwo, sameOrigin, admin, (context) =>
+  .delete("/:id/avatar", requireMediaTrial, sameOrigin, admin, (context) =>
     remove(context, "ADMIN", idField(context.req.param("id")), null),
   )
-  .post("/:id/photos", requireLocalPhaseTwo, sameOrigin, admin, (context) =>
+  .post("/:id/photos", requireMediaTrial, sameOrigin, admin, (context) =>
     upload(context, "ADMIN", idField(context.req.param("id")), false),
   )
-  .delete("/:id/photos/:photoId", requireLocalPhaseTwo, sameOrigin, admin, (context) =>
+  .delete("/:id/photos/:photoId", requireMediaTrial, sameOrigin, admin, (context) =>
     remove(context, "ADMIN", idField(context.req.param("id")), idField(context.req.param("photoId"), "photoId")),
   );

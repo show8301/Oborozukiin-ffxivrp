@@ -1,0 +1,277 @@
+{
+  "browser": {
+    "run": "trial-bf2d9ef5",
+    "version": "30dd9212-20f0-41d5-bd63-1806cc66b661",
+    "normalBrowser": true,
+    "prebuiltSession": false,
+    "bearer": false,
+    "checks": [
+      {
+        "operation": "normal-login-and-forced-change",
+        "passed": true
+      },
+      {
+        "operation": "relogin-users-and-staff-management",
+        "passed": true
+      },
+      {
+        "operation": "self-text-save-reload",
+        "passed": true
+      },
+      {
+        "operation": "small-upload-and-read",
+        "status": 201,
+        "bytes": 86,
+        "passed": true,
+        "readStatus": 200,
+        "readBytes": 86,
+        "browserDecoded": true
+      },
+      {
+        "operation": "near-limit-replace-and-read",
+        "status": 201,
+        "bytes": 1442264,
+        "passed": true,
+        "readStatus": 200,
+        "readBytes": 1442264,
+        "browserDecoded": true
+      },
+      {
+        "operation": "replaced-image-no-longer-served",
+        "status": 404,
+        "passed": true
+      }
+    ],
+    "requests": [
+      {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "status": 200,
+        "ray": "a68ddfa48cf9ae00-SJC",
+        "elapsedMs": 1058.656
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfab3ee9ae00-SJC",
+        "elapsedMs": 335.033
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfad5f5dae00-SJC",
+        "elapsedMs": 331.68
+      },
+      {
+        "path": "/api/auth/change-password",
+        "method": "POST",
+        "status": 204,
+        "ray": "a68ddfb01807ae00-SJC",
+        "elapsedMs": 585.483
+      },
+      {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "status": 200,
+        "ray": "a68ddfb8ea79ae00-SJC",
+        "elapsedMs": 999.875
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfbf1c5aae00-SJC",
+        "elapsedMs": 330.651
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfc14d44ae00-SJC",
+        "elapsedMs": 336.545
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfc70f46ae00-SJC",
+        "elapsedMs": 327.522
+      },
+      {
+        "path": "/api/admin/staff",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfc92fdbae00-SJC",
+        "elapsedMs": 492.335
+      },
+      {
+        "path": "/api/admin/users",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfc92fdaae00-SJC",
+        "elapsedMs": 503.185
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfceb9ffae00-SJC",
+        "elapsedMs": 313.634
+      },
+      {
+        "path": "/api/staff-portal/profile",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfd0bac8ae00-SJC",
+        "elapsedMs": 484.745
+      },
+      {
+        "path": "/api/staff-portal/profile",
+        "method": "PATCH",
+        "status": 200,
+        "ray": "a68ddfd73c53ae00-SJC",
+        "elapsedMs": 885.752
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfe1df3aae00-SJC",
+        "elapsedMs": 318.171
+      },
+      {
+        "path": "/api/staff-portal/profile",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddfe3d824ae00-SJC",
+        "elapsedMs": 493.24
+      },
+      {
+        "path": "/api/staff-portal/avatar",
+        "method": "PUT",
+        "status": 201,
+        "ray": "a68ddfea7a16ae00-SJC",
+        "elapsedMs": 1819.499,
+        "bytes": 86
+      },
+      {
+        "path": "/api/staff-portal/profile",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddff5ddd1ae00-SJC",
+        "elapsedMs": 589.449
+      },
+      {
+        "path": "/api/media/:id",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68ddff98ef0ae00-SJC",
+        "elapsedMs": 797.143
+      },
+      {
+        "path": "/api/staff-portal/avatar",
+        "method": "PUT",
+        "status": 201,
+        "ray": "a68de00c3c06ae00-SJC",
+        "elapsedMs": 2708.652,
+        "bytes": 1442264
+      },
+      {
+        "path": "/api/staff-portal/profile",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68de01ce9b7ae00-SJC",
+        "elapsedMs": 581.155
+      },
+      {
+        "path": "/api/media/:id",
+        "method": "GET",
+        "status": 200,
+        "ray": "a68de0209b2dae00-SJC",
+        "elapsedMs": 1284.485
+      }
+    ],
+    "cpu": "not measured",
+    "memory": "not measured",
+    "outcome": "passed"
+  },
+  "final": {
+    "run": "trial-bf2d9ef5",
+    "version": "30dd9212-20f0-41d5-bd63-1806cc66b661",
+    "retained": [
+      {
+        "username": "trial-admin",
+        "must_change_password": 1,
+        "is_active": 1,
+        "nickname": "trial-admin",
+        "roles": "ADMIN,STAFF"
+      },
+      {
+        "username": "trial-staff",
+        "must_change_password": 1,
+        "is_active": 1,
+        "nickname": "trial-staff",
+        "roles": "STAFF"
+      }
+    ],
+    "counts": [
+      {
+        "users": 2,
+        "staff": 2,
+        "sessions": 0,
+        "media": 0,
+        "attempts": 0,
+        "migrations": 3
+      }
+    ],
+    "deletedTestObjects": 2,
+    "removedAutomaticAccount": true,
+    "checks": [
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "path": "/api/staff-portal/avatar",
+        "method": "PUT",
+        "status": 401
+      }
+    ],
+    "bindings": [
+      {
+        "bucket_name": "oborozuki-staging",
+        "name": "ASSETS_BUCKET",
+        "type": "r2_bucket"
+      },
+      {
+        "database_id": "48d93de6-899a-4cd5-a627-df77852e599e",
+        "id": "48d93de6-899a-4cd5-a627-df77852e599e",
+        "name": "DB",
+        "type": "d1"
+      },
+      {
+        "name": "STAGING_AUTH_TRIAL",
+        "text": "enabled",
+        "type": "plain_text"
+      },
+      {
+        "name": "STAGING_MEDIA_TRIAL",
+        "text": "enabled",
+        "type": "plain_text"
+      },
+      {
+        "name": "STAGING_PBKDF2_ITERATIONS",
+        "text": "5000",
+        "type": "plain_text"
+      },
+      {
+        "name": "STATIC_CONTENT",
+        "type": "assets"
+      }
+    ],
+    "productionTouched": false
+  }
+}

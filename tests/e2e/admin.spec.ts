@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
 
 async function login(page: Page, username = "e2e-admin", password = "SyntheticAdmin1!") {
   await page.goto("/login");
@@ -101,8 +102,25 @@ test("creates staff/account, requires password change, updates self, resets, dis
   await worker.getByRole("button", { name: "儲存個人資料" }).click();
   await expect(worker.getByRole("status")).toContainText("個人資料已更新");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR4nGP4DwYMEAoAU7oL9ZisIGcAAAAASUVORK5CYII=", "base64");
-  await worker.getByLabel("上傳形象照", { exact: true }).setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: png });
+  const uploads: { type: string | undefined }[] = [];
+  worker.on("request", (request) => {
+    if (request.method() === "PUT" && request.url().includes("/api/staff-portal/avatar")) {
+      uploads.push({ type: request.headers()["content-type"] });
+    }
+  });
+  await worker.getByLabel("選擇形象照", { exact: true }).setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: png });
+  await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
+  expect(uploads).toHaveLength(0);
+  await worker.getByRole("button", {name:"儲存圖片",exact:true}).click();
   await expect(worker.getByAltText("目前的形象照")).toBeVisible();
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0]?.type).toBe("image/webp");
+  // A broken encoder must not silently upload the original source.
+  await worker.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await worker.getByLabel("選擇形象照", { exact: true }).setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: png });
+  await expect(worker.getByRole("alert")).toContainText("瀏覽器無法處理圖片");
+  expect(uploads).toHaveLength(1);
+  await worker.reload();
   const assetUrl = await worker.getByAltText("目前的形象照").getAttribute("src");
   expect((await page.request.get(assetUrl!)).status()).toBe(200);
   await worker.goto("/admin/staff"); await expect(worker.getByRole("heading", { name: "沒有操作權限" })).toBeVisible();
@@ -168,4 +186,161 @@ test("removes admin access on the next request and handles an expired-session re
   await page.reload(); await expect(page).toHaveURL("/login");
   await expect(page.getByRole("status")).toContainText("登入已失效");
   await context.close();
+});
+
+const origin="http://127.0.0.1:4173";
+const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR4nGP4DwYMEAoAU7oL9ZisIGcAAAAASUVORK5CYII=","base64");
+const file={name:"synthetic.png",mimeType:"image/png",buffer:png};
+async function signin(page:Page,username:string,password:string){
+  expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{username,password}})).status()).toBe(200);
+}
+test("keeps selection local, discards stale encodes, caps pending photos and retries partial/lost responses",async({page,browser})=>{
+  test.setTimeout(60000);
+  await page.goto("/login");await signin(page,"e2e-admin","SyntheticAdmin1!");
+  const made=await page.request.post("/api/admin/staff",{headers:{Origin:origin},data:{characterName:"圖片佇列",nickname:"圖片佇列",position:"SERVER"}});
+  expect(made.status()).toBe(201);const {data:{id}}=await made.json() as {data:{id:string}};
+  expect((await page.request.post("/api/admin/users",{headers:{Origin:origin},data:{username:"e2e-queue",password:"Synthetic1!",roles:["STAFF"],staffId:id}})).status()).toBe(201);
+  const context=await browser.newContext({viewport:{width:390,height:844}}),worker=await context.newPage();
+  await worker.addInitScript(()=>{
+    const w=window as Window & {imageURLs?:Set<string>};w.imageURLs=new Set();
+    const create=URL.createObjectURL,revoke=URL.revokeObjectURL;
+    URL.createObjectURL=(object)=>{const url=create(object);w.imageURLs!.add(url);return url;};
+    URL.revokeObjectURL=(url)=>{w.imageURLs!.delete(url);revoke(url);};
+  });
+  await worker.goto("/login");await signin(worker,"e2e-queue","Synthetic1!");
+  expect((await worker.request.post("/api/auth/change-password",{headers:{Origin:origin},data:{currentPassword:"Synthetic1!",newPassword:"Synthetic2!"}})).status()).toBe(204);
+  await signin(worker,"e2e-queue","Synthetic2!");await worker.goto("/staff-portal");
+  await worker.getByLabel("個人介紹",{exact:true}).fill("尚未儲存的文字仍保留");
+  const uploads:{url:string;key:string|undefined}[]=[];
+  worker.on("request",r=>{if(["POST","PUT"].includes(r.method())&&/\/api\/staff-portal\/(avatar|photos)/.test(r.url()))uploads.push({url:r.url(),key:r.headers()["idempotency-key"]});});
+  await worker.evaluate(()=>{
+    const original=HTMLCanvasElement.prototype.toBlob;let first=true;
+    HTMLCanvasElement.prototype.toBlob=function(callback,type,quality){
+      if(first){first=false;original.call(this,blob=>{(window as Window & {releaseImage?:()=>void}).releaseImage=()=>callback(blob);},type,quality);}
+      else original.call(this,callback,type,quality);
+    };
+  });
+  const avatar=worker.getByLabel("選擇形象照",{exact:true});
+  await avatar.setInputFiles(file);
+  await expect.poll(()=>worker.evaluate(()=>!!(window as Window & {releaseImage?:()=>void}).releaseImage)).toBe(true);
+  await expect(worker.getByRole("button",{name:"儲存圖片",exact:true})).toBeDisabled();
+  await avatar.setInputFiles({...file,name:"newer.png"});
+  await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
+  await worker.evaluate(()=>(window as Window & {releaseImage?:()=>void}).releaseImage?.());
+  await expect(worker.getByAltText("待儲存形象照")).toHaveCount(1);
+  expect(uploads).toHaveLength(0);
+  await worker.getByRole("button",{name:"取消選圖",exact:true}).click();
+  expect(await worker.evaluate(()=>(window as Window & {imageURLs?:Set<string>}).imageURLs?.size)).toBe(0);
+  const photo=worker.getByLabel(/^新增相簿照片/);
+  for(let i=0;i<5;i++){
+    await photo.setInputFiles({...file,name:`pending-${i}.png`});
+    await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(i+1);
+  }
+  await expect(photo).toBeDisabled();expect(uploads).toHaveLength(0);
+  await worker.getByRole("button",{name:"取消選圖",exact:true}).click();
+  await expect(worker.getByAltText(/^待儲存/)).toHaveCount(0);
+  let attempts=0;
+  await worker.route("**/api/staff-portal/photos",async route=>{
+    attempts++;
+    if(attempts===2)await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:{code:"SERVICE_UNAVAILABLE",message:"synthetic unavailable"}})});
+    else await route.continue();
+  });
+  for(let i=0;i<2;i++){
+    await photo.setInputFiles(file);await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(i+1);
+  }
+  await worker.getByRole("button",{name:"儲存圖片",exact:true}).click();
+  await expect(worker.getByRole("alert")).toContainText("已儲存 1 張");
+  await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(1);
+  await expect(worker.getByLabel("個人介紹",{exact:true})).toHaveValue("尚未儲存的文字仍保留");
+  await worker.getByRole("button",{name:"儲存圖片",exact:true}).click();
+  await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(0);
+  expect(uploads[1]?.key).toBe(uploads[2]?.key);
+  const {data:profile}=await (await worker.request.get("/api/staff-portal/profile")).json() as {data:{photoIds:string[];avatarId:string|null}};
+  expect(profile.photoIds).toHaveLength(2);
+  // The first avatar reaches R2, but its response is lost. Retrying uses the same key.
+  let lost=true;
+  await worker.route("**/api/staff-portal/avatar",async route=>{
+    if(lost){lost=false;await route.fetch();await route.abort("failed");}else await route.continue();
+  });
+  await avatar.setInputFiles(file);await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
+  await worker.getByRole("button",{name:"儲存圖片",exact:true}).click();
+  await expect(worker.getByRole("alert")).toContainText("待確認或儲存");
+  const before=await (await worker.request.get("/api/staff-portal/profile")).json() as {data:{avatarId:string}};
+  await worker.getByRole("button",{name:"儲存圖片",exact:true}).click();
+  await expect(worker.getByAltText("待儲存形象照")).toHaveCount(0);
+  const after=await (await worker.request.get("/api/staff-portal/profile")).json() as {data:{avatarId:string}};
+  expect(after.data.avatarId).toBe(before.data.avatarId);
+  expect(uploads[3]?.key).toBe(uploads[4]?.key);
+  await avatar.setInputFiles(file);await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
+  const count=uploads.length;
+  await worker.goto("/about");
+  expect(uploads).toHaveLength(count);
+  expect(await worker.evaluate(()=>(window as Window & {imageURLs?:Set<string>}).imageURLs?.size)).toBe(0);
+  await context.close();
+});
+
+const profilePath = "/api/staff-portal/profile";
+const introduction = "本機合成介紹：儲存後重新整理\n第二行文字";
+
+// Real local Worker/D1 requests; use the existing isolated E2E server and KDF policy.
+async function prepareSelfText(page: Page) {
+  const request = page.request;
+  await page.context().setExtraHTTPHeaders({ Origin: "http://127.0.0.1:4173" });
+  const login = await request.post("/api/auth/login", {
+    data: { username: "e2e-admin", password: "SyntheticAdmin1!" },
+  });
+  expect(login.status()).toBe(200);
+  const name = "text-" + crypto.randomUUID();
+  const made = await request.post("/api/admin/staff", {
+    data: { characterName: name, nickname: name, position: "SERVER" },
+  });
+  expect(made.status()).toBe(201);
+  const { data: { id } } = await made.json() as { data: { id: string } };
+  expect((await request.post("/api/admin/users", {
+    data: { username: name, password: "SyntheticText1!", roles: ["STAFF"], staffId: id },
+  })).status()).toBe(201);
+  expect((await request.post("/api/auth/logout")).status()).toBe(204);
+  expect((await request.post("/api/auth/login", {
+    data: { username: name, password: "SyntheticText1!" },
+  })).status()).toBe(200);
+  expect((await request.post("/api/auth/change-password", {
+    data: { currentPassword: "SyntheticText1!", newPassword: "SyntheticText2!" },
+  })).status()).toBe(204);
+  expect((await request.post("/api/auth/login", {
+    data: { username: name, password: "SyntheticText2!" },
+  })).status()).toBe(200);
+  await page.goto("/staff-portal");
+  await page.getByLabel("個人介紹", { exact: true }).fill(introduction);
+  const patched = page.waitForResponse(r => new URL(r.url()).pathname === profilePath && r.request().method() === "PATCH");
+  await page.getByRole("button", { name: "儲存個人資料" }).click();
+  const response = await patched;
+  expect(response.status()).toBe(200);
+  expect((await response.json()).data.introduction).toBe(introduction);
+  await expect(page.getByRole("status")).toContainText("個人資料已更新");
+  const reread = await request.get(profilePath);
+  expect(reread.status()).toBe(200);
+  expect((await reread.json()).data.introduction).toBe(introduction);
+}
+
+test("self text persists through PATCH, independent GET and three real reloads with the original 5s assertion", async ({ page }, info) => {
+  await prepareSelfText(page);
+  const samples = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const start = Date.now();
+    const read = page.waitForResponse(r => new URL(r.url()).pathname === profilePath && r.request().method() === "GET");
+    await page.reload();
+    // Accessible name excludes the textarea contents; exact label text does not.
+    await expect(page.getByRole("textbox", { name: "個人介紹", exact: true })).toHaveValue(introduction, { timeout: 5000 });
+    const response = await read;
+    expect(response.status()).toBe(200);
+    expect((await response.json()).data.introduction).toBe(introduction);
+    samples.push({ attempt, reloadToAssertionMs: Date.now() - start, status: response.status(),
+      exactLabelMatches: await page.getByLabel("個人介紹", { exact: true }).count(),
+      textboxMatches: await page.getByRole("textbox", { name: "個人介紹", exact: true }).count(),
+      labelText: await page.locator("label").filter({ has: page.locator("textarea[name=introduction]") }).textContent(),
+    });
+  }
+  const path = info.outputPath("local-reload-timing.json");
+  await writeFile(path, JSON.stringify(samples, null, 2));
+  await info.attach("local-reload-timing", { path, contentType: "application/json" });
 });

@@ -1,5 +1,7 @@
 # D1 資料庫設計草案（非 migration）
 
+2026-12-12 Canvas／PBKDF2 接續任務沒有 schema 或 migration 變更。既有 `password_hash` 以算法／版本／白名單參數讀取新舊格式；未移轉真實憑證。媒體 intent 增加 `STAFF_AVATAR_INTENT`／`STAFF_PHOTO_INTENT` 稽核，允許同內容／用途且從未發布的 RETIRED intent 釋放 upload_key 後受控重試，保留舊物件清理及歷史；曾成功發布的已撤下 key 不復活。既有 guarded writes、唯一鍵、五張插槽與七日 retirement 保留。Staging 合成資料已清空，原三筆 migrations 不變。[實測及回滾限制](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
+
 以下欄位為候選邏輯模型。AUTH、STF、Media 的第一批 migration 設計見本節後方，需先通過相關審查閘門。POS 業績與 PAY schema 仍依賴 SRS T01–T04，MENU 計佣屬性依賴 T02。SQLite/D1；ID 建議 UUID TEXT，金額 INTEGER Gil，UTC 時間統一 INTEGER epoch milliseconds；布林值 0/1；必要欄位 NOT NULL、外鍵與 CHECK。所有金額計算需檢查 JS 安全整數範圍及乘加溢位。
 
 2026-12-11 更新，AUTH-05／06 已核准帳號正規化與復職政策。`username_key` 依英文字母大小寫不敏感判斷唯一性。復職沿用原 staff/user ID 與歷史關聯，原子完成必要狀態、重設憑證、強制改密碼、Session 撤銷及稽核。已綁帳號維持原本人，需防止解除後再綁定他人及並發繞過。依既有資料與 trigger 評估是否需要新增 migration，所有已套用 migration 保留，升級與重放都需驗證。
@@ -102,3 +104,7 @@ CREATE INDEX ix_business_dates_status_starts ON business_dates(status, starts_at
 - `require_reset_on_reactivation`：停用轉啟用必須在同一 UPDATE 帶新雜湊、更高 `credential_version` 與 `must_change_password=1`。由既有撤銷 trigger 撤銷所有舊 Session。新版本 API 將密碼重設、狀態與稽核置於同一 guarded batch。
 - 店員復職只更新 employment_status，不啟用帳號；帳號啟用時再次於同一 batch 核對本人在職。離職仍由既有 trigger 即時停用及撤銷，歷史不刪除。
 - 已驗證全新三批重放，以及只套 0001／0002 且已有帳號／綁定／憑證的資料庫升級。升級前後原列完全一致，新的禁止換綁與啟用條件生效。遠端 0003、備份恢復仍待目標環境核准與實測。
+
+## 2026-12-12 Staging schema 狀態
+
+經使用者本輪 Staging 驗證授權，已匯出備份後在測試庫套用 `0003_account_lifecycle.sql`。本輪合成資料全部清理，users／staff_profiles／sessions／media_objects／audit_events／login_attempts／login_blocks 複查皆為 0，migration ledger 為 3。Staging 現為 0001～0003；Production 仍維持原狀，未套用 0003。Worker 還原不回滾 schema，完整備份復原演練仍待安排。[實測紀錄](CLOUD_VALIDATION_2026-12-12.md)

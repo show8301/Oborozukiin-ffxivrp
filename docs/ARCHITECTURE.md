@@ -1,5 +1,11 @@
 # 技術架構草案
 
+## 2026-12-12 測試方向更新
+
+此方向已落地本機及受控 Staging POC：client/shared source header guard 與成品 WebP parser；server route→service→repository 保留，Worker 僅結構驗證、授權及 D1／R2 發布。PBKDF2 改 async Web Crypto、顯式測試設定，舊 Argon reader 保留；未新增 package／服務。一般 entrypoint 不引入診斷，Images binding 已移除。完整流程仍超 Free 餘裕，正式參數及 gate 未變。[本輪驗證](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
+
+最新已核准圖片由瀏覽器 Canvas 壓縮，三用途長邊最高 4096 px、品質 95／91／87、87% 超限縮尺寸，成品 ≤1.5 MiB，儲存／發布才上傳。單一業務 Worker 執行成品 WebP 結構檢查與授權／發布，取消後端轉碼，沿用 D1 與私有 R2。ImageKit 註冊及整合暫停。T10 繼續伺服器低迭代 PBKDF2-HMAC-SHA256 評估，帳密及 D1 Session 流程沿用，正式迭代數待結果。詳細實作與驗收依 MEDIA、SECURITY 與 ROADMAP 最新任務。
+
 ## 選型（P，待正式核准）
 React + Vite + TypeScript、React Router、TanStack Query、Tailwind CSS + shadcn/ui、Hono、Zod、Drizzle ORM / D1、R2、Cloudflare Vite Plugin + Wrangler、Vitest + Playwright。單一 package，npm 與 lockfile 為建議；不混用 Next.js。SPA 為基線，無 SSR 需求已確認。GitHub / Workers Builds 為候選 CI/CD。
 

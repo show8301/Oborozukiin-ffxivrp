@@ -1,0 +1,18 @@
+{
+  "source": "Cloudflare Dashboard > oborozuki-staging > Observability > Events; displayed $workers.cpuTimeMs column",
+  "run": "cv-f16d8cf3",
+  "apiAccess": "Wrangler OAuth telemetry query returned 403; data below was read from the authenticated dashboard UI, not an API export",
+  "precision": "Platform values rounded down to whole milliseconds. Aborted samples are censored, not completed KDF costs. No peak-memory measurement was available.",
+  "samples": [
+    {"localTimestamp":"2026-12-12 04:00:18.055 Asia/Taipei","sample":"cv-f16d8cf3-kdf-create-0","cpuTimeMs":1185,"outcome":"completed","httpStatus":200},
+    {"localTimestamp":"2026-12-12 04:00:19.465 Asia/Taipei","sample":"cv-f16d8cf3-kdf-create-1","cpuTimeMs":848,"outcome":"exceededCpu","httpStatus":503},
+    {"localTimestamp":"2026-12-12 04:00:20.588 Asia/Taipei","sample":"cv-f16d8cf3-kdf-create-2","cpuTimeMs":10,"outcome":"exceededCpu","httpStatus":503},
+    {"localTimestamp":"2026-12-12 04:00:20.848 Asia/Taipei","sample":"cv-f16d8cf3-kdf-create-3","cpuTimeMs":10,"outcome":"exceededCpu","httpStatus":503},
+    {"localTimestamp":"2026-12-12 04:00:25.243 Asia/Taipei","sample":"cv-f16d8cf3-kdf-verify-100","cpuTimeMs":41,"outcome":"exceededCpu","httpStatus":503},
+    {"localTimestamp":"2026-12-12 04:00:25.571 Asia/Taipei","sample":"cv-f16d8cf3-kdf-verify-102","cpuTimeMs":150,"outcome":"completed","httpStatus":200},
+    {"localTimestamp":"2026-12-12 04:00:25.571 Asia/Taipei","sample":"cv-f16d8cf3-kdf-verify-103","cpuTimeMs":167,"outcome":"completed","httpStatus":200},
+    {"localTimestamp":"2026-12-12 04:00:25.640 Asia/Taipei","sample":"cv-f16d8cf3-kdf-verify-101","cpuTimeMs":576,"outcome":"completed","httpStatus":200},
+    {"localTimestamp":"2026-12-12 04:01:03.589 Asia/Taipei","sample":"cv-f16d8cf3-18","operation":"6000x4000 PNG normalized to 1600x1066 WebP","cpuTimeMs":6,"outcome":"completed","httpStatus":200},
+    {"localTimestamp":"2026-12-12 04:01:07.586 Asia/Taipei","sample":"cv-f16d8cf3-28","operation":"one of three concurrent 320x240 PNG normalizations","cpuTimeMs":9,"outcome":"exceededCpu","httpStatus":503}
+  ]
+}

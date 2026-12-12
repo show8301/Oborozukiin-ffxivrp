@@ -2,6 +2,60 @@
 
 日期 2026-12-09。SRS、AGENTS 與 Roadmap 為開發依據。
 
+## 2026-12-12 Staging 5,000次 PBKDF2 與圖片開放試用
+
+- [C] 使用者指定密碼參數先用5,000次，以不改Free且正常操作為優先，並要求圖片先在Staging開放觀察。延續前文測試站操作目標，範圍為Staging，未核准Production參數或啟用；不再要求對相同Staging試用重複取得安全強度調整許可。
+- [C] 開放一般瀏覽器登入與既有圖片流程，部署／設定及受控建立驗收帳號由開發對話執行，保留帳號與人工上傳供使用者操作；自動測試資料另行精確清理。一般使用者不需診斷密鑰。圖片規格、後端驗權與一致性、Free與既有資源沿用，ImageKit仍暫停。
+- [範圍／風險] 較低工作因子降低離線猜測成本；本次是測試站先行試用，不宣稱安全強度等同、Free效能保證或T08／T10完整通過。既有大圖CPU超標與Safari不支援證據保留。異常回報與獨立關閉能力納入交付，不自行再降參數／付費／更換架構。
+- [待執行] 現行參數白名單尚無5,000，普通gate仍關閉；本次只更新規格與ROADMAP，程式、驗收帳號及實際部署待開發對話完成。完整任務見[ROADMAP](ROADMAP.md)。
+
+## 2026-12-12 Roadmap 整理與鹿苑對照核對
+
+- [規劃整理] 依使用者更新的 AGENTS、ROADMAP.v2 與鹿苑對照，將 ROADMAP.md 整理為唯一開發入口，維持已核准五批順序，移除重複初始化指令與並行階段待辦。原始提案／對照及歷次驗收報告保留，既有任務錨點不變。
+- [現況同步] 最新 AUTH 查詢優化已實作，本機與部分 Staging 證據依 [補缺報告](STAGING_BATCH1_FOLLOWUP_2026-12-12.md)；下一個小任務先本機定位文字重整 timeout，不重做已完成查詢優化、不自動恢復整套雲端測試。圖片沿最新執行安排獨立暫停補驗。
+- [候選／未決] 精簡公開名單並按需取詳情可作後續相容設計；目前公開列表已含 photoIds 等欄位，不能直接刪改 API。寫入核對與安全重試已有實作，優先重用。使用者描述鹿苑用 ImageKit，對照記部分圖片存 D1 BLOB，未核對原始碼及用途／版本差異，不據此更換朧月館架構。
+- [不變] 工程 CPU 餘裕與採樣數是建議，正式 KDF 參數／安全取捨待決，ImageKit 暫停；未新增付費服務、業務規則、程式修改或部署授權。本輪只維護文件。
+
+## 2026-12-12 Canvas／低迭代 PBKDF2 接續實測結果
+
+- [已實作] 按最新確認政策完成 Canvas 95／91／87、0.8 縮尺寸最多十組、4096 px／1.5 MiB、按儲存上傳；Worker 只驗 WebP 結構，移除 Images 依賴。失敗 intent 同 key 重試、成功回應遺失重播、撤下不復活均有回歸。
+- [已測] 本機 ci:check 49 tests／lint／typecheck／build、10 E2E、KDF 10 tests、舊候選及四個 PBKDF2 候選 CLI 各 9 斷言通過。Chromium 八種合成圖可用，原生 Safari 七種案例無 Canvas WebP encoder，安全停止；實體手機與自然照片人工品質未驗收。
+- [雲端部分通過／閘門未通過] Staging 552 個請求符合預期、未觀測 1102，但 10k 完整改密碼兩批各 20 筆 p95 均 11 ms、max 18／12 ms；大圖 R2 發布 40 筆 p95 17／max 20 ms。100k／50k／25k 更無完整餘裕；不推薦任一作正式參數。
+- [仍待人工] 全部 PBKDF2 比較點低於 OWASP SHA256 600k 建議，正式工作因子與離線風險接受未定，不能寫成同強度。舊 Argon 格式保留；真實重設／移轉、雙 reader 回滾及混合成本風險另核准。本輪不自動再降迭代或縮小已核准圖片政策。
+- [已還原] 既有 Staging 精確還原原 version，D1 合成資料歸零、46 個 R2 測試物件清理、secret／vars 撤下、一般登入上傳 503／診斷 404。無 Production、遠端 migration、新服務或付費；ImageKit 暫停。下一步建議 profile 完整改密碼與圖片發布，保留授權、原子一致性及 gate。[完整證據與未完成項](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
+
+## 2026-12-12 Canvas 圖片與結構檢查定案
+
+- [C] 使用者確認形象照、相簿及商品圖統一長邊最高 4096 px。Canvas 品質 95%、91%、87%，87% 仍超限則縮小尺寸，成品 ≤1.5 MiB（1,572,864 bytes），按儲存／發布才上傳。取代舊用途尺寸、Q85 與 2 MB 限制，本機來源 20 MB／24 MP／8192 px 限制沿用。
+- [C] 後端改做上傳 WebP 的結構／尺寸／實際大小／動畫／metadata 檢查，取消完整解碼與重新編碼，使用者接受相關取捨。授權、五張相簿、R2／D1 發布與撤下／清理規則沿用。ImageKit 保持暫停。
+- [C] 密碼繼續評估伺服器低迭代 PBKDF2，正式迭代數、風險與啟用待實測決策。本批聚焦既有帳密模式。
+- 已同步 SRS、MEDIA、SECURITY、API、ARCHITECTURE 與 ROADMAP 的修改方向及驗收。這是規格與測試任務定案，測試結果由開發對話接續取得。
+
+## 2026-12-12 暫停 ImageKit，重新評估瀏覽器處理
+
+- [C] 使用者要求暫時不使用 ImageKit，重新檢視 T08 與 T10。ImageKit 註冊、雙環境設定及整合測試暫停，先前方向保留為歷史紀錄。
+- [P] 圖片候選流程為選圖後以 Canvas 產生 WebP，長邊最多 4096 px，品質依 0.95／0.91／0.87 嘗試，目標 ≤1.5 MiB（1,572,864 bytes），按儲存／發布後才上傳。此為可行性討論，尚未取代既有各用途尺寸／Q85／2 MB 的核准政策。Q87 後仍超限時縮尺寸或拒絕、4096 是否套用所有用途，均待確認。
+- [待決策] 若主要為減少 Worker CPU，需評估將後端解碼／重新編碼改成有界 bytes、WebP 結構／尺寸／metadata 檢查及既有授權／安全供檔。此調整會失去完整解碼／重編碼的保證，不能把瀏覽器輸出當成可信證據。完整上傳原已達 26 ms，調整後仍需實測。
+- [P] 密碼重運算可研究客戶端協助，但固定 client hash 若直接儲存比對會成為可重放憑證。安全協定與伺服器驗證、限流、重設及舊憑證相容需共同設計。低迭代 PBKDF2 及客戶端協助方案仍屬候選，正式 T10 選型未定。
+- 本輪維持規劃與文件工作，未修改業務程式、建立服務或執行部署。
+
+## 2026-12-12 選定 ImageKit 與低迭代 PBKDF2 測試
+
+- [C] 使用者選擇圖片先使用 ImageKit Free，登入保留現有帳號密碼模式，接續評估降低迭代次數的 PBKDF2。此授權取代先前限於單一 Worker 內轉碼、密碼強度一律不降低的評估限制；業務 Worker、D1、R2 及 Free Plan 基線沿用。
+- [C] 本次交付為供「程式開發系統架構與部署」對話執行的修改方向及驗收條件。具體 PBKDF2 迭代數與正式啟用尚未核准。ImageKit 與 PBKDF2 可在測試版本實作，沿用已授權 Staging 合成驗證的安全邊界。
+- [P] ImageKit 處理後成品回存私有 R2，外部中間產物暫存／清理保證須實測確認。PBKDF2 使用標準 Web Crypto HMAC-SHA256、16-byte 隨機 salt、32-byte 輸出與版本化格式，候選參數及效能餘裕由開發測試提出，正式風險接受待結果。
+- 已同步 SRS、SECURITY、MEDIA、ARCHITECTURE；任務、樣本、失敗處理及啟用判準見 [接續測試](ROADMAP.md#t08t10-接續測試任務canvas-結構驗證與低迭代-pbkdf2)。先前報告保留為歷史實測證據。
+
+## 2026-12-12 T08／T10 免費方案替代方向評估
+
+- [C] 使用者要求維持 Free Plan，提出修改 T08／T10 規則以解決實際 CPU 限制。具體 KDF 參數、圖片供應商及相關架構變更尚未定案。
+- 現況依 [最新 Free 優化報告](FREE_OPTIMIZATION_2026-12-12.md)，WASM Argon2id CPU 71–158 ms、高熵圖片 25–53 ms、完整上傳 26 ms。現有同強度密碼及 Images Free 完整路徑均未符合 10 ms 預算。
+- [P] T10 比較託管免費認證服務與降低工作因子的標準 PBKDF2。降低工作因子需明列與現行基準的安全差異、完整登入／改密碼成本與離線猜測風險，取得決策後才調整正式政策。單次 SHA-256 加鹽的計算速度過快，評估建議採具工作因子的密碼雜湊。參考 [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)。
+- [P] 外部認證候選 Supabase Auth，Free 列 50,000 MAU、最多兩個活躍專案，閒置一週可能暫停。帳密以 email／phone 為識別，須評估現有 username、管理者建帳／重設、強制改密碼、24 小時 Session 及撤銷流程的整合。來源為 [方案](https://supabase.com/pricing)、[帳密介面](https://supabase.com/docs/guides/auth/passwords)、[密碼儲存](https://supabase.com/docs/guides/auth/password-security)。
+- [P] T08 候選 ImageKit Free（20 GB／月流量、3 GB 儲存、單圖上傳 25 MB）與 Cloudinary Free（25 共用 credits、單圖 10 MB）。前者可優先驗證現有 20 MB 來源限制；後者須評估瀏覽器預壓縮或來源限額調整。來源為 [ImageKit 方案](https://imagekit.io/plans/)、[Cloudinary 方案](https://cloudinary.com/pricing)、[credits 定義](https://cloudinary.com/documentation/developer_onboarding_faq_credits)、[上傳上限](https://cloudinary.com/pricing/compare-plans)。資料查核日為 2026-12-12。
+- [待決策] 是否接受外部免費認證、圖片採哪個供應商，以及原檔暫存／刪除、公開／隱藏及 CDN 撤下流程。可評估第三方轉碼後以串流回存既有私有 R2，需實測完整授權及發布路徑 CPU。保留尺寸、輸出上限、metadata 與本人授權等需求逐項確認相容性，不能以供應商存在免費方案視同驗收通過。
+- 本次為文件評估，尚未變更 SRS 的正式密碼與媒體政策，未新增外部帳號／服務、未修改業務程式或部署。
+
 ## 2026-12-11 第一批本機實作與驗收
 
 - 依 AUTH-01～06、STF-01～04、ADM-01 補齊管理操作頁、桌面／手機導覽及本人整合。沿用現有依賴、單一 package／Worker、後端授權及 KDF 強度；四項後續管理功能維持開發中且停用。
@@ -140,3 +194,24 @@ Cloudflare Vite Plugin 2.x 改讀 `cloudflare.config.ts`。本機採用 1.x，�
 ## 公開前台靜態細調 · 2026-12-10
 
 店方要求先形成一版給老闆評審，採靜態資料。沿用月庭迎客，調整首頁獨立公告與店員橫列、補充 About 示意文字、掛軸與直式繪馬、每道菜和紙襯底及前三名醒目的雙榜。新增店員熱門榜是確認的展示需求，人氣計算／期間／同分／隱藏／公開欄位仍待確認，不新增後端公式。[設計紀錄](design/refinement-2026-12-10/README.md)
+
+## 2026-12-12 T10／T08 實際雲端驗證
+
+- [C] 使用者核准只在 Staging 以合成資料驗證，Production 不動；其後明確核准 Staging Images Free binding、最多 100 次圖片請求，不開通 Paid 或 Images 儲存。
+- [已執行] Staging D1 備份、0003 migration、受控短期 POC、真實 HTTPS／D1／R2／Images 流程及 CPU 觀測。測後合成資料清空、臨時密鑰及 Images 撤下、Worker 還原原版本，Production 與帳號方案未修改。
+- [未通過] 現行 Argon2id 續測 24 次有 20 次 CPU 超限，原生 PBKDF2-SHA256 600,000 次不受託管 runtime 接受；三個並發圖片轉碼有一個 CPU 超限。不得降低 KDF 強度，T10／T08 維持阻擋，峰值記憶體與完整清理驗收仍待證據。
+- [P／待人工決策] 保持 Free 評估同強度 WASM／呼叫端優化，或核准帳號層級 Workers Paid（US$5／月起）後重測。Paid 不是已核准決策，也不代表直接通過上線。數據、影響及價格來源見 [雲端報告](CLOUD_VALIDATION_2026-12-12.md)。
+
+## 2026-12-12 後續決策：先優化單一 Worker／Free
+
+- [C] 使用者選擇單一 Worker／Free，同強度更有效率 KDF、瀏覽器先壓縮及後端安全驗證，只在 Staging 測。不得操作 Production、付費升級或另開新服務。前節的「選擇是否先做 Free 評估」已有答案，付費依然未核准。
+- [已實作／已測] WASM POC 維持 Argon2id v19／19456 KiB／t2／p1，不改憑證格式；瀏覽器無法產出合規 WebP 時拒絕，移除回傳原圖的 fallback，顯示可信圖片錯誤；後端依然安全解碼／重編碼，減少 Blob 及單一 chunk 的複製。
+- [未通過] Staging WASM 24／24 完成但 CPU 71–158 ms，圖片高熵樣本 25–53 ms、完整上傳 26 ms，均不能依 HTTP 成功認定符合 Free。T10／T08 不解除，WASM 不替換一般 AUTH 路徑，不縮減圖片政策或 KDF 強度。
+- [已還原] 本輪 53 個請求／20 次圖片相關請求，合成 D1／R2 已清理，臨時密鑰、Images、驗證變數及 observability 撤下，還原原 Staging 版本；未推送 dev/main。[優化報告與後續待決](FREE_OPTIMIZATION_2026-12-12.md)
+# 2026-12-12 第一批補缺後先部署
+
+使用者後續指示暫緩擴充驗收、先部署新增功能；已部署普通 Staging 目前工作樹 build，未操作正式環境。AUTH 改密碼重用專用 Session 查詢中的憑證，D1 RPC 3→2，安全及原子更新保留。這不是正式 PBKDF2 10k 或風險接受決策；AUTH／圖片普通寫入 gate 仍在。第二批 CPU、完整 Staging 網頁及 T08 補缺保留待驗；ImageKit 暫停。[本輪紀錄](STAGING_BATCH1_FOLLOWUP_2026-12-12.md)
+
+## 2026-12-12 Staging 人工試用執行結果
+
+依最新使用者決策採 Staging PBKDF2 5,000 次、一般瀏覽器後台與圖片寫入獨立開關；Production 未變，沒有付費／服務／migration。ci:check 57 tests 與最小實際操作通過，保留首次須改密碼的兩個合成驗收帳號，自動測試產物已清理；CPU／完整 T08／T10 及自然清理未宣稱通過。部署版本、風險、憑證交付方式與回復見[試用交付](STAGING_TRIAL_2026-12-12.md)。

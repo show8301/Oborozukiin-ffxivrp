@@ -1,0 +1,255 @@
+{
+  "note": "Nine assertions per policy; accepted=false represents expected policy rejection. Times include CLI/database startup, not Workers CPU.",
+  "policies": [
+    {
+      "point": "legacy",
+      "results": [
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 630
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 666
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 595
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 571
+        },
+        {
+          "action": "bootstrap",
+          "accepted": true,
+          "localProcessElapsedMs": 911
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 1088
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 932
+        },
+        {
+          "action": "emergency-disable",
+          "accepted": true,
+          "localProcessElapsedMs": 895
+        },
+        {
+          "action": "recover",
+          "accepted": true,
+          "localProcessElapsedMs": 1002
+        }
+      ]
+    },
+    {
+      "point": "100000",
+      "results": [
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 679
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 737
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 707
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 603
+        },
+        {
+          "action": "bootstrap",
+          "accepted": true,
+          "localProcessElapsedMs": 1274
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 1219
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 1006
+        },
+        {
+          "action": "emergency-disable",
+          "accepted": true,
+          "localProcessElapsedMs": 838
+        },
+        {
+          "action": "recover",
+          "accepted": true,
+          "localProcessElapsedMs": 934
+        }
+      ]
+    },
+    {
+      "point": "50000",
+      "results": [
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 645
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 711
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 637
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 685
+        },
+        {
+          "action": "bootstrap",
+          "accepted": true,
+          "localProcessElapsedMs": 918
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 941
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 903
+        },
+        {
+          "action": "emergency-disable",
+          "accepted": true,
+          "localProcessElapsedMs": 879
+        },
+        {
+          "action": "recover",
+          "accepted": true,
+          "localProcessElapsedMs": 873
+        }
+      ]
+    },
+    {
+      "point": "25000",
+      "results": [
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 623
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 581
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 628
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 568
+        },
+        {
+          "action": "bootstrap",
+          "accepted": true,
+          "localProcessElapsedMs": 808
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 879
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 917
+        },
+        {
+          "action": "emergency-disable",
+          "accepted": true,
+          "localProcessElapsedMs": 884
+        },
+        {
+          "action": "recover",
+          "accepted": true,
+          "localProcessElapsedMs": 821
+        }
+      ]
+    },
+    {
+      "point": "10000",
+      "results": [
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 608
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 618
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 623
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 601
+        },
+        {
+          "action": "bootstrap",
+          "accepted": true,
+          "localProcessElapsedMs": 811
+        },
+        {
+          "action": "bootstrap",
+          "accepted": false,
+          "localProcessElapsedMs": 867
+        },
+        {
+          "action": "recover",
+          "accepted": false,
+          "localProcessElapsedMs": 814
+        },
+        {
+          "action": "emergency-disable",
+          "accepted": true,
+          "localProcessElapsedMs": 877
+        },
+        {
+          "action": "recover",
+          "accepted": true,
+          "localProcessElapsedMs": 814
+        }
+      ]
+    }
+  ]
+}

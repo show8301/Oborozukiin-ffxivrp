@@ -1,0 +1,10 @@
+import console from 'node:console';
+import {readFile,writeFile} from 'node:fs/promises';
+import {ACCOUNT,cf} from './cloudflare.mjs';
+const state=JSON.parse(await readFile('.wrangler/staging-validation/state.json','utf8'));
+const now=Date.now();
+const result=await cf(`/accounts/${ACCOUNT}/workers/observability/telemetry/query`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queryId:'staging-security-validation',view:'events',limit:2000,timeframe:{from:now-4*60*60_000,to:now},parameters:{filters:[{key:'$workers.scriptName',operation:'eq',type:'string',value:'oborozuki-staging'}]}})});
+const events=result.events?.events??[];
+const records=events.map(e=>({timestamp:e.timestamp,requestId:e.$metadata?.requestId,ray:e.$metadata?.rayId,worker:e.$workers?.scriptName,outcome:e.$workers?.outcome,cpuTimeMs:e.$workers?.cpuTimeMs,wallTimeMs:e.$workers?.wallTimeMs,url:e.$workers?.event?.request?.url,message:e.$metadata?.message,scriptVersion:e.$workers?.scriptVersion}));
+await writeFile('.wrangler/staging-validation/telemetry.json',JSON.stringify({run:state.run,records},null,2));
+console.log(JSON.stringify({count:records.length,fields:result.events?.fields,records:records.slice(0,3)}));

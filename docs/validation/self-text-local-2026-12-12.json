@@ -1,0 +1,71 @@
+{
+  "environment": "local isolated workerd/D1 + Chromium",
+  "originalAssertion": {
+    "locator": "getByLabel(個人介紹, exact=true)",
+    "timeoutMs": 5000,
+    "result": "failed: element(s) not found",
+    "snapshotContainedSavedText": true
+  },
+  "correctedLocator": "getByRole(textbox, name=個人介紹, exact=true)",
+  "patchStatus": 200,
+  "patchBodyMatched": true,
+  "independentGetStatus": 200,
+  "independentGetBodyMatched": true,
+  "reloads": [
+    {
+      "attempt": 1,
+      "reloadToAssertionMs": 60,
+      "status": 200,
+      "exactLabelMatches": 0,
+      "textboxMatches": 1,
+      "labelText": "個人介紹本機合成介紹：儲存後重新整理\n第二行文字"
+    },
+    {
+      "attempt": 2,
+      "reloadToAssertionMs": 137,
+      "status": 200,
+      "exactLabelMatches": 0,
+      "textboxMatches": 1,
+      "labelText": "個人介紹本機合成介紹：儲存後重新整理\n第二行文字"
+    },
+    {
+      "attempt": 3,
+      "reloadToAssertionMs": 66,
+      "status": 200,
+      "exactLabelMatches": 0,
+      "textboxMatches": 1,
+      "labelText": "個人介紹本機合成介紹：儲存後重新整理\n第二行文字"
+    }
+  ],
+  "stagingRetested": false,
+  "finalReplay": {
+    "testFile": "tests/e2e/admin.spec.ts",
+    "result": "1 passed",
+    "reloads": [
+      {
+        "attempt": 1,
+        "reloadToAssertionMs": 33,
+        "status": 200,
+        "exactLabelMatches": 0,
+        "textboxMatches": 1,
+        "labelText": "個人介紹本機合成介紹：儲存後重新整理\n第二行文字"
+      },
+      {
+        "attempt": 2,
+        "reloadToAssertionMs": 27,
+        "status": 200,
+        "exactLabelMatches": 0,
+        "textboxMatches": 1,
+        "labelText": "個人介紹本機合成介紹：儲存後重新整理\n第二行文字"
+      },
+      {
+        "attempt": 3,
+        "reloadToAssertionMs": 27,
+        "status": 200,
+        "exactLabelMatches": 0,
+        "textboxMatches": 1,
+        "labelText": "個人介紹本機合成介紹：儲存後重新整理\n第二行文字"
+      }
+    ]
+  }
+}

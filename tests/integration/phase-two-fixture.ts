@@ -23,7 +23,7 @@ export async function seedUser(username: string, roles: string[], staffId: strin
     env.DB.prepare(`INSERT INTO users
       (id, username, username_key, password_hash, staff_id, must_change_password, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, username, username.toLowerCase(), hashPassword(EXAMPLE_PASSWORD), staffId, Number(mustChange), now, now),
+      .bind(id, username, username.toLowerCase(), await hashPassword(EXAMPLE_PASSWORD), staffId, Number(mustChange), now, now),
     ...roles.map((role) => env.DB.prepare("INSERT INTO user_roles (user_id, role_code) VALUES (?, ?)").bind(id, role)),
   ]);
   return id;

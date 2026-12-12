@@ -10,10 +10,21 @@ type ActorRow = {
   credential_version: number;
   expires_at: number;
   roles: string | null;
+  password_hash?: string;
 };
 
 export async function findActor(db: D1Database, tokenHash: string, now: number): Promise<Actor | null> {
+  return (await findSession(db, tokenHash, now, false))?.actor ?? null;
+}
+
+// Only the password-change middleware requests credentials; never part of Actor/DTO.
+export function findActorWithPassword(db: D1Database, tokenHash: string, now: number) {
+  return findSession(db, tokenHash, now, true);
+}
+
+async function findSession(db: D1Database, tokenHash: string, now: number, credentials: boolean) {
   const row = await db.prepare(`SELECT u.id, u.username, u.staff_id, u.must_change_password, u.credential_version,
+      ${credentials ? "u.password_hash," : ""}
       s.expires_at, (SELECT group_concat(role_code) FROM user_roles WHERE user_id = u.id) AS roles
     FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN staff_profiles p ON p.id = u.staff_id
     WHERE s.token_hash = ? AND s.expires_at > ? AND s.revoked_at IS NULL
@@ -21,11 +32,12 @@ export async function findActor(db: D1Database, tokenHash: string, now: number):
       AND (u.staff_id IS NULL OR p.employment_status = 'ACTIVE')`).bind(tokenHash, now).first<ActorRow>();
   if (!row) return null;
   const roleCodes = row.roles?.split(",") ?? [];
-  return {
+  const actor: Actor = {
     id: row.id, username: row.username, tokenHash, staffId: row.staff_id,
     mustChangePassword: !!row.must_change_password, credentialVersion: row.credential_version,
     roles: ROLES.filter((role) => roleCodes.includes(role)), expiresAt: row.expires_at,
   };
+  return { actor, passwordHash: row.password_hash };
 }
 
 export function findCredentials(db: D1Database, usernameKey: string) {

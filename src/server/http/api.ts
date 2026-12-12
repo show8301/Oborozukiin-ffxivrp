@@ -14,7 +14,7 @@ export type Actor = {
 };
 export type AppEnv = {
   Bindings: WorkerEnv;
-  Variables: { requestId: string; actor: Actor };
+  Variables: { requestId: string; actor: Actor; passwordHash?: string };
 };
 export type ApiContext = Context<AppEnv>;
 
@@ -80,7 +80,42 @@ export function isLocalPhaseTwo(context: ApiContext) {
   return context.env?.LOCAL_PHASE_TWO === "enabled" && ["127.0.0.1", "localhost", "[::1]"].includes(hostname);
 }
 
+// Hosted validation is explicitly bounded to the existing Staging hostname and a short-lived secret.
+export function isStagingValidation(context: ApiContext) {
+  const env = context.env as WorkerEnv & { STAGING_VALIDATION_TOKEN?: string; STAGING_VALIDATION_EXPIRES?: string };
+  const token = context.req.header("Authorization");
+  return new URL(context.req.url).hostname === "dev.oborozuki-in.net" &&
+    !!env.STAGING_VALIDATION_TOKEN && Number(env.STAGING_VALIDATION_EXPIRES) > Date.now() &&
+    token === "Bearer " + env.STAGING_VALIDATION_TOKEN;
+}
+
+export type StagingTrialSettings = {
+  STAGING_AUTH_TRIAL?: string;
+  STAGING_MEDIA_TRIAL?: string;
+  STAGING_PBKDF2_ITERATIONS?: string;
+};
+
+export function stagingTrialConfigured(env: StagingTrialSettings) {
+  return env.STAGING_AUTH_TRIAL === "enabled" && env.STAGING_PBKDF2_ITERATIONS === "5000";
+}
+
+export function isStagingTrial(context: ApiContext) {
+  return new URL(context.req.url).hostname === "dev.oborozuki-in.net" &&
+    stagingTrialConfigured(context.env as StagingTrialSettings);
+}
+
+export const requireMediaTrial: MiddlewareHandler<AppEnv> = async (context, next) => {
+  const env = context.env as StagingTrialSettings;
+  if (!(isLocalPhaseTwo(context) || isStagingValidation(context) ||
+    isStagingTrial(context) && env.STAGING_MEDIA_TRIAL === "enabled")) throw new ApiError("SERVICE_UNAVAILABLE");
+  await next();
+};
+
+export function isPhaseTwoAllowed(context: ApiContext) {
+  return isLocalPhaseTwo(context) || isStagingValidation(context) || isStagingTrial(context);
+}
+
 export const requireLocalPhaseTwo: MiddlewareHandler<AppEnv> = async (context, next) => {
-  if (!isLocalPhaseTwo(context)) throw new ApiError("SERVICE_UNAVAILABLE");
+  if (!isPhaseTwoAllowed(context)) throw new ApiError("SERVICE_UNAVAILABLE");
   await next();
 };

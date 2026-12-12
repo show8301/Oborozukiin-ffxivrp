@@ -1,0 +1,448 @@
+{
+  "run": "cb-5cd675a2",
+  "source": "Cloudflare Dashboard Workers invocation logs: $workers.cpuTimeMs (displayed integer ms), read-only extraction; not client latency",
+  "percentileMethod": "nearest-rank: sorted[ceil(n*p)-1]; include first samples",
+  "groups": {
+    "p100000-b0-bare-create": {
+      "n": 4,
+      "p50": 28,
+      "p95": 39,
+      "max": 39,
+      "first": 39
+    },
+    "p100000-b0-bare-verify": {
+      "n": 4,
+      "p50": 28,
+      "p95": 29,
+      "max": 29,
+      "first": 29
+    },
+    "p100000-b0-bare-wrong": {
+      "n": 4,
+      "p50": 30,
+      "p95": 33,
+      "max": 33,
+      "first": 33
+    },
+    "p100000-b0-bare-unknown": {
+      "n": 4,
+      "p50": 26,
+      "p95": 31,
+      "max": 31,
+      "first": 31
+    },
+    "p100000-b0-account-create": {
+      "n": 2,
+      "p50": 36,
+      "p95": 40,
+      "max": 40,
+      "first": 40
+    },
+    "p100000-b0-login": {
+      "n": 8,
+      "p50": 35,
+      "p95": 47,
+      "max": 47,
+      "first": 35
+    },
+    "p100000-b0-first-change": {
+      "n": 2,
+      "p50": 58,
+      "p95": 64,
+      "max": 64,
+      "first": 58
+    },
+    "p100000-b0-general-change": {
+      "n": 2,
+      "p50": 55,
+      "p95": 85,
+      "max": 85,
+      "first": 55
+    },
+    "p100000-b0-account-reset": {
+      "n": 2,
+      "p50": 28,
+      "p95": 32,
+      "max": 32,
+      "first": 28
+    },
+    "p100000-b0-account-reactivate": {
+      "n": 2,
+      "p50": 32,
+      "p95": 35,
+      "max": 35,
+      "first": 32
+    },
+    "p100000-b0-wrong-login": {
+      "n": 2,
+      "p50": 33,
+      "p95": 34,
+      "max": 34,
+      "first": 33
+    },
+    "p100000-b0-unknown-login": {
+      "n": 2,
+      "p50": 43,
+      "p95": 50,
+      "max": 50,
+      "first": 50
+    },
+    "p50000-b0-bare-create": {
+      "n": 4,
+      "p50": 12,
+      "p95": 15,
+      "max": 15,
+      "first": 12
+    },
+    "p50000-b0-bare-verify": {
+      "n": 4,
+      "p50": 17,
+      "p95": 18,
+      "max": 18,
+      "first": 18
+    },
+    "p50000-b0-bare-wrong": {
+      "n": 4,
+      "p50": 13,
+      "p95": 14,
+      "max": 14,
+      "first": 13
+    },
+    "p50000-b0-bare-unknown": {
+      "n": 4,
+      "p50": 13,
+      "p95": 15,
+      "max": 15,
+      "first": 13
+    },
+    "p50000-b0-account-create": {
+      "n": 2,
+      "p50": 18,
+      "p95": 21,
+      "max": 21,
+      "first": 21
+    },
+    "p50000-b0-login": {
+      "n": 8,
+      "p50": 19,
+      "p95": 22,
+      "max": 22,
+      "first": 22
+    },
+    "p50000-b0-first-change": {
+      "n": 2,
+      "p50": 33,
+      "p95": 34,
+      "max": 34,
+      "first": 33
+    },
+    "p50000-b0-general-change": {
+      "n": 2,
+      "p50": 31,
+      "p95": 32,
+      "max": 32,
+      "first": 32
+    },
+    "p50000-b0-account-reset": {
+      "n": 2,
+      "p50": 19,
+      "p95": 19,
+      "max": 19,
+      "first": 19
+    },
+    "p50000-b0-account-reactivate": {
+      "n": 2,
+      "p50": 14,
+      "p95": 18,
+      "max": 18,
+      "first": 18
+    },
+    "p50000-b0-wrong-login": {
+      "n": 2,
+      "p50": 13,
+      "p95": 17,
+      "max": 17,
+      "first": 13
+    },
+    "p50000-b0-unknown-login": {
+      "n": 2,
+      "p50": 17,
+      "p95": 22,
+      "max": 22,
+      "first": 17
+    },
+    "p25000-b0-bare-create": {
+      "n": 4,
+      "p50": 8,
+      "p95": 9,
+      "max": 9,
+      "first": 8
+    },
+    "p25000-b0-bare-verify": {
+      "n": 4,
+      "p50": 7,
+      "p95": 8,
+      "max": 8,
+      "first": 8
+    },
+    "p25000-b0-bare-wrong": {
+      "n": 4,
+      "p50": 8,
+      "p95": 9,
+      "max": 9,
+      "first": 8
+    },
+    "p25000-b0-bare-unknown": {
+      "n": 4,
+      "p50": 7,
+      "p95": 9,
+      "max": 9,
+      "first": 9
+    },
+    "p25000-b0-account-create": {
+      "n": 2,
+      "p50": 12,
+      "p95": 17,
+      "max": 17,
+      "first": 17
+    },
+    "p25000-b0-login": {
+      "n": 8,
+      "p50": 10,
+      "p95": 17,
+      "max": 17,
+      "first": 16
+    },
+    "p25000-b0-first-change": {
+      "n": 2,
+      "p50": 16,
+      "p95": 17,
+      "max": 17,
+      "first": 17
+    },
+    "p25000-b0-general-change": {
+      "n": 2,
+      "p50": 18,
+      "p95": 24,
+      "max": 24,
+      "first": 18
+    },
+    "p25000-b0-account-reset": {
+      "n": 2,
+      "p50": 10,
+      "p95": 11,
+      "max": 11,
+      "first": 11
+    },
+    "p25000-b0-account-reactivate": {
+      "n": 2,
+      "p50": 9,
+      "p95": 9,
+      "max": 9,
+      "first": 9
+    },
+    "p25000-b0-wrong-login": {
+      "n": 2,
+      "p50": 11,
+      "p95": 13,
+      "max": 13,
+      "first": 11
+    },
+    "p25000-b0-unknown-login": {
+      "n": 2,
+      "p50": 9,
+      "p95": 11,
+      "max": 11,
+      "first": 9
+    },
+    "p25000-b1-general-change": {
+      "n": 20,
+      "p50": 16,
+      "p95": 18,
+      "max": 25,
+      "first": 25
+    },
+    "p25000-b2-general-change": {
+      "n": 20,
+      "p50": 16,
+      "p95": 19,
+      "max": 20,
+      "first": 16
+    },
+    "p25000-b1-login": {
+      "n": 20,
+      "p50": 10,
+      "p95": 11,
+      "max": 13,
+      "first": 11
+    },
+    "p25000-b2-login": {
+      "n": 20,
+      "p50": 8,
+      "p95": 13,
+      "max": 14,
+      "first": 8
+    },
+    "p10000-b0-bare-create": {
+      "n": 4,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "first": 2
+    },
+    "p10000-b0-bare-verify": {
+      "n": 4,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "first": 2
+    },
+    "p10000-b0-bare-wrong": {
+      "n": 4,
+      "p50": 2,
+      "p95": 2,
+      "max": 2,
+      "first": 2
+    },
+    "p10000-b0-bare-unknown": {
+      "n": 4,
+      "p50": 2,
+      "p95": 3,
+      "max": 3,
+      "first": 2
+    },
+    "p10000-b0-login": {
+      "n": 8,
+      "p50": 5,
+      "p95": 6,
+      "max": 6,
+      "first": 6
+    },
+    "p10000-b0-first-change": {
+      "n": 2,
+      "p50": 6,
+      "p95": 7,
+      "max": 7,
+      "first": 7
+    },
+    "p10000-b0-general-change": {
+      "n": 2,
+      "p50": 5,
+      "p95": 8,
+      "max": 8,
+      "first": 8
+    },
+    "p10000-b0-account-reset": {
+      "n": 2,
+      "p50": 4,
+      "p95": 4,
+      "max": 4,
+      "first": 4
+    },
+    "p10000-b0-account-reactivate": {
+      "n": 2,
+      "p50": 3,
+      "p95": 4,
+      "max": 4,
+      "first": 4
+    },
+    "p10000-b0-wrong-login": {
+      "n": 2,
+      "p50": 3,
+      "p95": 4,
+      "max": 4,
+      "first": 3
+    },
+    "p10000-b0-unknown-login": {
+      "n": 2,
+      "p50": 3,
+      "p95": 4,
+      "max": 4,
+      "first": 4
+    },
+    "p10000-b1-general-change": {
+      "n": 20,
+      "p50": 8,
+      "p95": 11,
+      "max": 18,
+      "first": 18
+    },
+    "p10000-b2-general-change": {
+      "n": 20,
+      "p50": 7,
+      "p95": 11,
+      "max": 12,
+      "first": 11
+    },
+    "p10000-b1-login": {
+      "n": 22,
+      "p50": 6,
+      "p95": 8,
+      "max": 8,
+      "first": 8
+    },
+    "p10000-b2-login": {
+      "n": 22,
+      "p50": 5,
+      "p95": 7,
+      "max": 8,
+      "first": 5
+    },
+    "p10000-b1-account-create": {
+      "n": 20,
+      "p50": 5,
+      "p95": 6,
+      "max": 6,
+      "first": 4
+    },
+    "p10000-b2-account-create": {
+      "n": 20,
+      "p50": 4,
+      "p95": 5,
+      "max": 5,
+      "first": 5
+    },
+    "p10000-b1-account-reset": {
+      "n": 20,
+      "p50": 5,
+      "p95": 7,
+      "max": 8,
+      "first": 5
+    },
+    "p10000-b2-account-reset": {
+      "n": 20,
+      "p50": 5,
+      "p95": 6,
+      "max": 7,
+      "first": 5
+    },
+    "p10000-b1-unknown-login": {
+      "n": 20,
+      "p50": 5,
+      "p95": 6,
+      "max": 8,
+      "first": 5
+    },
+    "p10000-b2-unknown-login": {
+      "n": 20,
+      "p50": 5,
+      "p95": 8,
+      "max": 8,
+      "first": 4
+    },
+    "p10000-b1-image-publish": {
+      "n": 20,
+      "p50": 12,
+      "p95": 17,
+      "max": 17,
+      "first": 17
+    },
+    "p10000-b2-image-publish": {
+      "n": 20,
+      "p50": 11,
+      "p95": 19,
+      "max": 20,
+      "first": 11
+    }
+  }
+}
