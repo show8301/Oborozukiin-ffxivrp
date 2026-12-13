@@ -111,7 +111,7 @@ CREATE INDEX ix_business_dates_status_starts ON business_dates(status, starts_at
 
 ## 第二批本機 migration 0004（2026-12-14）
 
-`0004_menu.sql` 已實作分類、商品與商品單圖引用；本機驗證／升級證據見 [本批交付](BATCH2_MENU_2026-12-14.md)。Staging／Production 尚未套用本批。
+`0004_menu.sql` 已實作分類、商品與商品單圖引用；本機驗證／升級證據見 [本批交付](BATCH2_MENU_2026-12-14.md)。Staging 已備份並套用本批，Production 未操作，詳見 [發布紀錄](BATCH2_STAGING_RELEASE_2026-12-14.md)。
 
 分類名稱不設唯一限制，不加入停用／刪除連動。商品以非負安全整數 Gil、獨立公開／上架布林、限定／推薦布林、展示 unit_label 與版本 CAS 表示。三筆 RP kind 各唯一、計價單位由 API 固定為 20 分鐘；其餘展示單位不推定任何 POS 計算。已確認的初始指名價及既有拍攝／帶出場展示以 migration 種入，不建立任何交易、業績或薪資表。
 

@@ -1,6 +1,6 @@
 # 朧月館 Oborozuki
 
-2026-12-14：第一批 Staging 人工驗收依使用者回報通過；第二批菜單管理已完成本機實作（分類／商品、服務價格與單位、Canvas 圖片及公開 `/menu` 串接），新增 migration 0004，尚未推送、遠端套用或部署。[本機操作與驗證紀錄](docs/BATCH2_MENU_2026-12-14.md)。下方第一批／T08／T10 紀錄保留各輪歷史，不推定雲端 CPU／完整安全驗收通過。
+2026-12-14：第一批 Staging 人工驗收依使用者回報通過；第二批菜單管理已完成本機實作（分類／商品、服務價格與單位、Canvas 圖片及公開 `/menu` 串接），Staging 已備份／套用 migration 0004 並由 dev 自動部署，必要抽查及合成產物清理通過。[Staging 發布紀錄](docs/BATCH2_STAGING_RELEASE_2026-12-14.md)。[本機操作與驗證紀錄](docs/BATCH2_MENU_2026-12-14.md)。下方第一批／T08／T10 紀錄保留各輪歷史，不推定雲端 CPU／完整安全驗收通過。
 
 2026-12-12 人工試用已開放：[Staging 登入](https://dev.oborozuki-in.net/login)，PBKDF2 5,000 次、正常 Session 與圖片上傳；保留 ADMIN／STAFF 合成驗收帳號，首次登入須改密碼。15 files／57 tests 與最小 Staging 操作通過，CPU／完整 T08／T10 仍未驗收，Production 未動。[試用交付與限制](docs/STAGING_TRIAL_2026-12-12.md)。下列關閉紀錄保留為前輪歷史。
 

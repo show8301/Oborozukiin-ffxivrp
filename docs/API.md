@@ -132,7 +132,7 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 
 ## 第二批本機菜單合約（2026-12-14）
 
-本節為目前實作，優先於上方候選端點描述；雲端尚未部署本批。
+本節為目前實作，優先於上方候選端點描述；Staging 已發布本批，詳見 [發布紀錄](BATCH2_STAGING_RELEASE_2026-12-14.md)。
 
 - `GET /public/menu` → `{data:{categories:[{id,name,items:[...]}]}}`，只含有公開商品的分類；分類與商品各依 sortOrder／id 穩定排序。商品公開欄位 `id,categoryId,name,description,price,kind,unitLabel,unitMinutes,isActive,imageId,isLimited,isRecommended`。下架仍返回、由 UI 標示暫停供應；隱藏商品與內部欄位不返回。
 - ADMIN：`GET /admin/menu` 一次返回 `{categories,items}`；`GET /admin/menu/categories`、`GET /admin/menu/items` 分別返回管理列表。管理 category 為 `id,name,sortOrder,version`；item 在公開欄位外增加 `sortOrder,isPublic,gameItemName,internalNote,version`。

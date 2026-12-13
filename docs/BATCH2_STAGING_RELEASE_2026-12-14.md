@@ -14,6 +14,14 @@
 
 ## 發布與抽查
 
-待本輪部署後補記 commit、Worker version、必要瀏覽器／API 抽查及合成產物清理結果。其他對話原有文件差異以選擇性 staging 保留，不混入本批提交。
+- 功能提交 `1e4154c72d1d4bf4a61c3348c5eeb6464648a8ee` 已推送 dev；Cloudflare 自動建置 `85cd9558-1946-4bdb-90a8-7fbd3babe50f` 成功（Dashboard 顯示 1m 34s），Worker `7ad92163-4ae4-4039-8acd-673c675cdb88` 100% 流量。發布後 bindings 逐項比對相同。後續部署紀錄文件提交不改 Worker 程式；dev 自動部署仍有效。
+- 既有 ADMIN 以一般 Chromium 登入成功，既有 STAFF 登入本人頁成功，`GET /api/staff-portal/profile` 200、`GET /api/admin/menu` 403；未改密碼、角色或帳號狀態。第一次店員抽查誤用不存在的 `/api/staff-portal/me` 得 404，修正腳本路徑後通過，應用程式未為此修改。
+- 合成分類新增及改名、商品新增／0 Gil／介紹儲存後重整、公開上架正常、公開下架「暫停供應」、隱藏後公開頁消失均通過。公開 API 200、實際前台讀取 D1。
+- 合成 PNG 經既有瀏覽器 Canvas 處理，選圖階段零 PUT，按儲存後真正上傳至 Staging R2。圖片可解碼；替換後新圖片 SHA-256 與前張不同、舊 URL 404，重新整理仍顯示新圖。隱藏商品的圖片匿名 404。真實 R2 故障注入未重做，沿用本機失敗保留舊圖／重試與版本競爭證據。
+- 既有兩張店員 WebP 發布後皆 200，商品操作前後 bytes 雜湊相同。migration 前後及測後 users、user_roles、staff_profiles、媒體原欄位及 staff_image_slots 逐列相同；原四個 Session 與原九筆 audit_events 均保留，沒有重設或清空。
+- 本輪識別碼 `batch2-1797186652314`：已精確清除 1 分類、1 商品、2 個 R2 物件及對應 D1 圖片列／插槽。本輪三個 Session（含腳本誤用後留下者）以 token hash／使用者／建立時間精確清理，原四個 Session 逐列相同。保留本輪操作稽核及登入安全紀錄，不執行全域 cleanup。菜單剩 migration 的兩分類六服務，未留下合成商品。
+- 帳密只由 `.wrangler/staging-trial/credentials.txt` 載入，未寫入提交／報告或測試輸出。SQL、原始比對快照、摘要與抽查狀態留於忽略的 `.wrangler/batch2-release/`。其他對話原有 AGENTS、SRS、DECISIONS、第一批驗收、設計文件及交接檔完整保留；API／DATABASE／ROADMAP 僅選擇性提交本批段落。
 
-雲端 CPU／platform outcome 尚未驗證，不將本機耗時或 HTTP 成功視為 CPU 通過。既有七日媒體 cleanup 沒有 hosted Cron 的限制保留。
+登入：<https://dev.oborozuki-in.net/login>，既有帳密不變。菜單管理：<https://dev.oborozuki-in.net/admin/menu>；公開頁：<https://dev.oborozuki-in.net/menu>。以 ADMIN 登入後選「菜單管理」，可直接新增人工驗收資料。
+
+雲端 CPU／platform outcome「未驗證」：現有 observability disabled，讀取 telemetry query 回 403 Forbidden；未為取數據新增服務、擴權或改設定。HTTP／瀏覽器抽查沒有觀察到平台錯誤，不將本機耗時或 HTTP 成功視為 CPU 通過。既有七日媒體 cleanup 沒有 hosted Cron 的限制保留。
