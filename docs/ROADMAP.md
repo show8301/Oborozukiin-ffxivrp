@@ -101,4 +101,4 @@
 
 ## MENU-06 dialog／排序發布（2026-12-14）
 
-使用者已授權將本輪 dialog／排序提交 dev 觸發 Staging 自動部署；本機 8 個整合測試、5 個瀏覽器案例及發布必要檢查通過。相容 schema 0004，無 migration。保留「飲品茶點」四項、圖片、帳號及人工資料，不操作 main／Production。部署結果見 [本輪交付與發布紀錄](BATCH2_MENU_DIALOG_SORT_2026-12-14.md)。第二批人工驗收仍待使用者確認，CPU 缺項不改記完成。
+本輪 dialog／排序已提交 dev 並由 Staging 自動部署，非破壞性抽查與既有資料／飲品圖片比對通過；本機 8 個整合測試、5 個瀏覽器案例及發布必要檢查通過。相容 schema 0004，無 migration。保留「飲品茶點」四項、圖片、帳號及人工資料，不操作 main／Production。部署結果見 [本輪交付與發布紀錄](BATCH2_MENU_DIALOG_SORT_2026-12-14.md)。第二批人工驗收仍待使用者確認，CPU 缺項不改記完成。
