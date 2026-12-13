@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { ApiError, isPhaseTwoAllowed, requireMediaTrial, sameOrigin } from "../../http/api";
 import type { ApiContext, AppEnv } from "../../http/api";
+import { putMenuImage, removeMenuImage } from "./menu";
+import { integer, jsonObject } from "../../http/validation";
 import { idField } from "../../http/validation";
 import { readActor, requireSession } from "../auth/session";
 import { validateUploadedImage } from "./image";
@@ -58,3 +60,19 @@ export const adminMediaRoutes = new Hono<AppEnv>()
   .delete("/:id/photos/:photoId", requireMediaTrial, sameOrigin, admin, (context) =>
     remove(context, "ADMIN", idField(context.req.param("id")), idField(context.req.param("photoId"), "photoId")),
   );
+
+export const menuMediaRoutes = new Hono<AppEnv>()
+  .put("/:id/image", requireMediaTrial, sameOrigin, admin, async c => {
+    const header = c.req.header("If-Match");
+    const version = integer(header && /^\d+$/.test(header) ? Number(header) : null,"If-Match",1);
+    const image = await validateUploadedImage(c.req.raw);
+    const id = await putMenuImage(c.env.DB,c.env.ASSETS_BUCKET,c.get("actor"),idField(c.req.param("id")),version,
+      image,c.get("requestId"),idField(c.req.header("Idempotency-Key"),"Idempotency-Key"));
+    c.header("Location","/api/media/" + id);
+    return c.json({ data: { id } },201);
+  })
+  .delete("/:id/image", requireMediaTrial, sameOrigin, admin, async c => {
+    const body = await jsonObject(c.req.raw,["version"]);
+    await removeMenuImage(c.env.DB,c.get("actor"),idField(c.req.param("id")),integer(body.version,"version",1),c.get("requestId"));
+    return c.body(null,204);
+  });

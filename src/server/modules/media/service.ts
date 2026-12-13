@@ -104,10 +104,10 @@ export async function removeStaffImage(
 
 export async function getStaffImage(db: D1Database, bucket: R2Bucket, id: string, actor: Actor | null) {
   const asset = await staffMedia(db, id);
-  if (!asset || asset.employment_status !== "ACTIVE") throw new ApiError("NOT_FOUND");
+  if (!asset || asset.staff_id && asset.employment_status !== "ACTIVE") throw new ApiError("NOT_FOUND");
   if (!asset.is_public) {
     const canRead = actor && !actor.mustChangePassword &&
-      (actor.roles.includes("ADMIN") || (actor.roles.includes("STAFF") && actor.staffId === asset.staff_id));
+      (actor.roles.includes("ADMIN") || (asset.staff_id !== null && actor.roles.includes("STAFF") && actor.staffId === asset.staff_id));
     if (!canRead) throw new ApiError("NOT_FOUND");
   }
 
@@ -131,6 +131,7 @@ export async function cleanupMedia(db: D1Database, bucket: Pick<R2Bucket, "delet
   const { results } = await db.prepare(`SELECT id, object_key FROM media_objects m
     WHERE m.state IN ('PENDING','RETIRED') AND m.cleanup_at <= ?
       AND NOT EXISTS (SELECT 1 FROM staff_image_slots WHERE media_id = m.id)
+      AND NOT EXISTS (SELECT 1 FROM menu_image_slots WHERE media_id = m.id)
     ORDER BY cleanup_at, id LIMIT 25`).bind(now).all<{ id: string; object_key: string }>();
 
   let failed = 0;
@@ -138,7 +139,8 @@ export async function cleanupMedia(db: D1Database, bucket: Pick<R2Bucket, "delet
   for (const { id, object_key } of results) {
     const claim = await db.prepare(`UPDATE media_objects SET state = 'RETIRED' WHERE id = ?
       AND state IN ('PENDING','RETIRED') AND cleanup_at <= ?
-      AND NOT EXISTS (SELECT 1 FROM staff_image_slots WHERE media_id = ?)`).bind(id, now, id).run();
+      AND NOT EXISTS (SELECT 1 FROM staff_image_slots WHERE media_id = ?)
+      AND NOT EXISTS (SELECT 1 FROM menu_image_slots WHERE media_id = ?)`).bind(id, now, id, id).run();
     if (!claim.meta.changes) continue;
     try {
       await bucket.delete(object_key);

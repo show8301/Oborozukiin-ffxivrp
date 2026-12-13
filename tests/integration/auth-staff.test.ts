@@ -9,9 +9,9 @@ beforeEach(async () => {
   await migrate();
 });
 
-it("replays both app migrations and gates local authentication off loopback", async () => {
+it("replays all app migrations and gates local authentication off loopback", async () => {
   await migrate();
-  expect(await env.DB.prepare("SELECT count(*) AS n FROM d1_migrations").first("n")).toBe(3);
+  expect(await env.DB.prepare("SELECT count(*) AS n FROM d1_migrations").first("n")).toBe(env.APP_MIGRATIONS.length);
   await assertCode(await exports.default.fetch("https://example.invalid/api/auth/login", { method: "POST" }),
     503, "SERVICE_UNAVAILABLE");
   const wrongMethod = await request("/api/admin/users/123/reset-password", "GET");

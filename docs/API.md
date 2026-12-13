@@ -129,3 +129,17 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 本輪曾短暫以精確 Staging hostname＋短期 Authorization 密鑰＋到期條件允許合成驗證請求，並以 CF-Connecting-IP 走真正 HTTPS／Secure Cookie 路徑；未把託管請求偽裝為 loopback。POC entrypoint 不由一般 server entrypoint 引入，診斷 wrapper 的 422 只用於驗證，不改正式 API 合約。普通未授權 AUTH／上傳始終 503。測試結束後已還原普通 Worker、刪除臨時密鑰與 binding，診斷路徑 404。T10／T08 因 CPU 及剩餘驗收未通過，尚不提供公開 Staging 登入／上傳。[雲端實測](CLOUD_VALIDATION_2026-12-12.md)
 
 後續 Free 優化維持 API 路由、HTTP status、授權與上傳政策。瀏覽器壓縮失敗時不發請求，顯示可信的圖片錯誤；API 仍驗證所有上傳並安全重編碼。新增的 WASM 診斷 operation 只存在短期 POC entrypoint，測後已撤下，不屬正式 API；T10／T08 仍未通過。[最新實測](FREE_OPTIMIZATION_2026-12-12.md)
+
+## 第二批本機菜單合約（2026-12-14）
+
+本節為目前實作，優先於上方候選端點描述；雲端尚未部署本批。
+
+- `GET /public/menu` → `{data:{categories:[{id,name,items:[...]}]}}`，只含有公開商品的分類；分類與商品各依 sortOrder／id 穩定排序。商品公開欄位 `id,categoryId,name,description,price,kind,unitLabel,unitMinutes,isActive,imageId,isLimited,isRecommended`。下架仍返回、由 UI 標示暫停供應；隱藏商品與內部欄位不返回。
+- ADMIN：`GET /admin/menu` 一次返回 `{categories,items}`；`GET /admin/menu/categories`、`GET /admin/menu/items` 分別返回管理列表。管理 category 為 `id,name,sortOrder,version`；item 在公開欄位外增加 `sortOrder,isPublic,gameItemName,internalNote,version`。
+- `POST /admin/menu/categories`：`id`（client UUID）、`name`、`sortOrder`；`POST /admin/menu/items`：`id` 加下列完整商品欄位。相同 UUID／內容重播不重複新增；不同內容 409。新增回 201，Location 指向可讀回的管理列表。
+- `PATCH /admin/menu/categories/:id`：`version,name,sortOrder`；`PATCH /admin/menu/items/:id`：`version,categoryId,name,description,unitLabel,price,sortOrder,isPublic,isActive,gameItemName,internalNote,isLimited,isRecommended`。此批表單提交完整可編輯欄位，非任意 sparse patch；未知／缺少欄位 400，找不到資源 404，版本不符 409。所有 mutation 同源＋已完成改密碼的 ADMIN，提交時再核對 Session／角色。
+- 整數金額／排序 0～Number.MAX_SAFE_INTEGER，不接受小數、負數或不安全整數；名稱 trim 後 1～100 字、介紹／內部備註最多 4000 字、道具名稱最多 200 字、展示單位 trim 後 1～40 字。`kind` 不可由 client 更改；migration 建立的 RP_LIGHT／RP_MEDIUM／RP_HEAVY 各一筆，固定 unitMinutes=20／unitLabel=每節 20 分鐘，全員共同單價。GENERAL 的 unitMinutes=null，單位僅供展示，不代表計費規則已核准。
+- `PUT /admin/menu/items/:id/image`：WebP binary，必填 UUID `Idempotency-Key`、十進位整數 `If-Match`（商品 version）。沿用 ≤1.5 MiB／4096 px 及結構驗證，201 `{data:{id}}`／Location `/api/media/:id`。同 key／內容已發布且仍引用可重播；失敗意圖可重試，已撤下成功不得復活。
+- `DELETE /admin/menu/items/:id/image`：JSON `{version}`，204。圖片發布／撤下均使商品 version +1；文字與圖片分兩步儲存，圖片失敗保留舊引用並在前端明示部分成功。`GET /media/:id` 按當前商品公開狀態及 ADMIN 權限判斷，不公開圖對匿名／非 ADMIN 回 404；公開但下架仍可讀。
+
+無分類停用／刪除、商品刪除、POS 或薪資 API。詳見 [本批交付](BATCH2_MENU_2026-12-14.md)。

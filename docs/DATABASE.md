@@ -108,3 +108,11 @@ CREATE INDEX ix_business_dates_status_starts ON business_dates(status, starts_at
 ## 2026-12-12 Staging schema 狀態
 
 經使用者本輪 Staging 驗證授權，已匯出備份後在測試庫套用 `0003_account_lifecycle.sql`。本輪合成資料全部清理，users／staff_profiles／sessions／media_objects／audit_events／login_attempts／login_blocks 複查皆為 0，migration ledger 為 3。Staging 現為 0001～0003；Production 仍維持原狀，未套用 0003。Worker 還原不回滾 schema，完整備份復原演練仍待安排。[實測紀錄](CLOUD_VALIDATION_2026-12-12.md)
+
+## 第二批本機 migration 0004（2026-12-14）
+
+`0004_menu.sql` 已實作分類、商品與商品單圖引用；本機驗證／升級證據見 [本批交付](BATCH2_MENU_2026-12-14.md)。Staging／Production 尚未套用本批。
+
+分類名稱不設唯一限制，不加入停用／刪除連動。商品以非負安全整數 Gil、獨立公開／上架布林、限定／推薦布林、展示 unit_label 與版本 CAS 表示。三筆 RP kind 各唯一、計價單位由 API 固定為 20 分鐘；其餘展示單位不推定任何 POS 計算。已確認的初始指名價及既有拍攝／帶出場展示以 migration 種入，不建立任何交易、業績或薪資表。
+
+media_objects 保留既有列並新增 nullable menu_item_id，CHECK 強制 staff_id／menu_item_id 二擇一；複合 FK 保證商品媒體只被其 owner 商品引用，menu_image_slots 每商品最多一張。重建原媒體／店員插槽，修正舊尺寸限制為 4096，READY trigger 與原有 owner／五張限制保留；byte_size 舊資料上限 2,000,000 保留讀取相容，新上傳仍由 API 強制 ≤1,572,864 bytes。清理須同時無店員及商品引用，不能刪仍在使用的圖片。遠端須先備份、migration，再部署；沒有自動遠端 migration。

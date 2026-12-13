@@ -1,3 +1,4 @@
+import { MenuManagementPage } from "./features/menu/pages";
 import { ProtectedLayout } from "./layouts/protected";
 import { AccountsPage, StaffManagementPage } from "./features/admin/pages";
 import { Navigate, Route, Routes } from "react-router";
@@ -15,6 +16,7 @@ export function App() {
         <Route index element={<Navigate to="users" replace />} />
         <Route path="users" element={<AccountsPage />} />
         <Route path="staff" element={<StaffManagementPage />} />
+        <Route path="menu" element={<MenuManagementPage />} />
         <Route path="*" element={<><h1>找不到管理頁面</h1><p>請由導覽選擇已開放功能。</p></>} />
       </Route>
       <Route element={<ProtectedLayout area="staff" />}><Route path="/staff-portal" element={<OwnStaffPage />} /></Route>

@@ -6,16 +6,22 @@ export function currentAvatar(db: D1Database, staffId: string) {
 }
 
 export function staffMedia(db: D1Database, id: string) {
-  return db.prepare(`SELECT m.staff_id, m.object_key, p.is_public, p.employment_status
-    FROM media_objects m JOIN staff_image_slots s ON s.media_id = m.id
-    JOIN staff_profiles p ON p.id = m.staff_id WHERE m.id = ? AND m.state = 'READY'`)
-    .bind(id).first<{ staff_id: string; object_key: string; is_public: number; employment_status: string }>();
+  return db.prepare(`SELECT m.staff_id, m.menu_item_id, m.object_key,
+    COALESCE(p.is_public,i.is_public) AS is_public, p.employment_status
+    FROM media_objects m
+    LEFT JOIN staff_image_slots s ON s.media_id=m.id
+    LEFT JOIN staff_profiles p ON p.id=s.staff_id
+    LEFT JOIN menu_image_slots ms ON ms.media_id=m.id
+    LEFT JOIN menu_items i ON i.id=ms.menu_item_id
+    WHERE m.id=? AND m.state='READY' AND (s.media_id IS NOT NULL OR ms.media_id IS NOT NULL)`)
+    .bind(id).first<{ staff_id: string | null; menu_item_id: string | null; object_key: string; is_public: number; employment_status: string | null }>();
 }
 
 export function retireMedia(db: D1Database, id: string, now: number) {
   return db.prepare(`UPDATE media_objects SET state = 'RETIRED', cleanup_at = ? WHERE id = ?
-    AND NOT EXISTS (SELECT 1 FROM staff_image_slots WHERE media_id = ?)`)
-    .bind(now + RETENTION_MS, id, id);
+    AND NOT EXISTS (SELECT 1 FROM staff_image_slots WHERE media_id = ?)
+    AND NOT EXISTS (SELECT 1 FROM menu_image_slots WHERE media_id = ?)`)
+    .bind(now + RETENTION_MS, id, id, id);
 }
 
 export function requireSameAvatar(db: D1Database, staffId: string, expected: string | null) {

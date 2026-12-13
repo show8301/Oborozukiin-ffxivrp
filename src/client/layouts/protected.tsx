@@ -8,7 +8,7 @@ const SessionContext = createContext<Session | null>(null);
 export function useSession() { return useContext(SessionContext); }
 const navigation = [
   ["店員管理", "/admin/staff"], ["帳號與權限管理", "/admin/users"],
-  ["菜單管理", null], ["消費紀錄管理", null], ["營業規劃管理", null], ["薪資管理", null],
+  ["菜單管理", "/admin/menu"], ["消費紀錄管理", null], ["營業規劃管理", null], ["薪資管理", null],
 ] as const;
 
 export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password" }) {

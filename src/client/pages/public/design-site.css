@@ -878,3 +878,15 @@
   .design-site .service-row { gap: 12px; }
   .design-site .service-row dd > span { font-size: 1.3rem; }
 }
+
+/* Real menu products may have no image. Keep text at the full card width. */
+.design-site .menu-item:not(:has(> img)) { grid-template-columns: minmax(0, 1fr); }
+.design-site .menu-item { overflow-wrap: anywhere; }
+.design-site .menu-item .price { white-space: normal; }
+.design-site .menu-item p.menu-label { color: var(--paper); }
+.design-site .category-links { flex-wrap: wrap; }
+.design-site .category-links a { max-width: 100%; overflow-wrap: anywhere; }
+.design-site .category-links a span { line-height: 1.4; transform: none; }
+@media(max-width:767px) {
+  .design-site .category-links a { flex: 1 1 9rem; }
+}

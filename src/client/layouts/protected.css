@@ -36,3 +36,5 @@
   .portal-nav.is-open { display: grid; }
   .portal-grid main { padding-top: 1rem; }
 }
+
+.menu-admin-image { display: block; max-width: min(100%, 22rem); max-height: 18rem; object-fit: contain; }

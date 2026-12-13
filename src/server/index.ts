@@ -4,13 +4,18 @@ import { ApiError, apiHeaders, errorResponse } from "./http/api";
 import type { AppEnv } from "./http/api";
 import { accountRoutes, authRoutes } from "./modules/auth/routes";
 import { healthRoutes } from "./modules/health/routes";
-import { adminMediaRoutes, mediaRoutes, ownMediaRoutes } from "./modules/media/routes";
+import { adminMediaRoutes, mediaRoutes, ownMediaRoutes, menuMediaRoutes } from "./modules/media/routes";
 import { cleanupMedia } from "./modules/media/service";
 import { adminStaffRoutes, ownStaffRoutes, publicStaffRoutes } from "./modules/staff/routes";
+
+import { adminMenuRoutes, publicMenuRoutes } from "./modules/menu/routes";
 
 export const app = new Hono<AppEnv>();
 app.use("/api/*", apiHeaders);
 app.route("/api/health", healthRoutes);
+app.route("/api/public/menu", publicMenuRoutes);
+app.route("/api/admin/menu", adminMenuRoutes);
+app.route("/api/admin/menu/items", menuMediaRoutes);
 app.route("/api/auth", authRoutes);
 app.route("/api/admin/users", accountRoutes);
 app.route("/api/public/staff", publicStaffRoutes);

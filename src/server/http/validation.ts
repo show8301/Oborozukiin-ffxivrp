@@ -73,3 +73,8 @@ export function booleanField(value: unknown, name: string) {
   if (typeof value !== "boolean") throw new ApiError("VALIDATION_FAILED", name);
   return Number(value);
 }
+
+export function integer(value: unknown, field: string, min = 0) {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min) throw new ApiError('VALIDATION_FAILED',field);
+  return value;
+}

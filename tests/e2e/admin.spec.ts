@@ -15,7 +15,7 @@ test("admin navigation supports desktop, mobile, keyboard, deep links and disabl
   await login(page);
   await expect(page).toHaveURL("/admin/users");
   const nav = page.getByRole("navigation", { name: "管理功能" });
-  for (const name of names.slice(0, 2)) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  for (const name of names.slice(0, 3)) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   const create = page.getByRole("heading", { name: "建立帳號", exact: true }).locator("..");
   await create.getByLabel("帳號", { exact: true }).fill("E2E-ADMIN");
   await create.getByLabel(/暫時密碼/).fill("SyntheticDuplicate1!");
@@ -25,7 +25,7 @@ test("admin navigation supports desktop, mobile, keyboard, deep links and disabl
   await expect(create.getByLabel(/暫時密碼/)).toHaveValue("");
   const requests: string[] = [];
   page.on("request", (request) => { if (/\/api\/(?:admin\/)?(?:menu|orders|schedules|payroll)/.test(request.url())) requests.push(request.url()); });
-  for (const name of names.slice(2)) {
+  for (const name of names.slice(3)) {
     const button = nav.getByRole("button", { name: name + " 開發中" });
     await expect(button).toBeDisabled();
     await button.evaluate((node: HTMLButtonElement) => node.click());
