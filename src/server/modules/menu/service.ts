@@ -63,3 +63,25 @@ export async function saveItem(db: D1Database, actor: Actor, id: string, input: 
   ]);
   return itemDto(result[version === null ? 0 : 1]!.results[0] as ItemRow);
 }
+
+export type MenuOrderEntry = { id: string; version: number };
+// The complete group is checked and updated in one transaction, including membership.
+export async function reorderMenu(db: D1Database, actor: Actor, entries: MenuOrderEntry[], categoryId: string | null, requestId: string) {
+  const table = categoryId === null ? 'menu_categories' : 'menu_items';
+  const json = JSON.stringify(entries), now = Date.now();
+  const scope = categoryId === null ? '1=1' : 'm.category_id=?';
+  const groupParams = categoryId === null ? [] : [categoryId];
+  await guardedWrite(db,actor,'ADMIN',now,[
+    db.prepare(`INSERT INTO media_conflict_guard SELECT (
+      (SELECT count(*) FROM ${table} m WHERE ${scope})=json_array_length(?)
+      AND NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN ${table} m ON m.id=json_extract(e.value,'$.id')
+        WHERE m.id IS NULL OR m.version<>json_extract(e.value,'$.version') ${categoryId === null ? '' : 'OR m.category_id<>?'}))`)
+      .bind(...groupParams,json,json,...groupParams),
+    db.prepare(`UPDATE ${table} SET sort_order=(SELECT CAST(e.key AS INTEGER) FROM json_each(?) e WHERE json_extract(e.value,'$.id')=${table}.id),
+      version=version+1,updated_at=? WHERE id IN (SELECT json_extract(value,'$.id') FROM json_each(?))
+      AND sort_order<>(SELECT CAST(e.key AS INTEGER) FROM json_each(?) e WHERE json_extract(e.value,'$.id')=${table}.id)`)
+      .bind(json,now,json,json),
+    audit(db,actor.id,categoryId === null ? 'MENU_CATEGORIES_REORDERED' : 'MENU_ITEMS_REORDERED',categoryId ?? 'menu',now,requestId),
+    db.prepare('DELETE FROM media_conflict_guard'),
+  ]);
+}

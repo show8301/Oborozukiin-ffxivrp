@@ -1,66 +1,64 @@
 import { expect,test } from '@playwright/test';
-
-test('menu create/edit/reload, zero Gil, visibility, deferred Canvas image save and retry on desktop/mobile',async ({ page }) => {
-  const categoryName = '合成茶席' + Date.now(),productName = '合成免費茶' + Date.now();
-  await page.goto('/login');
-  await page.getByLabel('帳號',{ exact:true }).fill('e2e-admin');
-  await page.getByLabel('密碼',{ exact:true }).fill('SyntheticAdmin1!');
-  await page.getByRole('button',{ name:'登入',exact:true }).click();
-  await page.getByRole('link',{ name:'菜單管理',exact:true }).click();
-  await expect(page).toHaveURL('/admin/menu');
-  await page.getByRole('textbox',{ name:'分類名稱',exact:true }).fill(categoryName);
-  await page.getByRole('spinbutton',{ name:'分類排序',exact:true }).fill('0');
-  await page.getByRole('button',{ name:'建立分類',exact:true }).click();
-  await expect(page.getByRole('button',{ name:'儲存分類',exact:true })).toBeVisible();
-  await page.getByRole('textbox',{ name:'分類名稱',exact:true }).fill(categoryName + '更新');
-  await page.getByRole('button',{ name:'儲存分類',exact:true }).click();
-  await expect(page.getByRole('combobox',{ name:'編輯分類',exact:true })).toContainText(categoryName + '更新');
-  await page.getByRole('button',{ name:'新增商品／服務',exact:true }).click();
-  const editor = page.getByRole('heading',{ name:'新增商品／服務',exact:true }).locator('..');
-  await editor.getByRole('textbox',{ name:'商品名稱',exact:true }).fill(productName);
-  await editor.getByRole('combobox',{ name:'分類',exact:true }).selectOption({ label:categoryName + '更新' });
-  await editor.getByRole('textbox',{ name:'簡介',exact:true }).fill('重新整理後仍應出現的合成說明');
-  await editor.getByRole('spinbutton',{ name:'單價（Gil）',exact:true }).fill('0');
-  await editor.getByLabel('前台公開',{ exact:true }).check();
-  await editor.getByLabel('上架',{ exact:true }).uncheck();
-  await editor.getByLabel('內部備註（不公開）',{ exact:true }).fill('合成私有備註');
-  const writes:string[] = [];
-  page.on('request',r => { if (r.method() === 'PUT' && r.url().includes('/image')) writes.push(r.url()); });
-  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width=300;c.height=200;const ctx=c.getContext('2d')!;ctx.fillStyle='#704050';ctx.fillRect(0,0,300,200);ctx.fillStyle='#f5e6cb';ctx.font='40px sans-serif';ctx.fillText('TEST',50,100);return c.toDataURL('image/png').split(',')[1]!; });
-  await editor.getByLabel('選擇商品圖片',{ exact:true }).setInputFiles({ name:'synthetic-menu.png',mimeType:'image/png',buffer:Buffer.from(png,'base64') });
-  await expect(editor.getByAltText('待儲存商品圖片')).toBeVisible(); expect(writes).toHaveLength(0);
-  await page.route('**/api/admin/menu/items/*/image',route => route.fulfill({ status:503,contentType:'application/json',body:JSON.stringify({ error:{ code:'SERVICE_UNAVAILABLE',message:'合成失敗' } }) }));
-  await editor.getByRole('button',{ name:'儲存商品',exact:true }).click();
-  await expect(editor.getByRole('alert')).toContainText('文字已儲存；圖片尚未確認');
-  await expect(editor.getByAltText('待儲存商品圖片')).toBeVisible();
-  await page.unroute('**/api/admin/menu/items/*/image');
-  await editor.getByRole('button',{ name:'儲存商品',exact:true }).click();
-  await expect(page).toHaveURL(/\/admin\/menu\?item=[0-9a-f-]{36}$/);
-  await page.reload();
-  const edited = page.getByRole('heading',{ name:'編輯商品：' + productName,exact:true }).locator('..');
-  await expect(edited.getByRole('textbox',{ name:'簡介',exact:true })).toHaveValue('重新整理後仍應出現的合成說明');
-  await expect(edited.getByRole('spinbutton',{ name:'單價（Gil）',exact:true })).toHaveValue('0');
-  await expect(edited.getByLabel('上架',{ exact:true })).not.toBeChecked();
-  await expect(edited.getByAltText('目前商品圖片')).toBeVisible();
-  const img = edited.getByAltText('目前商品圖片'); await expect.poll(() => img.evaluate((e:HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
-  await page.screenshot({ path:'test-results/menu-desktop.png',fullPage:true });
-  const adminUrl = page.url();
-  await page.goto('/menu');
-  const product = page.getByRole('article').filter({ has:page.getByRole('heading',{ name:productName,exact:true }) });
-  await expect(product).toContainText('0 Gil'); await expect(product).toContainText('暫停供應');
-  await expect(page.getByText('合成私有備註',{ exact:true })).toHaveCount(0);
-  await page.setViewportSize({ width:390,height:844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path:'test-results/menu-public-mobile.png',fullPage:true });
-  await page.goto(adminUrl);
-  await page.getByRole('button',{ name:'後台選單',exact:true }).click();
-  await expect(page.getByRole('link',{ name:'菜單管理',exact:true })).toBeVisible();
-  await page.getByRole('button',{ name:'後台選單',exact:true }).click();
-  await expect(edited.getByRole('textbox',{ name:'商品名稱',exact:true })).toHaveValue(productName);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path:'test-results/menu-admin-mobile.png',fullPage:true });
-  await edited.getByLabel('前台公開',{ exact:true }).uncheck();
-  await edited.getByRole('button',{ name:'儲存商品',exact:true }).click();
-  await expect(page.getByRole('status').filter({ hasText:'商品與圖片已儲存' })).toContainText('商品與圖片已儲存');
-  await page.goto('/menu'); await expect(page.getByRole('heading',{ name:productName,exact:true })).toHaveCount(0);
+import type { Page } from '@playwright/test';
+import type { ManagedMenu, MenuCategory, MenuItem } from '../../src/shared/menu';
+async function signin(page: Page) {
+  await page.goto('/login');await page.getByLabel('帳號',{exact:true}).fill('e2e-admin');await page.getByLabel('密碼',{exact:true}).fill('SyntheticAdmin1!');await page.getByRole('button',{name:'登入',exact:true}).click();if ((page.viewportSize()?.width ?? 1280) <= 760) await page.getByRole('button',{name:'後台選單',exact:true}).click();await page.getByRole('link',{name:'菜單管理',exact:true}).click();
+}
+const origin = 'http://127.0.0.1:4173';
+async function managed(page: Page): Promise<ManagedMenu> { return (await (await page.request.get('/api/admin/menu')).json()).data; }
+async function seed(page: Page,prefix: string) {
+  const id = crypto.randomUUID();const c = await page.request.post('/api/admin/menu/categories',{headers:{Origin:origin},data:{id,name:prefix,sortOrder:0}});expect(c.status()).toBe(201);
+  const items: MenuItem[] = [];
+  for (let i=0;i<3;i++) { const r = await page.request.post('/api/admin/menu/items',{headers:{Origin:origin},data:{id:crypto.randomUUID(),categoryId:id,name:prefix+i,description:'',price:0,unitLabel:'份',sortOrder:i,isPublic:true,isActive:true,gameItemName:'',internalNote:'',isLimited:false,isRecommended:false}});expect(r.status()).toBe(201);items.push((await r.json()).data); }
+  await page.reload();return { category:(await c.json()).data as MenuCategory,items };
+}
+async function drag(page: Page,from: ReturnType<Page['getByRole']>,to: ReturnType<Page['getByRole']>) {
+  await from.scrollIntoViewIfNeeded();await to.scrollIntoViewIfNeeded();const a = await from.boundingBox(),b = await to.boundingBox();expect(a).not.toBeNull();expect(b).not.toBeNull();
+  // Nearby rows in the scoped groups are simultaneously visible in these cases.
+  await page.mouse.move(a!.x+a!.width/2,a!.y+a!.height/2);await page.mouse.down();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2,{steps:8});await page.mouse.up();
+}
+test('menu dialogs preserve cancel, focus, deferred Canvas image retry and saved reload',async ({ page }) => {
+  const name='dialog-'+Date.now();await signin(page);
+  const newCategory = page.getByRole('button',{name:'新增分類',exact:true});await newCategory.click();let dialog=page.getByRole('dialog',{name:'新增分類',exact:true});await expect(dialog.getByRole('textbox',{name:'分類名稱',exact:true})).toBeFocused();
+  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(newCategory).toBeFocused();
+  await newCategory.click();dialog=page.getByRole('dialog');await dialog.getByRole('textbox',{name:'分類名稱',exact:true}).fill(name);await dialog.getByRole('button',{name:'建立分類',exact:true}).click();await expect(dialog).toHaveCount(0);
+  await page.getByRole('button',{name:'編輯分類 '+name,exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('textbox',{name:'分類名稱',exact:true}).fill(name+'未存');page.once('dialog',d=>d.dismiss());await page.keyboard.press('Escape');await expect(dialog).toBeVisible();const dirtyUrl=page.url();page.once('dialog',d=>d.dismiss());await page.goBack();await expect(page).toHaveURL(dirtyUrl);await expect(dialog).toBeVisible();page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'取消／關閉',exact:true}).click();await expect(page.getByRole('button',{name:'編輯分類 '+name,exact:true})).toBeFocused();
+  expect((await managed(page)).categories.some(c=>c.name===name+'未存')).toBe(false);
+  await page.getByRole('button',{name:'編輯分類 '+name,exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('textbox',{name:'分類名稱',exact:true}).fill(name+'更新');await dialog.getByRole('button',{name:'儲存分類',exact:true}).click();await expect(dialog).toHaveCount(0);
+  const category=(await managed(page)).categories.find(c=>c.name===name+'更新')!;
+  await page.getByRole('button',{name:'新增商品／服務',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('textbox',{name:'商品名稱',exact:true}).fill(name+'茶');await dialog.getByRole('combobox',{name:'分類',exact:true}).selectOption(category.id);await dialog.getByRole('textbox',{name:'簡介',exact:true}).fill('合成重整文字');await dialog.getByLabel('前台公開',{exact:true}).check();
+  let puts=0;page.on('request',r=>{if(r.method()==='PUT'&&r.url().includes('/image'))puts++;});
+  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=160;c.height=100;c.getContext('2d')!.fillRect(0,0,160,100);return c.toDataURL().split(',')[1]!;});
+  const image={name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')};
+  await dialog.getByLabel('選擇商品圖片',{exact:true}).setInputFiles(image);await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();expect(puts).toBe(0);
+  await page.route('**/api/admin/menu/items/*/image',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{code:'SERVICE_UNAVAILABLE',message:'synthetic failure'}})}));await dialog.getByRole('button',{name:'儲存商品',exact:true}).click();await expect(dialog.getByRole('alert')).toContainText('文字已儲存；圖片尚未確認');await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
+  await page.unroute('**/api/admin/menu/items/*/image');await dialog.getByRole('button',{name:'儲存商品',exact:true}).click();await expect(dialog).toHaveCount(0);await page.reload();await page.getByRole('button',{name:'編輯商品 '+name+'茶',exact:true}).click();dialog=page.getByRole('dialog');await expect(dialog.getByRole('textbox',{name:'簡介',exact:true})).toHaveValue('合成重整文字');await expect.poll(()=>dialog.getByAltText('目前商品圖片').evaluate((e:HTMLImageElement)=>e.naturalWidth)).toBeGreaterThan(0);
+  const old=(await managed(page)).items.find(i=>i.name===name+'茶')!;const count=puts;await dialog.getByLabel('選擇商品圖片',{exact:true}).setInputFiles(image);await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'取消／關閉',exact:true}).click();expect(puts).toBe(count);expect((await managed(page)).items.find(i=>i.id===old.id)!.imageId).toBe(old.imageId);
+  await page.getByRole('button',{name:'編輯商品 '+name+'茶',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByLabel('上架',{exact:true}).uncheck();await dialog.getByRole('button',{name:'儲存商品',exact:true}).click();await expect(dialog).toHaveCount(0);await page.goto('/menu');await expect(page.getByRole('article').filter({has:page.getByRole('heading',{name:name+'茶',exact:true})})).toContainText('暫停供應');
+});
+test('menu ordering pointer and keyboard save once, survives refresh; failure and real stale version never overwrite',async ({ page }) => {
+  await signin(page);const {category,items}=await seed(page,'sort-'+Date.now());
+  const categories=page.getByRole('list',{name:'分類排序',exact:true});let writes=0;page.on('request',r=>{if(r.url().endsWith('/order')&&r.method()==='PATCH')writes++;});
+  const beforeCategories=(await managed(page)).categories,index=beforeCategories.findIndex(c=>c.id===category.id),neighbor=beforeCategories[index === 0 ? 1 : index-1]!;
+  await drag(page,categories.getByRole('button',{name:'拖曳排序 '+category.name,exact:true}),categories.getByRole('button',{name:'拖曳排序 '+neighbor.name,exact:true}));
+  expect(writes).toBe(0);let group=categories.locator('..');await page.route('**/api/admin/menu/categories/order',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{code:'SERVICE_UNAVAILABLE',message:'合成故障'}})}));await group.getByRole('button',{name:'儲存排序',exact:true}).click();await expect(group.getByRole('alert')).toContainText('排序尚未確認儲存');await expect(group.getByText('排序尚未儲存。',{exact:true})).toBeVisible();await expect(page.getByText('排序已儲存，重新整理與公開菜單會使用相同順序。',{exact:true})).toHaveCount(0);
+  await page.unroute('**/api/admin/menu/categories/order');await group.getByRole('button',{name:'儲存排序',exact:true}).click();await expect(page.getByText('排序已儲存，重新整理與公開菜單會使用相同順序。',{exact:true})).toBeVisible();expect(writes).toBe(2);
+  const categoryRows=(await managed(page)).categories;await page.reload();await expect(categories.getByRole('heading',{level:3})).toHaveText(categoryRows.map(c=>c.name));
+  const list=page.getByRole('list',{name:category.name+'商品排序',exact:true});group=list.locator('..');
+  await drag(page,list.getByRole('button',{name:'拖曳排序 '+items[0]!.name,exact:true}),list.getByRole('button',{name:'拖曳排序 '+items[1]!.name,exact:true}));expect(writes).toBe(2);
+  // A real competing editor changes a non-sort field; this must invalidate the entire pending group.
+  const item=items[0]!;const {id,version,categoryId,name,description:_old,price,unitLabel,sortOrder,isPublic,isActive,gameItemName,internalNote,isLimited,isRecommended}=item;void _old;
+  const patch=await page.request.patch('/api/admin/menu/items/'+id,{headers:{Origin:origin},data:{version,categoryId,name,description:'另一位管理者更新',price,unitLabel,sortOrder,isPublic,isActive,gameItemName,internalNote,isLimited,isRecommended}});expect(patch.status()).toBe(200);
+  await group.getByRole('button',{name:'儲存排序',exact:true}).click();await expect(group.getByRole('alert')).toContainText('版本衝突');const conflicted=(await managed(page)).items.filter(i=>i.categoryId===category.id);expect(conflicted.map(i=>i.id)).toEqual(items.map(i=>i.id));expect(conflicted[0]!.description).toBe('另一位管理者更新');
+  await group.getByRole('button',{name:'取消排序',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'重新讀取資料',exact:true}).click();await expect(page.getByText('已重新讀取資料。',{exact:true})).toBeVisible();
+  await list.getByRole('button',{name:'拖曳排序 '+items[2]!.name,exact:true}).press('ArrowUp');await group.getByRole('button',{name:'儲存排序',exact:true}).click();await expect(page.getByText('排序已儲存，重新整理與公開菜單會使用相同順序。',{exact:true})).toBeVisible();const expected=[items[0]!.name,items[2]!.name,items[1]!.name];await page.reload();await expect(list.getByRole('heading',{level:4})).toHaveText(expected);
+  await page.screenshot({path:'test-results/menu-dialog-desktop.png',fullPage:true});await page.goto('/menu');const section=page.locator('section').filter({has:page.getByRole('heading',{name:category.name,exact:true})}).first();await expect(section.getByRole('heading',{level:3})).toHaveText(expected);
+});
+test('menu mobile touch handle, accessible buttons, dialog scrolling and keyboard focus containment',async ({ browser }) => {
+  const context=await browser.newContext({baseURL:origin,viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage();await signin(page);const {category,items}=await seed(page,'touch-'+Date.now());const list=page.getByRole('list',{name:category.name+'商品排序',exact:true});const first=list.getByRole('button',{name:'拖曳排序 '+items[0]!.name,exact:true}),second=list.getByRole('button',{name:'拖曳排序 '+items[1]!.name,exact:true});await second.scrollIntoViewIfNeeded();const a=(await first.boundingBox())!,b=(await second.boundingBox())!;const cdp=await context.newCDPSession(page);const x=a.x+a.width/2,y=a.y+a.height/2;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let t=1;t<=5;t++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+(b.y+b.height/2-y)*t/5}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  expect(await list.getByRole('heading',{level:4}).allTextContents()).toEqual([items[1]!.name,items[0]!.name,items[2]!.name]);await list.locator('..').getByRole('button',{name:'儲存排序',exact:true}).tap();await expect(page.getByText('排序已儲存，重新整理與公開菜單會使用相同順序。',{exact:true})).toBeVisible();
+  await list.getByRole('button',{name:'上移 '+items[2]!.name,exact:true}).tap();await list.locator('..').getByRole('button',{name:'取消排序',exact:true}).tap();
+  await page.getByRole('button',{name:'編輯商品 '+items[0]!.name,exact:true}).tap();const dialog=page.getByRole('dialog');await expect(dialog.getByRole('textbox',{name:'商品名稱',exact:true})).toBeFocused();for(let i=0;i<24;i++){await page.keyboard.press('Tab');expect(await dialog.evaluate(e=>e.contains(document.activeElement))).toBe(true);}
+  await dialog.getByRole('textbox',{name:'內部備註（不公開）',exact:true}).fill('尚未儲存');await dialog.getByRole('button',{name:'儲存商品',exact:true}).scrollIntoViewIfNeeded();await expect(dialog.getByRole('button',{name:'儲存商品',exact:true})).toBeInViewport();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);const box=(await dialog.boundingBox())!;expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThanOrEqual(844);await page.screenshot({path:'test-results/menu-dialog-mobile.png',fullPage:true});page.once('dialog',d=>d.accept());await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(page.getByRole('button',{name:'編輯商品 '+items[0]!.name,exact:true})).toBeFocused();await context.close();
 });

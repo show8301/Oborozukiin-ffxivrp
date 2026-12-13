@@ -38,3 +38,32 @@
 }
 
 .menu-admin-image { display: block; max-width: min(100%, 22rem); max-height: 18rem; object-fit: contain; }
+
+.menu-section-heading, .menu-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.menu-sort-list { list-style: none; padding: 0; }
+.menu-sort-row { display: flex; gap: 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--color-border); }
+.menu-sort-row.is-drop-target { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.menu-sort-controls { display: flex; gap: .3rem; flex-shrink: 0; }
+.portal-shell .menu-sort-controls button { min-width: 44px; min-height: 44px; }
+.menu-drag-handle { touch-action: none; user-select: none; cursor: grab !important; }
+.menu-drag-handle:active { cursor: grabbing !important; }
+.menu-row-content { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.menu-row-content > div { min-width: 0; }
+.menu-row-content > button { flex-shrink: 0; }
+.menu-row-content h3, .menu-row-content h4 { margin-block: .25rem; }
+.menu-row-content p { margin-block: .3rem; }
+.menu-order-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.menu-dialog { color: var(--color-text); background: var(--color-panel); border: 1px solid var(--color-border); border-radius: .6rem; width: min(44rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); max-height: calc(100dvh - 2rem); box-sizing: border-box; padding: 0; overflow: auto; overscroll-behavior: contain; }
+.menu-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.menu-dialog-header { position: sticky; top: 0; z-index: 1; padding: 1rem; background: var(--color-panel); border-bottom: 1px solid var(--color-border); }
+.menu-dialog-header h2 { font-size: 1.25rem; margin: 0; overflow-wrap: anywhere; }
+.menu-dialog-body { padding: 1rem; }
+.menu-dialog-body > .portal-card { margin: 0; padding: 0; border: 0; }
+.menu-dialog-body > .portal-card > h2 { display: none; }
+@media(max-width:600px) {
+  .menu-sort-row { align-items: flex-start; gap: .6rem; }
+  .menu-sort-controls { flex-direction: column; }
+  .menu-row-content { align-items: flex-start; }
+  .menu-dialog { width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
+  .menu-dialog-header, .menu-dialog-body { padding: .8rem; }
+}

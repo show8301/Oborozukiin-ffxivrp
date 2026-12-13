@@ -3,7 +3,7 @@ import { ApiError, requireLocalPhaseTwo, sameOrigin } from '../../http/api';
 import type { AppEnv } from '../../http/api';
 import { integer, booleanField, idField, jsonObject, textField } from '../../http/validation';
 import { requireSession } from '../auth/session';
-import { managedMenu, publicMenu, saveCategory, saveItem } from './service';
+import { managedMenu, publicMenu, saveCategory, saveItem, reorderMenu } from './service';
 const admin = requireSession({ role: 'ADMIN' });
 const categoryFields = ['name','sortOrder'];
 const itemFields = ['categoryId','name','description','unitLabel','price','sortOrder','isActive','isPublic','gameItemName','internalNote','isLimited','isRecommended'];
@@ -17,6 +17,23 @@ export const adminMenuRoutes = new Hono<AppEnv>()
   .get('/',requireLocalPhaseTwo,admin,async c => c.json({ data: await managedMenu(c.env.DB) }))
   .get('/categories',requireLocalPhaseTwo,admin,async c => c.json({ data: (await managedMenu(c.env.DB)).categories }))
   .get('/items',requireLocalPhaseTwo,admin,async c => c.json({ data: (await managedMenu(c.env.DB)).items }));
+// Declared exact paths take precedence over /:id in Hono's router.
+for (const group of ['categories','items'] as const) {
+  adminMenuRoutes.patch('/'+group+'/order',requireLocalPhaseTwo,sameOrigin,admin,async c => {
+    const body = await jsonObject(c.req.raw,group === 'items' ? ['entries','categoryId'] : ['entries']);
+    if (!Array.isArray(body.entries) || body.entries.length < 1 || body.entries.length > 200) throw new ApiError('VALIDATION_FAILED','entries');
+    const entries = body.entries.map((value: unknown) => {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError('VALIDATION_FAILED','entries');
+      const row = value as Record<string,unknown>;
+      if (Object.keys(row).length !== 2 || !('id' in row) || !('version' in row)) throw new ApiError('VALIDATION_FAILED','entries');
+      return { id: idField(row.id),version: integer(row.version,'version',1) };
+    });
+    if (new Set(entries.map(row => row.id)).size !== entries.length) throw new ApiError('VALIDATION_FAILED','entries');
+    await reorderMenu(c.env.DB,c.get('actor'),entries,group === 'items' ? idField(body.categoryId,'categoryId') : null,c.get('requestId'));
+    return c.body(null,204);
+  });
+}
+
 for (const method of ['post','patch'] as const) {
   const create = method === 'post';
   adminMenuRoutes[method](create ? '/categories' : '/categories/:id',requireLocalPhaseTwo,sameOrigin,admin,async c => {

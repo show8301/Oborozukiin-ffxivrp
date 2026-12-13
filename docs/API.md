@@ -143,3 +143,7 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 - `DELETE /admin/menu/items/:id/image`：JSON `{version}`，204。圖片發布／撤下均使商品 version +1；文字與圖片分兩步儲存，圖片失敗保留舊引用並在前端明示部分成功。`GET /media/:id` 按當前商品公開狀態及 ADMIN 權限判斷，不公開圖對匿名／非 ADMIN 回 404；公開但下架仍可讀。
 
 無分類停用／刪除、商品刪除、POS 或薪資 API。詳見 [本批交付](BATCH2_MENU_2026-12-14.md)。
+
+## MENU-06 dialog／群組排序（2026-12-14，本機，未部署）
+
+新增 `PATCH /admin/menu/categories/order` body `{entries:[{id,version}]}`；`PATCH /admin/menu/items/order` body `{categoryId,entries:[{id,version}]}`。順序即陣列位置，必須包含整組且 ID 唯一，1～200 entries、既有 16 KiB body 上限；不是跨分類移動 API。ADMIN／同源／完成改密碼，提交時重新驗證角色、群組成員與每筆 version。原子更新真的改變的 sort_order／version＋一筆群組 audit；204 成功、400 無效資料、409 成員／版本衝突，失敗沒有部分更新。正常成功後重讀管理清單，回應不確定則提示重讀而不自動覆蓋。原單筆 PATCH 與圖片 API 相容；沒有 schema 變更。[本輪操作與驗證](BATCH2_MENU_DIALOG_SORT_2026-12-14.md)。
