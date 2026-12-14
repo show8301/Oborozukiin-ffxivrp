@@ -148,7 +148,7 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 
 新增 `PATCH /admin/menu/categories/order` body `{entries:[{id,version}]}`；`PATCH /admin/menu/items/order` body `{categoryId,entries:[{id,version}]}`。順序即陣列位置，必須包含整組且 ID 唯一，1～200 entries、既有 16 KiB body 上限；不是跨分類移動 API。ADMIN／同源／完成改密碼，提交時重新驗證角色、群組成員與每筆 version。原子更新真的改變的 sort_order／version＋一筆群組 audit；204 成功、400 無效資料、409 成員／版本衝突，失敗沒有部分更新。正常成功後重讀管理清單，回應不確定則提示重讀而不自動覆蓋。原單筆 PATCH 與圖片 API 相容；沒有 schema 變更。[本輪操作與驗證](BATCH2_MENU_DIALOG_SORT_2026-12-14.md)。
 
-## 第三批實際合約（2026-12-14，已核准 Staging 發布）
+## 第三批實際合約（2026-12-14，Staging 已發布）
 
 本節優先於上方 SCH 候選路由。所有寫入皆要求同源、完成改密碼的 Session；提交時重驗角色／本人綁定／Session 與場次版本。未登入 401、無角色／本人 403、輸入 400、找不到場次 404、不支援 Method 405＋Allow、過期版本／非法狀態／重疊或去重鍵內容不符 409。既有 16 KiB JSON 上限及錯誤 envelope 不變。
 

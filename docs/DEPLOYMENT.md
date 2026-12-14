@@ -164,3 +164,7 @@ AUTH 與圖片 mutation 僅開放 loopback 本機。管理者 CLI、D1、R2 與 
 # 2026-12-12 最新 Staging 手動部署
 
 依使用者「先部署、暫緩追加驗收」指示，普通 Staging 已部署目前工作樹版本 `2a688096-f607-4916-8d5b-80e3afcb0276`，包含第一批既有功能、Canvas／結構檢查及改密碼 D1 RPC 3→2 修正。D1 migration 已有三批，沒有新增套用；短效診斷能力與合成資料已清理。一般登入／圖片仍關閉，不代表 T10／T08 已驗收；正式 KDF 參數待核准。未 push dev/main 或操作 Production，後續 Git 自動部署可能覆蓋手動版本。[交付與部署證據](STAGING_BATCH1_FOLLOWUP_2026-12-12.md)
+
+## 第三批營業日期／出勤 Staging 發布（2026-12-14）
+
+使用者本輪核准，功能 commit `bba3150` 已提交／推送 dev 並由既有 Workers Builds 自動部署，功能版本 `2f65681d-ef82-4e9d-9045-d6abe90b5e7c`、100%。Staging D1 先匯出並驗讀備份，再套用 0005／0006，原帳號／店員／餐飲四項與圖片引用保留。兩場最小合成抽查、取消歷史及精確清理完成；既有資料逐列與餐飲圖片 bytes 比對一致。沒有重設帳密或操作 main／Production，CPU／完整託管復原未宣稱通過。詳細備份、回復方式與抽查證據見 [第三批發布紀錄](BATCH3_STAGING_RELEASE_2026-12-14.md)。後續本輪文件同步仍依原 dev pipeline 自動部署相同功能；不含遠端 migration hook。
