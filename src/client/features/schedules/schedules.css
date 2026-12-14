@@ -1,0 +1,35 @@
+.schedule-create,.schedule-card { border:1px solid var(--portal-border,#b7a58b);padding:1rem;margin:1rem 0;border-radius:.5rem;min-width:0; }
+.schedule-draft {display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;border-bottom:1px solid #b7a58b;padding:.8rem 0;margin-bottom:.8rem;}
+.schedule-toolbar {display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;}
+.schedule-card label,.schedule-create label {display:flex;flex-direction:column;gap:.3rem;min-width:0;}
+.schedule-card fieldset {display:grid;gap:.8rem;min-width:0;margin:1rem 0;}
+.schedule-create input {max-width:100%;min-width:0;}
+.schedule-table-wrap {overflow-x:auto;}
+.schedule-card table {width:100%;border-collapse:collapse;}
+.schedule-card td,.schedule-card th {text-align:left;vertical-align:top;padding:.5rem;border-bottom:1px solid #b7a58b;}
+.schedule-note {white-space:pre-wrap;overflow-wrap:anywhere;}
+.schedule-card pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;}
+.schedule-card textarea {width:100%;box-sizing:border-box;min-height:5rem;}
+@media(max-width:600px){.schedule-draft {display:grid;grid-template-columns:minmax(0,1fr);}.schedule-card {padding:.75rem;}.schedule-card th,.schedule-card td{padding:.3rem;}.schedule-card button,.schedule-create button{min-height:44px;}}
+.schedule-own-status {display:flex;justify-content:space-between;align-items:center;gap:.75rem;}
+.schedule-reply-form>fieldset {display:block;min-width:0;}
+.schedule-reply-controls {display:flex;flex-wrap:wrap;align-items:end;gap:1rem;margin-top:.75rem;}
+.schedule-reply-form .schedule-radio-group {display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:0;padding:.5rem;min-width:0;}
+.schedule-reply-form .schedule-radio-group label {display:inline-flex;flex-direction:row;align-items:center;gap:.3rem;min-height:44px;}
+.schedule-radio-group input {width:auto;min-height:0;margin:0;}
+.schedule-note-save {display:flex;gap:.5rem;align-items:end;flex:1;min-width:0;width:100%;}
+.schedule-note-save label {flex:1;min-width:0;}
+.schedule-note-save input {box-sizing:border-box;width:100%;min-width:0;}
+.schedule-note-save button {flex-shrink:0;white-space:nowrap;}
+.schedule-own-status {flex-wrap:wrap;}
+.schedule-table-wrap table {min-width:28rem;}
+@media(max-width:600px){.schedule-reply-controls {display:block;}.schedule-note-save {margin-top:.75rem;}}
+.portal-shell .schedule-radio-group input[type=radio] {width:1rem;height:1rem;flex:0 0 1rem;padding:0;}
+.schedule-reply-form .schedule-radio-group label {white-space:nowrap;flex:0 0 auto;}
+
+.schedule-overview-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem;}
+.schedule-overview-heading h3 {margin:0;}
+.schedule-overview-heading button {flex-shrink:0;}
+.schedule-overview>p {overflow-wrap:anywhere;line-height:1.8;}
+.schedule-admin-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1rem;}
+.schedule-admin-actions button {width:100%;height:100%;}

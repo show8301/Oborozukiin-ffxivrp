@@ -8,7 +8,7 @@ const SessionContext = createContext<Session | null>(null);
 export function useSession() { return useContext(SessionContext); }
 const navigation = [
   ["店員管理", "/admin/staff"], ["帳號與權限管理", "/admin/users"],
-  ["菜單管理", "/admin/menu"], ["消費紀錄管理", null], ["營業規劃管理", null], ["薪資管理", null],
+  ["菜單管理", "/admin/menu"], ["消費紀錄管理", null], ["營業規劃管理", "/admin/schedules"], ["薪資管理", null],
 ] as const;
 
 export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password" }) {
@@ -80,7 +80,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
             {area === "admin" && navigation.map(([name, path]) => path
               ? <NavLink key={name} to={path} onClick={selectPage}>{name}</NavLink>
               : <button key={name} disabled>{name} <small>開發中</small></button>)}
-            {session.roles.includes("STAFF") && session.staffId && <Link to="/staff-portal" onClick={selectPage}>本人資料維護</Link>}
+            {session.roles.includes("STAFF") && session.staffId && <><Link to="/staff-portal" onClick={selectPage}>本人資料維護</Link><Link to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</Link></>}
             {area !== "admin" && !session.mustChangePassword && session.roles.includes("ADMIN") && <Link to="/admin/users" onClick={selectPage}>管理後台</Link>}
             <Link to="/change-password" onClick={selectPage}>修改密碼</Link>
             <Link to="/" onClick={selectPage}>公開網站</Link>

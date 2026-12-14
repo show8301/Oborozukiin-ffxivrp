@@ -1,3 +1,4 @@
+import { NextBusinessDate } from '../../features/schedules/pages';
 import { PublicMenuPage } from "../../features/menu/pages";
 import { useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
@@ -72,7 +73,7 @@ function Home() {
   const [featured] = useState(() => staff[Math.floor(Math.random() * staff.length)] ?? staff[0]);
   return <>
     <section className="home-hero"><div className="container"><h1>朧月館</h1><p>月色深處，留一席給你</p><small>標語與主視覺為設計示意</small></div></section>
-    <section className="visit-strip container"><div><h2>下次營業</h2><p>營業日期籌備中</p></div><div><h2>遊戲內地址</h2><p>地址待提供</p></div></section>
+    <section className="visit-strip container"><div><h2>下次營業</h2><NextBusinessDate /></div><div><h2>遊戲內地址</h2><p>地址待提供</p></div></section>
     <section className="home-story container"><div><h2>關於本院</h2><p>朧月館是《Final Fantasy XIV》的角色扮演店。</p><Link className="text-link" to="/about">走進朧月館 →</Link></div><img src={asset("tatami")} alt="紙門與榻榻米茶席示意" /></section>
     <section className="container home-announcements"><div className="row-heading"><p className="eyebrow">館內便箋</p><h2>最新公告</h2></div><div><p className="announcement-label">開館消息</p><h3>下一場月下相聚，正在準備中</h3><p>營業日期與活動內容確認後，將在此公告。期待與你在紙門另一側相見。</p><p className="muted">公告文案為設計示意</p></div></section>
     <section className="container home-staff" aria-labelledby="featured-staff-title"><div className="featured-person"><img src={asset(featured.photo)} alt={featured.name + " 的形象照"} loading="lazy" /><div><p className="eyebrow" id="featured-staff-title">今夜，與誰相遇</p><h2>{featured.name}</h2><p>{featured.bio}</p></div></div><Link className="paper-button" to="/staff">店員介紹 →</Link></section>

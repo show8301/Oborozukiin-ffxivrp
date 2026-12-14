@@ -15,7 +15,7 @@ export type Profile = {
   photoIds: string[];
 };
 
-const positionNames = { MANAGER: "經理", SERVER: "服務生", APPOINTMENT: "指名人員", PART_TIME: "兼職" };
+const positionNames = { MANAGER: "經理", FRONT_DESK: "櫃檯", SERVER: "服務生", APPOINTMENT: "指名人員", PART_TIME: "兼職" };
 export const rpNames = { LIGHT: "輕", MEDIUM: "中", HEAVY: "重" };
 
 export function imageUrl(id: string) {

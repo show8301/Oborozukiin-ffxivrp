@@ -1,4 +1,4 @@
-export const POSITIONS = ["MANAGER", "SERVER", "APPOINTMENT", "PART_TIME"] as const;
+export const POSITIONS = ["MANAGER", "FRONT_DESK", "SERVER", "APPOINTMENT", "PART_TIME"] as const;
 export const RP_LEVELS = ["LIGHT", "MEDIUM", "HEAVY"] as const;
 export type Position = typeof POSITIONS[number];
 export type RpLevel = typeof RP_LEVELS[number];

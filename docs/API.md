@@ -147,3 +147,25 @@ Validator 採 route 專用 schema。先檢查 Content-Type、body 上限及外�
 ## MENU-06 dialog／群組排序（2026-12-14，Staging 已部署）
 
 新增 `PATCH /admin/menu/categories/order` body `{entries:[{id,version}]}`；`PATCH /admin/menu/items/order` body `{categoryId,entries:[{id,version}]}`。順序即陣列位置，必須包含整組且 ID 唯一，1～200 entries、既有 16 KiB body 上限；不是跨分類移動 API。ADMIN／同源／完成改密碼，提交時重新驗證角色、群組成員與每筆 version。原子更新真的改變的 sort_order／version＋一筆群組 audit；204 成功、400 無效資料、409 成員／版本衝突，失敗沒有部分更新。正常成功後重讀管理清單，回應不確定則提示重讀而不自動覆蓋。原單筆 PATCH 與圖片 API 相容；沒有 schema 變更。[本輪操作與驗證](BATCH2_MENU_DIALOG_SORT_2026-12-14.md)。
+
+## 第三批實際合約（2026-12-14，已核准 Staging 發布）
+
+本節優先於上方 SCH 候選路由。所有寫入皆要求同源、完成改密碼的 Session；提交時重驗角色／本人綁定／Session 與場次版本。未登入 401、無角色／本人 403、輸入 400、找不到場次 404、不支援 Method 405＋Allow、過期版本／非法狀態／重疊或去重鍵內容不符 409。既有 16 KiB JSON 上限及錯誤 envelope 不變。
+
+| 路徑（`/api` 下） | 權限／合約 |
+|---|---|
+| GET `/admin/schedules`、GET `/staff-portal/schedules` | ADMIN／STAFF＋本人；`view=upcoming`（預設，目前及未來非取消）、`view=history`（已結束或取消）、`offset` 非負整數；每頁 50 場。回 `{schedules,replies,staff,hasMore}`，同一 D1 batch snapshot，包含店員暱稱／在職標記及各場全員回覆與備註。 |
+| POST `/admin/schedules` | ADMIN；`{operationId,entries:[{id,startsAt,endsAt,responseDeadline}]}`，ID 皆 client UUID；epoch ms 整數、完整起訖、結束必須晚於開始。每批 1～10 場、全部成功或全部回滾，同日可多場但非取消時間不可重疊。204。 |
+| PUT `/staff-portal/schedules/:id/availability` | STAFF＋本人；`{operationId,version,availability,note}`，availability 為 YES／MAYBE／NO，note 最多 2000 字。staffId 僅由 Session 決定。僅候選狀態可改，不受截止提醒限制。204。 |
+| PUT `/admin/schedules/:id/availability` | ADMIN；同上加必填 staffId，可對候選／已確認場次代填／修改，取消後不可寫。保留 before／after 及操作人。204。 |
+| POST `/admin/schedules/:id/decision` | ADMIN；`{operationId,version,status}`，PENDING → CONFIRMED；PENDING／CONFIRMED → CANCELLED。無重開／時間編輯 API。204。 |
+| GET `/admin/schedules/:id/events` | ADMIN；`offset` 分頁、每次 50 筆，含操作人、時間、類型及異動內容；404 不存在場次。不向匿名或一般店員公開完整管理操作紀錄。 |
+| GET `/public/next-business-date` | 匿名；最近 startsAt > 現在、CONFIRMED 的一場，`{id,businessDate,startsAt,endsAt}` 或 null；不包含回覆、備註、操作人或全員名單。 |
+
+Schedule DTO 為 `id,businessDate,startsAt,endsAt,responseDeadline,status,version`；Reply 為 `scheduleId,staffId,availability,note,updatedAt`。任何回覆使場次 version＋1，避免確認時略過剛變動的回覆；相同 operationId／actor／內容重試只產生一次業務結果與紀錄（不要求重讀結果仍是當時版本）。改內容須換 operationId；409 不自動覆寫。每人每場唯一回覆，同日多場互不合併。建立端目前日期輸入技術範圍 2000～2099 年；不是薪資或營業時數限制。
+
+後台 `/admin/schedules`、本人 `/staff-portal/schedules` 沿用既有框架。批次儲存／回覆／決策成功後各重讀一次清單；無定時輪詢。首頁每次載入只讀一次 public API；失敗顯示讀取異常，成功且 null 才顯示「營業日期籌備中」。櫃檯使用 `FRONT_DESK`，既有店員 API 與圖片 API 相容，不授予系統角色。[本批紀錄](BATCH3_SCHEDULES_2026-12-14.md)。
+
+### 第三批回覆介面補充（2026-12-14）
+
+清單 DTO 的 staff 各列新增 `position`（既有職位碼），沿用同一個全員查詢，不增加查詢或 migration。管理者代填／紀錄改 dialog；店員本人狀態只依已儲存回覆顯示，radio／備註草稿不改變該狀態。其他人回覆 dialog 使用已載入清單，開關不發 GET；代填開關不讀寫 API，按儲存仍是一次既有 PUT＋成功後一次清單 GET。異動紀錄維持按需 GET，每次開啟一次，分頁另取。後端權限／狀態／版本規則不變。

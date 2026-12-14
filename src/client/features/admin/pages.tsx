@@ -9,7 +9,7 @@ import { StaffImages } from "../staff/images";
 type Account = { id: string; username: string; staffId: string | null; roles: string[]; active: boolean; mustChangePassword: boolean };
 type ManagedProfile = Profile & { sortOrder: number; isPublic: boolean; employmentStatus: "ACTIVE" | "DEPARTED" };
 const roles = { STAFF: "店員 STAFF", POS_OPERATOR: "POS 操作 POS_OPERATOR", ADMIN: "管理員 ADMIN" };
-const positions = { MANAGER: "經理", SERVER: "服務生", APPOINTMENT: "指名人員", PART_TIME: "兼職" };
+const positions = { MANAGER: "經理", FRONT_DESK: "櫃檯", SERVER: "服務生", APPOINTMENT: "指名人員", PART_TIME: "兼職" };
 const field = (data: FormData, name: string) => String(data.get(name) ?? "");
 const tags = (data: FormData, name: string) => field(data, name).split(/[,、]/).map((v) => v.trim()).filter(Boolean);
 function Password({ required = true }: { required?: boolean }) {

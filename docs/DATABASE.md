@@ -116,3 +116,18 @@ CREATE INDEX ix_business_dates_status_starts ON business_dates(status, starts_at
 分類名稱不設唯一限制，不加入停用／刪除連動。商品以非負安全整數 Gil、獨立公開／上架布林、限定／推薦布林、展示 unit_label 與版本 CAS 表示。三筆 RP kind 各唯一、計價單位由 API 固定為 20 分鐘；其餘展示單位不推定任何 POS 計算。已確認的初始指名價及既有拍攝／帶出場展示以 migration 種入，不建立任何交易、業績或薪資表。
 
 media_objects 保留既有列並新增 nullable menu_item_id，CHECK 強制 staff_id／menu_item_id 二擇一；複合 FK 保證商品媒體只被其 owner 商品引用，menu_image_slots 每商品最多一張。重建原媒體／店員插槽，修正舊尺寸限制為 4096，READY trigger 與原有 owner／五張限制保留；byte_size 舊資料上限 2,000,000 保留讀取相容，新上傳仍由 API 強制 ≤1,572,864 bytes。清理須同時無店員及商品引用，不能刪仍在使用的圖片。遠端須先備份、migration，再部署；沒有自動遠端 migration。
+
+## 第三批本機 migration 0005／0006（2026-12-14）
+
+未修改 0001～0004。0005 在 D1 migration 單一交易使用 defer_foreign_keys，重建 staff_profiles 的 position CHECK 以加入 FRONT_DESK。複製所有原列與 ID，重建 staff_public 及 departure trigger；短暫移除後原樣重建引用父表的最後 ADMIN 停用 trigger。users／Session／綁定／角色／媒體／插槽／菜單列不重寫。已在 workerd 驗證既有 0004 資料逐列相同、FK 檢查、離職撤銷及最後 ADMIN 保護；本輪 Staging 已套用並確認原列／FK／trigger 保留，見 [發布紀錄](BATCH3_STAGING_RELEASE_2026-12-14.md)。
+
+0006 新增：
+
+- business_dates：UTC epoch ms 完整起訖、台灣開始日 business_date、提醒截止、status、version、created_by／建立更新時間。business_date **不設 UNIQUE**；以 starts_at／id 及 status／starts_at 建索引。INSERT trigger 禁止與非取消場次重疊，使用半開區間，涵蓋同批與並發建立。
+- staff_availabilities：主鍵 `(business_date_id,staff_id)`，YES／MAYBE／NO、備註及更新人／時間。沒有記錄表示未回覆的技術表示，不新增未核准的人力自動排除或逐人核准規則。
+- schedule_operations：operationId 主鍵、actor、canonical payload、時間，與業務寫入同批，安全重試不重複新增／稽核。payload 含回覆時可能有內部備註，僅後端去重使用，不是公開 DTO；保留期未核准，未自動刪除。
+- schedule_events：場次 FK、操作人、類型、時間及 JSON before／after。建立、本人回覆、管理者代填、確認／取消均與 audit_events 同批；管理者可分頁讀取，沒有薪資或客戶資料。
+
+所有回覆與決策共用場次 version；同一 guarded batch 重驗當前權限、版本與狀態，不依賴「零列 UPDATE 仍算交易成功」。正式計畫出勤名單由當前 YES 回覆推導；確認後僅 ADMIN 可改，並保留 before／after，沒有打卡／實際出勤／計薪工時表。歷史標示離職者並保留回覆，不自動套用 SCH-04 未核准的未來人力排除。
+
+Staging 已在本輪備份、核對並套用 0005／0006（Production 未操作），相容 Worker 發布進度見發布紀錄。若已有 FRONT_DESK 新列，不可假設四職位舊 Worker 完全可相容回復；優先以相容修復版本處理，禁止用舊備份覆蓋發布後新增資料。[測試與發布待辦](BATCH3_SCHEDULES_2026-12-14.md)。
