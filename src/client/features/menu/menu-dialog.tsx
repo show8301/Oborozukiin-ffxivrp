@@ -8,7 +8,7 @@ const guardNavigation = (event: PopStateEvent) => { for (const guard of navigati
 window.addEventListener('popstate',guardNavigation,true);
 if (import.meta.hot) import.meta.hot.dispose(() => window.removeEventListener('popstate',guardNavigation,true));
 
-export function MenuDialog({ title,busy,close,children,hasUnsavedChanges,className }: { title: string; busy: boolean; close: () => void; children: ReactNode; hasUnsavedChanges?: boolean; className?:string }) {
+export function MenuDialog({ title,busy,close,children,hasUnsavedChanges,className,initialFocus }: { title: string; busy: boolean; close: () => void; children: ReactNode; hasUnsavedChanges?: boolean; className?:string; initialFocus?:string }) {
   const dialog = useRef<HTMLDialogElement>(null),dirty = useRef(false),titleId = useId();
   const busyRef = useRef(busy); busyRef.current = busy;
   if(hasUnsavedChanges!==undefined)dirty.current=hasUnsavedChanges;
@@ -18,7 +18,7 @@ export function MenuDialog({ title,busy,close,children,hasUnsavedChanges,classNa
   }
   useEffect(() => {
     const node = dialog.current!,opener = document.activeElement,overflow = document.body.style.overflow;
-    node.showModal(); node.querySelector<HTMLInputElement>('input:not([type=checkbox])')?.focus();
+    node.showModal(); node.querySelector<HTMLElement>(initialFocus ?? 'input:not([type=checkbox])')?.focus();
     document.body.style.overflow = 'hidden';
     const unload = (event: BeforeUnloadEvent) => { if (dirty.current || busyRef.current) { event.preventDefault(); event.returnValue = ''; } };
     const initialIndex: unknown = window.history.state?.idx;

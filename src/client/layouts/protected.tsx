@@ -63,10 +63,10 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     finally { setBusy(false); }
   }
   function selectPage() { setOpen(false); requestAnimationFrame(() => content.current?.focus()); }
-  return <div className="portal-shell">
+  return <div className={"portal-shell portal-designed portal-"+area}>
     <a className="portal-skip" href="#portal-main">跳至主要內容</a>
-    <header className="portal-header"><Link to="/">朧月館</Link><span>{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : "帳號安全"}</span>
-      {session && <><span>{session.username}</span><button disabled={busy} onClick={() => void logout()}>登出</button></>}
+    <header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : "帳號安全"}</span>
+      {session && <><span className="portal-username">{session.username}</span><button disabled={busy} onClick={() => void logout()}>登出</button></>}
     </header>
     {problem && <p role="alert">{problem} <button onClick={() => setRevision((v) => v + 1)}>重試</button></p>}
     {!session && !problem && <p role="status">驗證登入狀態中…</p>}
@@ -74,16 +74,18 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     {permitted && <SessionContext.Provider value={session}>
       <div className={area === "admin" ? "portal-grid" : "portal-grid portal-simple"}>
         <aside className="portal-sidebar">
+          {area === "admin" && <p className="portal-nav-caption">館務管理</p>}
           <button ref={menu} className="portal-menu-toggle" aria-expanded={open} aria-controls="portal-navigation" onClick={() => setOpen(!open)}>後台選單</button>
-          <nav id="portal-navigation" className={open ? "portal-nav is-open" : "portal-nav"} aria-label={area === "admin" ? "管理功能" : "本人專區導覽"}
+          <nav id="portal-navigation" className={open ? "portal-nav is-open" : "portal-nav"} aria-label={area === "admin" ? "管理功能" : area === "pos" ? "點餐工作導覽" : area === "password" ? "帳號安全導覽" : "本人專區導覽"}
             onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); menu.current?.focus(); } }}>
             {area === "admin" && navigation.map(([name, path]) => path
               ? <NavLink key={name} to={path} onClick={selectPage}>{name}</NavLink>
               : <button key={name} disabled>{name} <small>開發中</small></button>)}
-            {session.roles.includes("STAFF") && session.staffId && <><Link to="/staff-portal" onClick={selectPage}>本人資料維護</Link><Link to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</Link></>}
+            {area === "admin" && <p className="portal-nav-divider">工作與帳號</p>}
+            {session.roles.includes("STAFF") && session.staffId && <><NavLink to="/staff-portal" end onClick={selectPage}>本人資料維護</NavLink><NavLink to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</NavLink></>}
             {area !== "admin" && !session.mustChangePassword && session.roles.includes("ADMIN") && <Link to="/admin/users" onClick={selectPage}>管理後台</Link>}
             {!session.mustChangePassword && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") && <NavLink to="/pos" onClick={selectPage}>POS 點餐結帳</NavLink>}
-            <Link to="/change-password" onClick={selectPage}>修改密碼</Link>
+            <NavLink to="/change-password" onClick={selectPage}>修改密碼</NavLink>
             <Link to="/" onClick={selectPage}>公開網站</Link>
           </nav>
         </aside>

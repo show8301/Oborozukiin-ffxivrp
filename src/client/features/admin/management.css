@@ -1,0 +1,107 @@
+/* Existing admin operations, using the reviewed staff-management visual language. */
+.portal-admin .admin-panel, .portal-admin .admin-menu .portal-card,
+.portal-designed .schedule-management .schedule-create, .portal-designed .schedule-management .schedule-card {
+ background:var(--color-panel); border:1px solid var(--color-border); border-radius:6px;
+}
+.portal-admin .admin-panel-heading { padding:24px 26px 18px; border-bottom:1px solid var(--color-border); }
+.portal-admin .admin-panel-heading h2 { margin-bottom:8px; }
+.portal-admin .admin-panel-heading p, .portal-admin .admin-form-hint { color:var(--color-muted); font-size:.85rem; line-height:1.8; }
+.portal-admin .admin-panel-heading p { margin:0; }
+.portal-admin .admin-empty { padding:24px; }
+.portal-admin .admin-help { margin-top:24px; color:var(--color-muted); font-size:.85rem; }
+.portal-admin .admin-help h2 { font-size:.85rem; margin-bottom:8px; }
+.portal-admin .account-list { list-style:none; margin:0; padding:0; }
+.portal-admin .account-list > li { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) auto auto; align-items:center; gap:24px; padding:20px 26px; border-bottom:1px solid #e6dfd3; overflow-wrap:anywhere; }
+.portal-admin .account-list > li:last-child { border-bottom:0; }
+.portal-admin .account-list > li:hover { background:#f7f3eb; }
+.portal-admin .account-identity h3 { font-size:1rem; margin:0 0 6px; }
+.portal-admin .account-identity p { font-size:.8rem; color:var(--color-muted); margin:0; }
+.portal-admin .account-roles { display:flex; flex-wrap:wrap; gap:6px; font-size:.75rem; color:#665447; }
+.portal-admin .account-roles span { padding:3px 8px; background:#f1ede5; border-radius:3px; }
+.portal-admin .account-state { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.75rem; color:var(--color-muted); }
+.portal-admin .account-edit-dialog { width:min(80vw,1000px); max-height:80dvh; }
+.portal-admin .account-editor { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:start; gap:32px; border:0; padding:0; margin:0; }
+.portal-admin .account-editor > section { min-width:0; }
+.portal-admin .account-editor h3 { font-size:1.1rem; }
+.portal-admin .account-password-section { border-left:1px solid var(--color-border); padding-left:28px; }
+.portal-admin :is(.account-create-dialog,.account-edit-dialog) .staff-form { max-width:none; margin-top:20px; }
+.portal-admin :is(.account-create-dialog,.account-edit-dialog) .staff-form > fieldset { border:0; padding:0; margin:0; gap:20px; }
+.portal-admin :is(.account-create-dialog,.account-edit-dialog) .staff-form label { display:grid; gap:8px; }
+.portal-admin :is(.account-create-dialog,.account-edit-dialog) .staff-form fieldset fieldset { display:grid; gap:12px; padding:18px; border-radius:4px; }
+.portal-admin :is(.account-create-dialog,.account-edit-dialog) .staff-form .checkbox-field { display:flex; gap:10px; align-items:center; }
+.portal-admin .admin-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:24px; }
+.portal-admin .admin-menu > button { margin-bottom:24px; }
+.portal-admin .admin-menu .portal-card { padding:24px 26px; margin:0 0 28px; }
+.portal-admin .admin-menu .menu-section-heading { margin-bottom:20px; }
+.portal-admin .admin-menu .menu-section-heading h2 { margin:0; }
+.portal-admin .admin-menu .menu-section-heading > button { background:#713e4b; border-color:#713e4b; color:#fffaf3; }
+.portal-admin .admin-menu .menu-sort-row { padding:18px 0; }
+.portal-admin .admin-menu .menu-row-content p { color:var(--color-muted); font-size:.85rem; }
+.portal-admin .admin-menu .menu-sort-controls button { background:transparent; border-color:transparent; color:#797066; padding:4px 8px; }
+.portal-admin .admin-menu .menu-dialog .staff-form { max-width:none; }
+.portal-admin .admin-menu .menu-dialog .staff-form > fieldset { display:grid; gap:24px; padding:0; border:0; }
+.portal-admin .admin-menu .menu-dialog .portal-card { padding:0; margin:0; border:0; background:transparent; }
+.portal-admin .menu-editor-section { padding-top:24px; border-top:1px solid var(--color-border); }
+.portal-admin .menu-editor-section:first-of-type { padding-top:12px; border-top:0; }
+.portal-admin .menu-editor-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.portal-admin .menu-editor-fields label:has(input[name=isAppointment]), .portal-admin .menu-editor-fields label:has(select[name=serviceCode]) { grid-column:1 / -1; }
+.portal-admin .admin-menu .menu-dialog .staff-form label { display:grid; gap:8px; min-width:0; }
+.portal-admin .admin-menu .menu-dialog .staff-form .checkbox-field { display:flex; gap:10px; align-items:center; }
+.portal-admin .admin-menu .menu-dialog :is(label:has(textarea),h3,p,img,button,[role=status]) { grid-column:1 / -1; }
+.portal-designed .schedule-management .schedule-create { padding:24px 26px; margin:0 0 28px; }
+.portal-designed .schedule-management .schedule-create > p { font-size:.85rem; color:var(--color-muted); }
+.portal-designed .schedule-management .schedule-create > fieldset { border:0; padding:0; }
+.portal-designed .schedule-management .schedule-draft { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:16px; padding:20px 0; border-color:var(--color-border); }
+.portal-designed .schedule-management .schedule-draft label { font-size:.85rem; gap:8px; }
+.portal-designed .schedule-management .schedule-toolbar { margin:24px 0; gap:8px; }
+.portal-designed .schedule-management .schedule-toolbar [aria-pressed=true] { background:#713e4b; border-color:#713e4b; color:#fffaf3; }
+.portal-designed .schedule-management .schedule-toolbar > button:last-child { margin-left:auto; }
+.portal-designed .schedule-management .schedule-card { margin:0 0 24px; padding:26px; }
+.portal-designed .schedule-management .schedule-card > p { font-size:.9rem; color:var(--color-muted); }
+.portal-designed .schedule-management .schedule-overview { background:#f5f1e8; border-radius:4px; padding:18px; margin:20px 0; }
+.portal-designed .schedule-management .schedule-overview h3 { font-size:1rem; }
+.portal-designed .schedule-management .schedule-overview p { margin:12px 0 0; font-size:.85rem; }
+.portal-designed .schedule-management .schedule-admin-actions { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding-top:20px; border-top:1px solid var(--color-border); }
+.portal-designed .schedule-management .schedule-note-save button { white-space:normal; }
+.portal-designed .schedule-management .schedule-table-wrap th, .portal-designed .schedule-management .schedule-table-wrap td { padding:12px; border-color:var(--color-border); }
+.portal-admin .admin-records .admin-record-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; padding:24px; margin:0 0 24px; background:var(--color-panel); border:1px solid var(--color-border); border-radius:6px; }
+.portal-admin .admin-records .admin-record-filters label { min-width:0; gap:8px; font-size:.85rem; }
+.portal-admin .admin-records .admin-record-filters > button { background:#713e4b; color:#fffaf3; border-color:#713e4b; }
+.portal-admin .admin-records > a + p { margin:8px 0 24px; font-size:.8rem; color:var(--color-muted); }
+.portal-admin .admin-records .pos-table { background:var(--color-panel); border:1px solid var(--color-border); border-radius:6px; margin:24px 0; }
+.portal-admin .admin-records table { border-collapse:collapse; min-width:820px; font-size:.85rem; }
+.portal-admin .admin-records th { background:#eee9df; white-space:nowrap; }
+.portal-admin .admin-records td, .portal-admin .admin-records th { padding:16px; border-color:var(--color-border); vertical-align:top; }
+.portal-admin .admin-records td:first-child { overflow-wrap:anywhere; max-width:240px; }
+.portal-admin .admin-records .menu-dialog form { display:grid; gap:16px; margin-bottom:24px; }
+.portal-admin .admin-records .menu-dialog label { display:grid; gap:8px; }
+.portal-admin .admin-records .menu-dialog label:has([type=checkbox]) { display:flex; align-items:center; }
+.portal-admin .admin-records .menu-dialog pre { overflow-wrap:anywhere; font:inherit; font-size:.85rem; line-height:1.9; padding:16px; background:#f5f1e8; }
+.portal-admin .admin-records .menu-dialog details { border-top:1px solid var(--color-border); padding-top:20px; }
+@media(max-width:1100px) {
+ .portal-admin .account-list > li { grid-template-columns:minmax(0,1fr) auto; gap:10px 20px; }
+ .portal-admin .account-list > li > button { grid-column:2; grid-row:1 / span 3; }
+ .portal-admin .account-roles, .portal-admin .account-state { grid-column:1; }
+ .portal-designed .schedule-management .schedule-draft { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .portal-designed .schedule-management .schedule-admin-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+ .portal-admin .admin-panel-heading, .portal-admin .account-list > li { padding:20px 16px; }
+ .portal-admin .account-edit-dialog { width:96vw; max-width:96vw; max-height:94dvh; }
+ .portal-admin .account-editor { grid-template-columns:1fr; gap:28px; }
+ .portal-admin .account-password-section { border-left:0; border-top:1px solid var(--color-border); padding:24px 0 0; }
+ .portal-admin .admin-menu .portal-card, .portal-designed .schedule-management .schedule-create, .portal-designed .schedule-management .schedule-card { padding:20px 16px; }
+ .portal-admin .menu-editor-fields, .portal-admin .admin-records .admin-record-filters { grid-template-columns:minmax(0,1fr); }
+ .portal-admin .admin-records .admin-record-filters { padding:20px 16px; gap:16px; }
+ .portal-designed .schedule-management .schedule-draft { grid-template-columns:minmax(0,1fr); }
+ .portal-designed .schedule-management .schedule-overview-heading { flex-wrap:wrap; }
+ .portal-designed .schedule-management .schedule-toolbar > button:last-child { margin-left:0; }
+}
+
+.portal-designed .schedule-management .schedule-create > fieldset > button:last-child,
+.portal-designed .schedule-management .schedule-admin-actions > div:nth-child(3) button {
+ background:#713e4b; border-color:#713e4b; color:#fffaf3;
+}
+.portal-designed .schedule-management .schedule-admin-actions > div:last-child button {
+ color:var(--color-danger); border-color:#d8b7bd;
+}

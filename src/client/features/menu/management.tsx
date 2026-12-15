@@ -27,8 +27,8 @@ export function MenuManagementPage() {
     await load(); setNotice('排序已儲存，重新整理與公開菜單會使用相同順序。');
   };
   async function saved() { await load(); setParams({}); setNotice('資料與圖片已儲存，可重新整理確認。'); }
-  return <><h1>菜單管理</h1><p>餐飲（飲品／茶點）與各項服務都在下方依分類管理。公開但下架顯示「暫停供應」。</p>
-    <Link to="/menu" onClick={event => { if (orderGroup && !window.confirm('排序尚未儲存，確定離開？')) event.preventDefault(); }}>查看公開菜單</Link>
+  return <div className="admin-menu"><header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 菜單</p><h1>菜單管理</h1><p>餐飲與各項服務依分類管理。公開但下架顯示「暫停供應」。</p></div></header><div className="admin-toolbar">
+    <Link to="/menu" onClick={event => { if (orderGroup && !window.confirm('排序尚未儲存，確定離開？')) event.preventDefault(); }}>查看公開菜單 →</Link></div>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {orderGroup && <p>請先儲存或取消目前這組排序，再編輯資料或調整另一組。</p>}
     <button disabled={busy} onClick={() => { if (window.confirm('重新讀取將捨棄尚未儲存的排序，確定繼續？')) void load().then(() => setNotice('已重新讀取資料。')).catch(e => setError(message(e))); }}>重新讀取資料</button>
@@ -52,5 +52,5 @@ export function MenuManagementPage() {
       {editingItem && <MenuDialog title={item ? '編輯商品：'+item.name : '新增商品／服務'} busy={busy} close={() => setParams({})}><ItemEditor item={item} categories={data.categories} saved={saved} onBusy={setBusy} /></MenuDialog>}
       {(selectedItem && !editingItem || selectedCategory && !editingCategory) && <p role="alert">找不到項目，請從清單重新選擇。</p>}
     </>}
-  </>;
+  </div>;
 }

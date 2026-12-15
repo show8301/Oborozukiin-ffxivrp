@@ -83,28 +83,32 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
       finally { locked.current = false; if (mounted.current) setBusy(false); onBusy(false); }
     }}>
       <fieldset disabled={busy}><legend>商品資料</legend>
+        <section className="menu-editor-section"><h3>基本資料</h3><div className="menu-editor-fields">
         <label>商品名稱<input name="name" required maxLength={100} defaultValue={item?.name} /></label>
         <label>分類<select name="categoryId" required defaultValue={item?.categoryId}>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>簡介<textarea name="description" rows={3} maxLength={4000} defaultValue={item?.description} /></label>
+        </div></section><section className="menu-editor-section"><h3>計價與服務資格</h3><div className="menu-editor-fields">
         <label>單價（Gil）<input name="price" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.price ?? 0} /></label>
         <label>計價單位<input name="unitLabel" required maxLength={40}  defaultValue={item?.unitLabel ?? '份'} /></label>
         <label>商品排序<input name="sortOrder" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.sortOrder ?? 0} /></label>
         <label className="checkbox-field"><input name="isAppointment" type="checkbox" defaultChecked={item?.isAppointment} />指定店員服務（POS 必選可提供店員）</label>
         <label>服務資格對應<select name="serviceCode" defaultValue={item?.serviceCode??''}><option value="">未對應（指名品項不可點）</option>{SERVICE_CODES.map(c=><option key={c} value={c}>{serviceNames[c]}</option>)}</select></label>
+        </div></section><section className="menu-editor-section"><h3>供應與公開狀態</h3><div className="menu-editor-fields">
         <label className="checkbox-field"><input name="isPublic" type="checkbox" defaultChecked={item?.isPublic ?? false} />前台公開</label>
         <label className="checkbox-field"><input name="isActive" type="checkbox" defaultChecked={item?.isActive ?? true} />上架</label>
         <label className="checkbox-field"><input name="isLimited" type="checkbox" defaultChecked={item?.isLimited} />限定</label>
         <label className="checkbox-field"><input name="isRecommended" type="checkbox" defaultChecked={item?.isRecommended} />推薦</label>
+        </div></section><section className="menu-editor-section"><h3>內部資訊</h3><div className="menu-editor-fields">
         <label>遊戲內道具名稱（不公開）<input name="gameItemName" maxLength={200} defaultValue={item?.gameItemName} /></label>
         <label>內部備註（不公開）<textarea name="internalNote" maxLength={4000} defaultValue={item?.internalNote} /></label>
-        <h3>商品圖片</h3><p>JPEG／PNG／WebP；本機來源最多 20 MB／24 MP，成品 WebP 最多 4096 px／1.5 MiB。儲存才上傳。</p>
+        </div></section><section className="menu-editor-section"><h3>商品圖片</h3><p>JPEG／PNG／WebP；本機來源最多 20 MB／24 MP，成品 WebP 最多 4096 px／1.5 MiB。儲存才上傳。</p>
         {item?.imageId && <img className="menu-admin-image" src={mediaUrl(item.imageId)} alt="目前商品圖片" />}
         {item?.imageId && <label className="checkbox-field"><input type="checkbox" checked={remove} onChange={e => { setRemove(e.target.checked); if (e.target.checked) discard(); }} />儲存時撤下目前圖片</label>}
         <label>選擇商品圖片<input type="file" accept={IMAGE_TYPES.join(',')} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void select(file); }} /></label>
         {preview && <><img className="menu-admin-image" src={preview.url} alt="待儲存商品圖片" /><p>尚未上傳 · {Math.ceil(preview.blob.size/1024)} KiB</p></>}
         {(preview || preparing) && <button type="button" onClick={() => { processing.current?.abort(); processing.current = null; setPreparing(false); discard(); setStatus('已取消選圖，沒有上傳。'); }}>取消選圖</button>}
         {preparing && <p role="status">正在本機壓縮圖片…</p>}
-        <button disabled={preparing || categories.length === 0}>{busy ? '儲存中…' : '儲存商品'}</button>
+        </section><button disabled={preparing || categories.length === 0}>{busy ? '儲存中…' : '儲存商品'}</button>
       </fieldset>
       {error && <p role="alert">{error}</p>}{status && <p role="status">{status}</p>}
     </form>

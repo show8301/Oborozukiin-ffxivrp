@@ -1,0 +1,13 @@
+/* Only the service details inside the existing staff scroll. */
+.design-site .staff-scroll-services { margin-top:24px; overflow-wrap:anywhere; min-width:0; text-align:left; }
+.design-site .staff-scroll-services h3 { margin:24px 0 12px; }
+.design-site .staff-service-tags { display:flex; flex-wrap:wrap; gap:6px; }
+.design-site .staff-service-tags span { padding:3px 9px; border:1px solid #b5a28b80; color:var(--plum); font-size:.85rem; }
+.design-site .staff-service-list { list-style:none; padding:0; margin:0; }
+.design-site .staff-service-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; padding:12px 0; border-bottom:1px solid #b5a28b66; }
+.design-site .staff-service-list li > span { min-width:0; max-width:100%; }
+.design-site .staff-service-price { color:var(--plum); font-variant-numeric:tabular-nums; }
+.design-site .staff-service-price strong { font-weight:500; }
+.design-site .staff-service-price small { font-size:.75rem; }
+.design-site .staff-service-unit { color:#554d44; font-size:.85rem; }
+.design-site .staff-service-empty { color:#6c6256; font-size:.9rem; }

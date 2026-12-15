@@ -1,7 +1,7 @@
 import { PASSWORD_HINT, PASSWORD_PATTERN } from "../../../shared/password-policy";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { api, jsonRequest, message } from "../api";
 
 export type Session = { mustChangePassword: boolean; roles: string[]; staffId: string | null; username: string; expiresAt: number };
@@ -37,17 +37,17 @@ export function LoginPage() {
   }
 
   return (
-    <section className="portal-shell">
-      <h1>登入</h1>
+    <div className="portal-shell portal-designed portal-login"><header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">館內工作專區</span></header>
+    <main className="login-main"><section className="login-panel"><p className="portal-eyebrow">歡迎回館</p><h1>登入</h1><p className="login-description">使用館內帳號登入，繼續您的館務工作。</p>
       {location.state?.expired === true && <p role="status">登入已失效，請重新登入。</p>}
       {location.state?.changed === true && <p role="status">密碼已修改，請重新登入。</p>}
       <form className="staff-form" onSubmit={login}>
         <label>帳號<input name="username" autoComplete="username" required maxLength={64} /></label>
         <label>密碼<input name="password" type="password" autoComplete="current-password" required maxLength={256} /></label>
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>登入</button>
-      </form>
-    </section>
+        <button className="portal-primary" disabled={busy}>登入</button>
+      </form><Link className="login-home" to="/">返回公開網站 →</Link>
+    </section></main></div>
   );
 }
 
@@ -80,16 +80,17 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <section className="portal-shell">
-      <h1>修改密碼</h1>
+    <section className="password-page">
+      <header className="password-heading"><p className="portal-eyebrow">帳號安全</p><h1>修改密碼</h1><p>更新登入密碼，保護您的館內帳號。</p></header>
+      <div className="password-panel"><h2>設定新的登入密碼</h2><p className="password-hint">修改成功後會登出並返回登入頁，請使用新密碼重新登入。</p>
       <form className="staff-form" onSubmit={change}>
         <label>目前密碼<input name="currentPassword" type="password" autoComplete="current-password" required /></label>
         <label>新密碼（{PASSWORD_HINT}）
           <input name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={32} pattern={PASSWORD_PATTERN} required />
         </label>
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>儲存並重新登入</button>
-      </form>
+        <button className="portal-primary" disabled={busy}>儲存並重新登入</button>
+      </form></div>
     </section>
   );
 }

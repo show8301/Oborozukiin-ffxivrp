@@ -4,8 +4,8 @@ import { EXTRA_SERVICES,serviceNames } from '../../../shared/services';
 export function ServiceFields({offerings=[],services=[],onDirty=()=>{}}:{offerings?:ExtraService[];services?:PersonalService[];onDirty?:()=>void}){
  const [items,setItems]=useState(services);
  function update(id:string,change:Partial<PersonalService>){setItems(items.map(s=>s.id===id?{...s,...change}:s));onDirty();}
- return <><fieldset><legend>可提供服務（名稱、價格及單位由菜單管理）</legend>{EXTRA_SERVICES.map(c=><label key={c} className="checkbox-field"><input type="checkbox" name="offerings" value={c} defaultChecked={offerings.includes(c)}/>{serviceNames[c]}</label>)}</fieldset>
- <fieldset><legend>個人服務</legend><p>單價乘數量計價；不換算工時。刪除不影響已成交紀錄。</p>
+ return <><fieldset className="staff-common-services"><legend>可提供服務（名稱、價格及單位由菜單管理）</legend>{EXTRA_SERVICES.map(c=><label key={c} className="checkbox-field"><input type="checkbox" name="offerings" value={c} defaultChecked={offerings.includes(c)}/>{serviceNames[c]}</label>)}</fieldset>
+ <fieldset className="staff-personal-services"><legend>個人服務</legend><p>單價乘數量計價；不換算工時。刪除不影響已成交紀錄。</p>
  <input type="hidden" name="personalServices" value={JSON.stringify(items)}/>
  {items.length===0&&<p>尚無個人服務。</p>}{items.map((s,i)=><div className="personal-service-row" key={s.id}>
  <label>服務 {i+1} 名稱<input value={s.name} required maxLength={100} onChange={e=>update(s.id,{name:e.target.value})}/></label>

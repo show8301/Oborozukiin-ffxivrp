@@ -90,8 +90,8 @@ export function SchedulesPage({admin=false}:{admin?:boolean}) {
     if(busy||!window.confirm(status==='CONFIRMED'?'確認營業？「可以」者將列為正式出勤名單，店員將無法自行修改。':'取消此場營業？本批不提供重開。'))return;
     setBusy(true);setNotice('');try{await api(`${base}/${schedule.id}/decision`,jsonRequest('POST',{version:schedule.version,operationId:crypto.randomUUID(),status}));await saved();}catch(e){setProblem(message(e)+'；尚未確認變更，請重讀資料。');}finally{setBusy(false);}
   }
-  return <><h1>{admin?'營業日期與出勤管理':'營業日期與出勤回覆'}</h1><p>營業日期依台灣開始日，不在午夜拆場。此處是計畫出勤意願，不是打卡或計薪工時。</p>
+  return <div className={'schedule-management '+(admin?'admin-schedules':'staff-schedules')}><header className={admin?'admin-page-heading':'staff-page-heading'}><div><p className="portal-eyebrow">{admin?'館務管理 / 營業規劃':'本人專區 / 出勤回覆'}</p><h1>{admin?'營業日期與出勤管理':'營業日期與出勤回覆'}</h1><p>營業日期依台灣開始日，不在午夜拆場。此處是計畫出勤意願，不是打卡或計薪工時。</p></div></header>
     {admin&&<Creation onSaved={saved}/>}<div className="schedule-toolbar"><button aria-pressed={!history} onClick={()=>{setOffset(0);setHistory(false);}}>目前與未來</button><button aria-pressed={history} onClick={()=>{setOffset(0);setHistory(true);}}>歷史與取消</button><button onClick={()=>{if(window.confirm('重新讀取將捨棄尚未儲存的回覆，是否繼續？'))void load().catch(e=>setProblem(message(e)));}}>重新讀取資料</button></div>
     {notice&&<p role="status">{notice}</p>}{problem&&<p role="alert">{problem}</p>}{!data&&!problem&&<p>讀取中…</p>}{data&&<><div className="schedule-list">{data.schedules.map(schedule=><ScheduleCard key={schedule.id} schedule={schedule} data={data} admin={admin} revision={revision} busy={busy} onSaved={saved} onStart={()=>{setNotice('');setProblem('');}} onDecision={decide}/>)}</div>{!data.schedules.length&&<p>此範圍尚無場次。</p>}<div className="schedule-toolbar"><button disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-50))}>上一頁</button><button disabled={!data.hasMore} onClick={()=>setOffset(offset+50)}>下一頁</button></div></>}
-  </>;
+  </div>;
 }

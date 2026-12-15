@@ -62,30 +62,30 @@ export function OwnStaffPage() {
   }
 
   return (
-    <>
-      <h1>店員專區</h1>
+    <div className="own-profile-page">
+      <header className="staff-page-heading"><p className="portal-eyebrow">本人專區 / 個人資料</p><h1>店員專區</h1><p>維護您的公開介紹、服務與相簿。</p></header>
       {problem && <p role="alert">{problem}</p>}
       {status && <p role="status">{status}</p>}
       {!profile && !problem && <p role="status">載入中…</p>}
       {profile && (
         <>
-          <h2>{profile.characterName} · {profile.nickname}</h2>
+          <section className="own-profile-panel"><h2>{profile.characterName} · {profile.nickname}</h2><p className="own-form-hint">個人資料與服務一起儲存；圖片請在下方另行儲存。</p>
           <form className="staff-form" onSubmit={edit} key={profile.version}><fieldset disabled={busy}>
-            <label>個人介紹<textarea name="introduction" rows={6} maxLength={4000} defaultValue={profile.introduction} /></label>
+            <section className="own-introduction"><h3>介紹與關鍵詞</h3><label>個人介紹<textarea name="introduction" rows={6} maxLength={4000} defaultValue={profile.introduction} /></label>
             <label>個性關鍵詞<input name="keywords" defaultValue={profile.keywords.join("、")} aria-describedby="tag-instructions" /></label>
+            <small id="tag-instructions">以頓號分隔標籤。</small></section>
             <ServiceFields offerings={profile.offerings} services={profile.personalServices}/>
-            <small id="tag-instructions">以頓號分隔標籤。</small>
             <fieldset>
               <legend>RP 程度</legend>
               {Object.entries(rpNames).map(([level, name]) => (
                 <label key={level}><input name="rpLevels" type="checkbox" value={level} defaultChecked={profile.rpLevels.some((selected) => selected === level)} />{name}</label>
               ))}
             </fieldset>
-            <button disabled={busy}>儲存個人資料</button></fieldset>
-          </form>
-          <StaffImages profile={profile} base="/staff-portal" reload={async () => setProfile(await api<Profile>("/staff-portal/profile"))} />
+            <button className="portal-primary" disabled={busy}>儲存個人資料</button></fieldset>
+          </form></section>
+          <section className="own-profile-panel own-image-panel"><StaffImages profile={profile} base="/staff-portal" reload={async () => setProfile(await api<Profile>("/staff-portal/profile"))} /></section>
         </>
       )}
-    </>
+    </div>
   );
 }

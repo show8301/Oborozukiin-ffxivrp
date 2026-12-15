@@ -7,3 +7,106 @@
 .personal-service-row{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem;padding:.75rem 0;border-bottom:1px solid currentColor}
 .personal-service-row label{flex:1 1 130px;min-width:0}
 @media(max-width:767px){.staff-edit-dialog[open]{width:96vw;height:94dvh;max-height:94dvh}.staff-list-content{align-items:start;flex-wrap:wrap}}
+
+/* Staff management is the first review page for the admin visual system. */
+.portal-admin .admin-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; }
+.portal-admin .admin-page-heading > div { min-width: 0; }
+.portal-admin .admin-page-heading > button { flex-shrink: 0; padding-inline: 24px; }
+.portal-admin .admin-page-heading p:last-child { color: var(--color-muted); font-size: .9rem; margin: 0; }
+.portal-admin .admin-eyebrow { font-size: .75rem; color: #816273; letter-spacing: .12em; margin-bottom: 10px; }
+.portal-admin .staff-directory { background: var(--color-panel); border: 1px solid var(--color-border); border-radius: 6px; overflow: hidden; }
+.portal-admin .staff-directory-heading { padding: 24px 26px 16px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.portal-admin .staff-directory-heading h2 { margin-bottom: 8px; }
+.portal-admin .staff-count { font-size: .8rem; font-weight: 400; color: var(--color-muted); margin-left: 10px; }
+.portal-admin .staff-directory-heading p, .portal-admin .staff-directory-label { font-size: .8rem; color: var(--color-muted); margin: 0; }
+.portal-admin .staff-directory-label { flex-shrink: 0; }
+.portal-admin .staff-directory .menu-sort-group > p:first-child { font-size: .75rem; color: var(--color-muted); margin: 0; padding: 0 26px 20px; }
+.portal-admin .staff-directory .menu-sort-list { margin: 0; }
+.portal-admin .staff-directory .menu-sort-row { padding: 20px 26px; gap: 20px; border-top: 1px solid #e6dfd3; border-bottom: 0; }
+.portal-admin .staff-directory .menu-sort-row:hover { background: #f7f3eb; }
+.portal-admin .staff-directory .menu-sort-controls { gap: 2px; }
+.portal-admin .staff-directory .menu-sort-controls button { min-width: 32px; min-height: 40px; padding: 4px 8px; border-color: transparent; background: transparent; color: #797066; }
+.portal-admin .staff-directory .menu-sort-controls button:disabled { opacity: .3; }
+.portal-admin .staff-list-content { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 26px; }
+.portal-admin .staff-row-identity { min-width: 0; display: grid; gap: 4px; }
+.portal-admin .staff-row-identity strong { font-size: .95rem; font-weight: 600; }
+.portal-admin .staff-row-identity > span { font-size: .75rem; color: var(--color-muted); overflow-wrap: anywhere; }
+.portal-admin .staff-row-state { display: flex; align-items: center; gap: 10px; font-size: .8rem; }
+.portal-admin .staff-position { min-width: 48px; color: #665447; }
+.portal-admin .staff-badge { display: inline-block; padding: 3px 8px; background: #efede7; color: #70675e; border-radius: 3px; white-space: nowrap; }
+.portal-admin .staff-badge.is-public { background: #edf0e7; color: #4f624d; }
+.portal-admin .staff-badge.is-departed { background: #f3e7e8; color: #854757; }
+.portal-admin .staff-list-content > button { min-width: 68px; font-size: .85rem; padding: 8px 14px; }
+.portal-admin .staff-directory .menu-order-actions { position: sticky; bottom: 0; background: #f2e9df; border-top: 1px solid #c8b5a4; padding: 16px 26px; }
+.portal-admin .staff-directory .menu-order-actions p { margin: 0 auto 0 0; font-size: .85rem; }
+.portal-admin .staff-directory [role=status]:empty { display: none; }
+.portal-admin .staff-directory [role=status]:not(:empty), .portal-admin .staff-directory [role=alert] { margin: 0; }
+.portal-admin .staff-empty { padding: 26px; color: var(--color-muted); }
+.portal-admin .staff-employment-note { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 20px; margin-top: 24px; padding: 0 4px; color: var(--color-muted); }
+.portal-admin .staff-employment-note h2 { font-size: .8rem; font-weight: 600; margin: 0; }
+.portal-admin .staff-employment-note p { font-size: .8rem; margin: 0; max-width: 68rem; }
+.portal-admin .staff-edit-dialog .staff-form, .portal-admin .staff-create-dialog .staff-form { max-width: none; margin: 0; }
+.portal-admin .staff-edit-dialog .staff-form > fieldset, .portal-admin .staff-create-dialog .staff-form > fieldset { border: 0; padding: 0; margin: 0; gap: 24px; }
+.portal-admin .staff-edit-dialog .staff-form > fieldset > button { justify-self: end; min-width: 160px; }
+.portal-admin .staff-editor-overview { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 24px; }
+.portal-admin .staff-editor-section, .portal-admin .staff-common-services, .portal-admin .staff-personal-services { margin: 0; padding: 22px 24px 24px; border: 1px solid #ded7cb; border-radius: 5px; display: grid; gap: 18px; }
+.portal-admin .staff-editor-section legend, .portal-admin .staff-common-services legend, .portal-admin .staff-personal-services legend { padding-inline: 8px; font-weight: 600; font-size: .95rem; color: #63424c; }
+.portal-admin .staff-form .staff-form-hint, .portal-admin .staff-form-hint { color: var(--color-muted); font-size: .8rem; font-weight: 400; margin: 0; line-height: 1.7; }
+.portal-admin .staff-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.portal-admin .staff-edit-dialog .staff-form label, .portal-admin .staff-create-dialog .staff-form label { display: grid; gap: 8px; align-items: start; }
+.portal-admin .staff-edit-dialog .staff-form label.checkbox-field { display: flex; align-items: center; gap: 10px; }
+.portal-admin .staff-visibility { align-content: start; }
+.portal-admin .staff-service-section { display: grid; gap: 24px; padding-top: 8px; }
+.portal-admin .staff-section-intro h3 { font-size: 1.1rem; margin: 0 0 6px; }
+.portal-admin .staff-section-intro p { margin: 0; color: var(--color-muted); font-size: .85rem; }
+.portal-admin .staff-choice-grid, .portal-admin .staff-common-services { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.portal-admin .staff-common-services legend { max-width: 100%; }
+.portal-admin .staff-choice-grid .checkbox-field, .portal-admin .staff-common-services .checkbox-field { min-height: 48px; padding: 10px 14px; background: #f5f1e8; border: 1px solid #e2dbcf; border-radius: 4px; box-sizing: border-box; }
+.portal-admin .staff-choice-grid .checkbox-field:has(:checked), .portal-admin .staff-common-services .checkbox-field:has(:checked) { background: #f3e9eb; border-color: #b78f9a; color: #713e4b; }
+.portal-admin .staff-personal-services > p, .portal-admin .staff-personal-services > small { font-size: .8rem; color: var(--color-muted); margin: 0; }
+.portal-admin .staff-personal-services > button { justify-self: start; }
+.portal-admin .personal-service-row { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto; gap: 16px; border-color: #e1dace; padding: 16px 0; }
+.portal-admin .personal-service-row > button { font-size: .8rem; color: #9a3344; border-color: #d8b7bd; background: transparent; }
+.portal-admin .staff-save-note { font-size: .8rem; color: var(--color-muted); margin: 0; }
+.portal-admin .staff-image-section { border-top: 1px solid #d9d2c6; margin-top: 32px; padding-top: 28px; }
+.portal-admin .staff-image-section h2 { font-size: 1.1rem; margin-bottom: 0; }
+.portal-admin .staff-image-section .staff-form { gap: 20px; }
+.portal-admin .staff-image-section .staff-form > p { font-size: .85rem; color: var(--color-muted); margin: 0; }
+.portal-admin .staff-image-section .staff-avatar { max-height: 220px; }
+.portal-admin .staff-image-section .staff-grid { margin: 0; }
+.portal-admin .staff-image-section .staff-grid:empty { display: none; }
+.portal-admin .staff-image-section .staff-form > button { justify-self: start; }
+.portal-admin .staff-create-dialog .staff-form { margin-top: 24px; }
+@media(max-width:1200px) {
+  .portal-admin .staff-list-content { grid-template-columns: minmax(0,1fr) auto; gap: 8px 20px; }
+  .portal-admin .staff-row-identity { grid-column: 1; }
+  .portal-admin .staff-row-state { grid-column: 1; }
+  .portal-admin .staff-list-content > button { grid-column: 2; grid-row: 1 / span 2; }
+  .portal-admin .staff-directory-label { display: none; }
+}
+@media(max-width:900px) {
+  .portal-admin .staff-editor-overview { grid-template-columns: 1fr; }
+  .portal-admin .personal-service-row { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
+}
+@media(max-width:760px) {
+  .portal-admin .admin-page-heading { align-items: start; flex-wrap: wrap; gap: 20px; margin-bottom: 24px; }
+  .portal-admin .admin-page-heading > button { width: 100%; }
+  .portal-admin .staff-directory-heading { padding: 20px 16px 12px; }
+  .portal-admin .staff-directory .menu-sort-group > p:first-child { padding: 0 16px 16px; }
+  .portal-admin .staff-directory .menu-sort-row { padding: 18px 14px; gap: 12px; }
+  .portal-admin .staff-directory .menu-sort-controls button { min-width: 38px; min-height: 44px; }
+  .portal-admin .staff-row-state { flex-wrap: wrap; gap: 5px; }
+  .portal-admin .staff-list-content { gap: 8px 10px; }
+  .portal-admin .staff-list-content > button { min-width: 58px; padding-inline: 10px; }
+  .portal-admin .staff-badge { font-size: .7rem; padding: 2px 6px; }
+  .portal-admin .staff-position { font-size: .75rem; }
+  .portal-admin .staff-employment-note { grid-template-columns: 1fr; gap: 6px; }
+  .portal-admin .staff-directory .menu-order-actions { padding: 14px 16px; }
+  .portal-admin .staff-directory .menu-order-actions p { width: 100%; }
+  .portal-admin .staff-field-grid, .portal-admin .staff-choice-grid, .portal-admin .staff-common-services { grid-template-columns: 1fr; }
+  .portal-admin .staff-editor-section, .portal-admin .staff-common-services, .portal-admin .staff-personal-services { padding: 18px 16px; }
+  .portal-admin .staff-edit-dialog .staff-form > fieldset > button { justify-self: stretch; }
+  .portal-admin .personal-service-row { gap: 16px 12px; }
+  .portal-admin .personal-service-row > label:first-child { grid-column: 1 / -1; }
+  .portal-admin .personal-service-row > button { grid-column: 1 / -1; justify-self: end; }
+}
