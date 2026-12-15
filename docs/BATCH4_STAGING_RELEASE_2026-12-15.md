@@ -6,7 +6,7 @@
 
 - dev／origin/dev 起點 `6a600b0`；main 保持 `dbcce0d`。僅提交本批 source、migrations、tests 與相關文件片段；AGENTS、舊批次／設計及交接等其他對話變更留在工作樹。
 - Staging Worker `oborozuki-staging`、D1 `48d93de6-899a-4cd5-a627-df77852e599e`、私有 R2 `oborozuki-staging`；原 active version `d35e21cc-2cff-439e-95c7-0ac568c52e8c`。原 Staging AUTH／MEDIA 開關及 PBKDF2 5,000 次保持。
-- 本次 lint、typecheck、build、8 files／33 tests 定向 workerd 測試通過（4.53 秒）。既有本機 Chromium／人工證據沿用，不重跑無關 KDF、CLI 或全套雲端矩陣；自動建置依既有必要 CI。
+- 本次 lint、typecheck、build、8 files／33 tests 定向 workerd 測試通過（4.53 秒）。既有本機 Chromium／人工證據沿用，不重跑無關 KDF、CLI 或全套雲端矩陣；自動建置依既有必要 CI。發布前既有 npm test 首次因沙箱 workerd 連接埠被擋；授權後發現兩個舊 migration 測試混用了歷史及最新 schema，修正目標版本並保留資料比對／新增最新欄位相容檢查後，25 files／94 tests 全通過（6.17 秒）。未新增額外 KDF POC 或 CLI 測試。
 
 ## 備份與資料升級
 

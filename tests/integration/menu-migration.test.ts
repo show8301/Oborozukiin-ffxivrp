@@ -17,7 +17,7 @@ it('upgrades 0003 with populated account/session/audit/media/slots unchanged and
   const snapshot = async () => Promise.all(tables.map(t => env.DB.prepare('SELECT * FROM '+t).all()));
   const before = (await snapshot()).map(r => r.results);
   const oldMedia = await env.DB.prepare('SELECT * FROM media_objects').all();
-  await applyD1Migrations(env.DB,env.APP_MIGRATIONS); await applyD1Migrations(env.DB,env.APP_MIGRATIONS);
+  await applyD1Migrations(env.DB,env.APP_MIGRATIONS.slice(0,4)); await applyD1Migrations(env.DB,env.APP_MIGRATIONS.slice(0,4));
   expect((await snapshot()).map(r => r.results)).toEqual(before);
   const after = await env.DB.prepare('SELECT * FROM media_objects').all();
   expect(after.results.map(({ menu_item_id,...row }) => { expect(menu_item_id).toBeNull(); return row; })).toEqual(oldMedia.results);
@@ -25,4 +25,10 @@ it('upgrades 0003 with populated account/session/audit/media/slots unchanged and
   await env.DB.prepare('UPDATE media_objects SET width=4096,height=4096 WHERE id=?').bind(media).run();
   await expect(env.DB.prepare('UPDATE media_objects SET width=4097 WHERE id=?').bind(media).run()).rejects.toThrow();
   expect(await env.DB.prepare('SELECT count(*) n FROM menu_items').first('n')).toBe(6);
+  // Also check all later migrations preserve the original populated columns.
+  await applyD1Migrations(env.DB,env.APP_MIGRATIONS);
+  const latest=(await snapshot()).map(r=>r.results);
+  expect(latest.map((rows,i)=>rows.map(row=>Object.fromEntries(Object.keys(before[i]![0]!).map(k=>[k,row[k]]))))).toEqual(before);
+  expect(await env.DB.prepare('SELECT version,offerings_json FROM staff_profiles WHERE id=?').bind(staff).first()).toEqual({version:1,offerings_json:'[]'});
+  expect((await env.DB.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
 });
