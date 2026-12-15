@@ -69,7 +69,7 @@ it('persists zero Gil, category order, public/active four combinations and safe 
     expect(JSON.stringify(json)).not.toMatch(/不得公開|internalNote|gameItemName|version|sortOrder/);
   }
   const publicData = (await (await request('/api/public/menu')).json<{ data:PublicMenu }>()).data;
-  expect(publicData.categories.flatMap(c => c.items).filter(i => i.kind !== 'GENERAL').map(i => [i.price,i.unitMinutes])).toEqual([[200000,20],[350000,20],[500000,20]]);
+  expect(publicData.categories.flatMap(c => c.items).filter(i => i.kind !== 'GENERAL').map(i => [i.price,i.unitMinutes])).toEqual([[200000,null],[350000,null],[500000,null]]);
 });
 it('publishes product images, retries safely, hides private URLs and retires old images; R2 failure/concurrent edits keep old image',async () => {
   await seedUser('menu-images',['ADMIN']); const cookie = await signin('menu-images'); const c = await category(cookie),row = await item(cookie,c.id);

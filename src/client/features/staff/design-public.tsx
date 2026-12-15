@@ -1,0 +1,33 @@
+import { useEffect,useRef,useState } from 'react';
+import { Link,useLocation } from 'react-router';
+import { api,message } from '../api';
+import type { Profile } from './public-pages';
+import { PersonalServices,imageUrl,rpNames } from './public-pages';
+const positions:Record<Profile['position'],string>={MANAGER:'經理',FRONT_DESK:'櫃檯',SERVER:'服務生',APPOINTMENT:'指名人員',PART_TIME:'兼職'};
+// Public list already contains the complete public profile: one read, no per-person requests.
+function useRoster(){
+ const [profiles,setProfiles]=useState<Profile[]|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);const location=useLocation();
+ useEffect(()=>{const c=new AbortController();setProfiles(null);setError('');api<Record<string,Profile[]>>('/public/staff',{signal:c.signal}).then(data=>{if(!c.signal.aborted)setProfiles(Object.values(data).flat());},e=>{if(!c.signal.aborted)setError(message(e));});return()=>c.abort();},[revision,location.key]);
+ return {profiles,error,reload:()=>setRevision(v=>v+1)};
+}
+function Photo({profile,className}:{profile:Profile;className?:string}){const [failed,setFailed]=useState(false);return profile.avatarId&&!failed?<img key={profile.avatarId} className={className} src={imageUrl(profile.avatarId)} alt={profile.nickname+' 的形象照'} loading="lazy" onError={()=>setFailed(true)}/>:<p className={className}>尚無形象照</p>;}
+export function DesignStaffPage(){
+ const {profiles,error,reload}=useRoster();const [selected,setSelected]=useState(''),[open,setOpen]=useState(false);const toggle=useRef<HTMLButtonElement>(null);
+ const person=profiles?.find(p=>p.id===selected)??profiles?.[0];
+ const choose=(id:string)=>{setSelected(id);setOpen(false);if(window.matchMedia('(max-width: 767px)').matches)toggle.current?.focus();};
+ if(error)return <p role="alert">{error} <button onClick={reload}>重新讀取</button></p>;
+ if(!profiles)return <p role="status">載入店員資料中…</p>;
+ if(!person)return <p>目前沒有公開的店員資料。<button onClick={reload}>重新讀取</button></p>;
+ function roster(mobile:boolean){return <div className="roster-groups">{[...new Set(profiles!.map(p=>p.position))].map(code=>{const label=positions[code];const group=profiles!.filter(p=>p.position===code);return group.length>0&&<section key={code}><h3>{label}</h3>{group.map(p=><button key={p.id} type="button" className={mobile?'name-plaque':'ema'} aria-pressed={person!.id===p.id} onClick={()=>choose(p.id)}><span>{p.nickname}</span>{person!.id===p.id&&<small className={mobile?'':'sr-only'}>已選取</small>}</button>)}</section>;})}</div>;}
+ return <div className="staff-layout">
+ <section className="mobile-picker" aria-label="選擇店員" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);toggle.current?.focus();}}}>
+ <button ref={toggle} className="roll-toggle" aria-expanded={open} aria-controls="mobile-roster" onClick={()=>setOpen(!open)}><span>{open?'收起名單':'選擇店員'}</span></button>
+ <div id="mobile-roster" className="roll-list" aria-hidden={!open} inert={!open}><div className="roll-track"><div className="roll-window"><div className="roll-paper">{roster(true)}</div></div></div><div className="moving-roll" aria-hidden="true"/></div></section>
+ <article className="staff-profile" aria-labelledby="person-name"><div className="person-top"><figure><Photo key={person.id+person.avatarId} profile={person} className="person-photo"/></figure><div><h2 id="person-name">{person.nickname}</h2><p>{person.characterName}</p><p className="person-role">{positions[person.position]}</p><h3>個人簡介</h3><p style={{whiteSpace:'pre-wrap'}}>{person.introduction||'尚未填寫介紹'}</p><PersonalServices services={person.personalServices}/><p>{person.keywords.join('、')}</p><p className="rp-label">{person.rpLevels.map(r=>rpNames[r]+' RP').join('／')}</p></div></div>
+ <h3 className="section-heading">相簿</h3><div className="photo-pair">{person.photoIds.length?person.photoIds.map(id=><img key={id} src={imageUrl(id)} alt={person.nickname+' 的相簿照片'} loading="lazy"/>):<p>尚無相簿照片</p>}</div><p className="sr-only" role="status">目前顯示{person.nickname}的介紹</p><button onClick={reload}>重新讀取店員資料</button></article>
+ <aside className="desktop-roster" aria-label="店員名單"><h2>店員名單</h2>{roster(false)}</aside></div>;
+}
+export function FeaturedStaff(){
+ const {profiles,error,reload}=useRoster();const [random]=useState(Math.random);const person=profiles?.[Math.floor(random*profiles.length)];
+ return <section className="container home-staff" aria-labelledby="featured-staff-title"><div className="featured-person">{person&&<Photo key={person.id+person.avatarId} profile={person}/>}<div><p className="eyebrow" id="featured-staff-title">今夜，與誰相遇</p>{error?<p role="alert">{error} <button onClick={reload}>重試</button></p>:!profiles?<p role="status">載入店員資料中…</p>:person?<><h2>{person.nickname}</h2><p>{positions[person.position]} · {person.characterName}</p><p>{person.introduction}</p></>:<p>目前沒有公開的店員資料。</p>}</div></div><Link className="paper-button" to="/staff">店員介紹 →</Link></section>;
+}

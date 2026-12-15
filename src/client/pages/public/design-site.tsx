@@ -1,6 +1,8 @@
+import { api,message } from '../../features/api';
+import { DesignStaffPage,FeaturedStaff } from '../../features/staff/design-public';
 import { NextBusinessDate } from '../../features/schedules/pages';
 import { PublicMenuPage } from "../../features/menu/pages";
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import "./design-site.css";
 
@@ -9,74 +11,13 @@ const navigation = [
   ["/", "首頁"], ["/about", "關於本院"], ["/staff", "店員介紹"],
   ["/menu", "菜單"], ["/rankings", "消費榜"],
 ] as const;
-const staff = [
-  { name: "角色示意 A", role: "經理", photo: "staff-a", bio: "喜歡在紙門邊留一盞燈，等來客慢慢入座。", service: "迎賓接待", rp: "輕 RP" },
-  { name: "角色示意 B", role: "服務生", photo: "staff-b", bio: "喜歡茶香與閒談，常在和室為來客介紹當晚的茶點。", service: "茶席介紹", rp: "中 RP" },
-  { name: "角色示意 C", role: "指名人員", photo: "staff-c", bio: "最熟悉月下的庭院，也喜歡聽旅人說路上的故事。", service: "庭院導覽", rp: "輕 RP" },
-  { name: "角色示意 D", role: "兼職", photo: "staff-a", bio: "喜歡整理旅途中的見聞，願以一盞茶陪你交換今晚的故事。", service: "旅途相談", rp: "輕 RP" },
-  { name: "角色示意 E", role: "兼職", photo: "staff-b", bio: "總在茶席留一份甜點，也為初次來訪的旅人留一個輕鬆的話題。", service: "茶席陪伴", rp: "輕 RP" },
-  { name: "角色示意 F", role: "兼職", photo: "staff-c", bio: "熟悉庭院裡每一處月光，喜歡帶來客尋找適合留影的角落。", service: "合照留念", rp: "中 RP" },
-  { name: "角色示意 G", role: "兼職", photo: "staff-a", bio: "偏愛雨後安靜的木廊，願意耐心聽你說完一段未完的冒險。", service: "閒談陪伴", rp: "中 RP" },
-  { name: "角色示意 H", role: "兼職", photo: "staff-b", bio: "帶著季節的小故事而來，期待與你在朧月下寫下新的相遇。", service: "故事互動", rp: "輕 RP" },
-] as const;
-
-function StaffPage() {
-  const [selected, setSelected] = useState(0);
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const person = staff[selected] ?? staff[0];
-  function choose(index: number) {
-    setSelected(index);
-    setOpen(false);
-    if (window.matchMedia("(max-width: 767px)").matches) toggle.current?.focus();
-  }
-  function roster(mobile: boolean) {
-    return <div className="roster-groups">{["經理", "服務生", "指名人員", "兼職"].map(role =>
-      <section key={role}>
-        <h3>{role}</h3>
-        {staff.map((member, index) => member.role === role &&
-          <button key={member.name} type="button" className={mobile ? "name-plaque" : "ema"} aria-pressed={selected === index} onClick={() => choose(index)}>
-            <span>{member.name}</span>{selected === index && <small className={mobile ? "" : "sr-only"}>已選取</small>}
-          </button>)}
-      </section>)}</div>;
-  }
-  return <div className="staff-layout">
-    <section className="mobile-picker" aria-label="選擇店員" onKeyDown={event => {
-      if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); }
-    }}>
-      <button ref={toggle} className="roll-toggle" type="button" aria-expanded={open} aria-controls="mobile-roster" onClick={() => setOpen(!open)}>
-        <span>{open ? "收起名單" : "選擇店員"}</span>
-      </button>
-      <div id="mobile-roster" className="roll-list" aria-hidden={!open} inert={!open}>
-        <div className="roll-track"><div className="roll-window"><div className="roll-paper">{roster(true)}</div></div></div>
-        <div className="moving-roll" aria-hidden="true" />
-      </div>
-    </section>
-    <article className="staff-profile" aria-labelledby="person-name">
-      <div className="person-top">
-        <figure><img className="person-photo" src={asset(person.photo)} alt={person.name + " 的形象照"} /><figcaption className="sr-only">設計示意</figcaption></figure>
-        <div><h2 id="person-name">{person.name}</h2><p className="person-role">{person.role}</p>
-          <h3>個人簡介</h3><p>{person.bio}</p><h3>擅長服務</h3><p>{person.service}</p><p className="rp-label">{person.rp}</p>
-        </div>
-      </div>
-      <h3 className="section-heading">相簿</h3><div className="photo-pair">
-        <img src={asset("lantern")} alt="木廊上的紙燈示意" loading="lazy" />
-        <img src={asset("tatami")} alt="月下茶席示意" loading="lazy" />
-      </div>
-      <p className="sr-only" role="status">目前顯示{person.name}的介紹</p>
-    </article>
-    <aside className="desktop-roster" aria-label="店員名單"><h2>店員名單</h2>{roster(false)}</aside>
-  </div>;
-}
-
 function Home() {
-  const [featured] = useState(() => staff[Math.floor(Math.random() * staff.length)] ?? staff[0]);
   return <>
     <section className="home-hero"><div className="container"><h1>朧月館</h1><p>月色深處，留一席給你</p><small>標語與主視覺為設計示意</small></div></section>
     <section className="visit-strip container"><div><h2>下次營業</h2><NextBusinessDate /></div><div><h2>遊戲內地址</h2><p>地址待提供</p></div></section>
     <section className="home-story container"><div><h2>關於本院</h2><p>朧月館是《Final Fantasy XIV》的角色扮演店。</p><Link className="text-link" to="/about">走進朧月館 →</Link></div><img src={asset("tatami")} alt="紙門與榻榻米茶席示意" /></section>
     <section className="container home-announcements"><div className="row-heading"><p className="eyebrow">館內便箋</p><h2>最新公告</h2></div><div><p className="announcement-label">開館消息</p><h3>下一場月下相聚，正在準備中</h3><p>營業日期與活動內容確認後，將在此公告。期待與你在紙門另一側相見。</p><p className="muted">公告文案為設計示意</p></div></section>
-    <section className="container home-staff" aria-labelledby="featured-staff-title"><div className="featured-person"><img src={asset(featured.photo)} alt={featured.name + " 的形象照"} loading="lazy" /><div><p className="eyebrow" id="featured-staff-title">今夜，與誰相遇</p><h2>{featured.name}</h2><p>{featured.bio}</p></div></div><Link className="paper-button" to="/staff">店員介紹 →</Link></section>
+    <FeaturedStaff />
   </>;
 }
 function About() {
@@ -88,12 +29,6 @@ function About() {
   </div>;
 }
 type RankingEntry = { rank: number; name: string; detail: string; value: string; photo?: string };
-const guestRankings: RankingEntry[] = [
-  { rank: 1, name: "青井 月白", detail: "伺服器示意 A", value: "12,800" },
-  { rank: 2, name: "藤原 遙", detail: "伺服器示意 B", value: "9,400" },
-  { rank: 2, name: "白川 澄", detail: "伺服器示意 A", value: "9,400" },
-  ...["水無瀨 風", "花見 千景", "望月 紗夜", "朝霧 凜", "雨宮 透", "小鳥遊 葵", "橘 星乃"].map((name, i) => ({ rank: i + 4, name, detail: "伺服器示意 C", value: (7650 - i * 650).toLocaleString() })),
-];
 const staffRankings: RankingEntry[] = [
   { rank: 1, name: "角色示意 B", detail: "服務生", value: "98", photo: "staff-b" },
   { rank: 2, name: "角色示意 A", detail: "經理", value: "86", photo: "staff-a" },
@@ -112,21 +47,23 @@ function RankingBoard({ entries, kind }: { entries: RankingEntry[]; kind: "guest
     {entries.filter(row => row.rank >= 4).map(row => <li key={row.name} value={row.rank}><span className="list-rank">{String(row.rank).padStart(2, "0")}</span><div><h3>{row.name}</h3><p>{row.detail}</p></div><p className="list-value">{row.value}<small>{unit}</small></p></li>)}
   </ol></>;
 }
+function GuestRanking(){
+ const [result,setResult]=useState<{month:string;entries:{rank:number;characterName:string;server:string;amount:number}[]}>(),[error,setError]=useState('');
+ useEffect(()=>{const c=new AbortController();api<NonNullable<typeof result>>('/public/rankings',{signal:c.signal}).then(r=>{if(!c.signal.aborted)setResult(r);},e=>{if(!c.signal.aborted)setError(message(e));});return()=>c.abort();},[]);
+ if(error)return <p role="alert">{error}</p>;
+ if(!result)return <p role="status">載入本月消費榜中…</p>;
+ return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({rank:r.rank,name:r.characterName,detail:r.server,value:r.amount.toLocaleString('zh-TW')}))} kind="guest"/>:<p>本月尚無可公開的有效消費。</p>}<p className="ranking-note">同額並列、名次跳號；第十名並列全列，僅計本月有效消費。資料最多快取五分鐘。</p></>;
+}
 function Rankings() {
-  const [kind, setKind] = useState<"guest" | "staff">("guest");
-  return <div className="container ranking-content"><div className="ranking-intro"><p className="eyebrow">月下留名</p><h2>2026 年 12 月</h2><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div>
-    <div className="ranking-tabs" role="group" aria-label="選擇排行榜"><button type="button" aria-pressed={kind === "guest"} onClick={() => setKind("guest")}>客人消費榜</button><button type="button" aria-pressed={kind === "staff"} onClick={() => setKind("staff")}>店員熱門榜</button></div>
-    <section aria-labelledby="ranking-title"><div className="ranking-title-row"><h2 id="ranking-title">{kind === "guest" ? "客人消費榜" : "店員熱門榜"}</h2><p className="muted">本月前十名・設計示意</p></div>
-      <RankingBoard entries={kind === "guest" ? guestRankings : staffRankings} kind={kind} />
-      <p className="ranking-note">{kind === "guest" ? "同額並列，名次依序跳號。角色名稱、伺服器與金額皆為示意資料。" : "本頁人物與人氣值皆為示意；熱門榜的統計依據與公開欄位待店方確認。"}</p>
-    </section></div>;
+ const [kind,setKind]=useState<'guest'|'staff'>('guest');
+ return <div className="container ranking-content"><div className="ranking-intro"><p className="eyebrow">月下留名</p><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div><div className="ranking-tabs" role="group" aria-label="選擇排行榜"><button aria-pressed={kind==='guest'} onClick={()=>setKind('guest')}>客人消費榜</button><button aria-pressed={kind==='staff'} onClick={()=>setKind('staff')}>店員熱門榜</button></div><section aria-labelledby="ranking-title"><h2 id="ranking-title">{kind==='guest'?'客人消費榜':'店員熱門榜'}</h2>{kind==='guest'?<GuestRanking/>:<><RankingBoard entries={staffRankings} kind="staff"/><p className="ranking-note">人物與人氣值皆為設計示意；店員熱門榜統計規則仍待確認。</p></>}</section></div>;
 }
 
 export function DesignSite() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const title = navigation.find(([path]) => path === pathname)?.[1];
-  const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="container"><StaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
+  const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="container"><DesignStaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
   return <div className="design-site">
     <header className="site-header"><div className="container header-inner"><Link to="/" aria-label="朧月館首頁"><img className="wordmark" src={asset("brand")} alt="朧月館" /></Link>
       <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>

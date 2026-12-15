@@ -1,3 +1,5 @@
+import { adminOrderRoutes,adminCustomerRoutes,publicRankingRoutes } from './modules/pos/admin-routes';
+import { posRoutes } from './modules/pos/routes';
 import { adminScheduleRoutes,ownScheduleRoutes,publicScheduleRoutes } from './modules/schedules/routes';
 import { Hono } from "hono";
 import { TrieRouter } from "hono/router/trie-router";
@@ -14,6 +16,10 @@ import { adminMenuRoutes, publicMenuRoutes } from "./modules/menu/routes";
 export const app = new Hono<AppEnv>();
 app.use("/api/*", apiHeaders);
 app.route("/api/health", healthRoutes);
+app.route("/api/pos", posRoutes);
+app.route("/api/admin/orders", adminOrderRoutes);
+app.route("/api/admin/customers", adminCustomerRoutes);
+app.route("/api/public/rankings", publicRankingRoutes);
 app.route("/api/admin/schedules",adminScheduleRoutes);
 app.route("/api/staff-portal/schedules",ownScheduleRoutes);
 app.route("/api/public/next-business-date",publicScheduleRoutes);

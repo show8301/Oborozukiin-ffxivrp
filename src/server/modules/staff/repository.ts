@@ -1,3 +1,4 @@
+import type { ExtraService, PersonalService } from '../../../shared/services';
 export const POSITIONS = ["MANAGER", "FRONT_DESK", "SERVER", "APPOINTMENT", "PART_TIME"] as const;
 export const RP_LEVELS = ["LIGHT", "MEDIUM", "HEAVY"] as const;
 export type Position = typeof POSITIONS[number];
@@ -5,13 +6,13 @@ export type RpLevel = typeof RP_LEVELS[number];
 
 export type StaffRow = {
   id: string; character_name: string; nickname: string; position: Position; introduction: string;
-  keywords_json: string; services_json: string; rp_levels_json: string;
+  version: number; offerings_json: string; personal_services: string; keywords_json: string; services_json: string; rp_levels_json: string;
   sort_order: number; is_public: number; employment_status: "ACTIVE" | "DEPARTED";
   avatar_id: string | null; photo_ids: string;
 };
 
 const staffColumns = `p.id, p.character_name, p.nickname, p.position, p.introduction,
-  p.keywords_json, p.services_json, p.rp_levels_json, p.sort_order, p.is_public, p.employment_status,
+  p.version, p.offerings_json, (SELECT json_group_array(json_object('id',s.id,'name',s.name,'price',s.price,'unitLabel',s.unit_label)) FROM personal_services s WHERE s.staff_id=p.id AND s.deleted_at IS NULL) AS personal_services, p.keywords_json, p.services_json, p.rp_levels_json, p.sort_order, p.is_public, p.employment_status,
   (SELECT media_id FROM staff_image_slots WHERE staff_id = p.id AND slot = 0) AS avatar_id,
   (SELECT json_group_array(media_id) FROM
      (SELECT media_id FROM staff_image_slots WHERE staff_id = p.id AND slot > 0 ORDER BY slot)) AS photo_ids`;
@@ -28,7 +29,7 @@ export async function listStaff(db: D1Database, onlyPublic: boolean) {
   return results;
 }
 
-export type OwnProfile = { introduction?: string; keywords?: string[]; services?: string[]; rpLevels?: RpLevel[] };
+export type OwnProfile = { version?: number; offerings?: ExtraService[]; personalServices?: PersonalService[]; introduction?: string; keywords?: string[]; services?: string[]; rpLevels?: RpLevel[] };
 export type StaffChanges = OwnProfile & {
   characterName?: string; nickname?: string; position?: Position; sortOrder?: number;
   isPublic?: number; employmentStatus?: "ACTIVE" | "DEPARTED";
@@ -46,10 +47,11 @@ export function updateStaffStatement(db: D1Database, id: string, change: StaffCh
     sort_order = COALESCE(?, sort_order),
     is_public = COALESCE(?, is_public),
     employment_status = COALESCE(?, employment_status),
-    updated_at = ?
+    offerings_json = COALESCE(?, offerings_json),
+    version=version+1, updated_at = ?
     WHERE id = ?`)
     .bind(change.characterName ?? null, change.nickname ?? null, change.position ?? null, change.introduction ?? null,
       change.keywords && JSON.stringify(change.keywords) || null, change.services && JSON.stringify(change.services) || null,
       change.rpLevels && JSON.stringify(change.rpLevels) || null, change.sortOrder ?? null, change.isPublic ?? null,
-      change.employmentStatus ?? null, now, id);
+      change.employmentStatus ?? null, change.offerings ? JSON.stringify(change.offerings) : null, now, id);
 }

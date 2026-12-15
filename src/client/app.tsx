@@ -1,3 +1,5 @@
+import { RecordsPage } from './features/pos/records-page';
+import { PosPage } from './features/pos/pages';
 import { SchedulesPage } from './features/schedules/pages';
 import { MenuManagementPage } from "./features/menu/pages";
 import { ProtectedLayout } from "./layouts/protected";
@@ -18,10 +20,12 @@ export function App() {
         <Route path="users" element={<AccountsPage />} />
         <Route path="staff" element={<StaffManagementPage />} />
         <Route path="menu" element={<MenuManagementPage />} />
+        <Route path="orders" element={<RecordsPage />} />
         <Route path="schedules" element={<SchedulesPage admin />} />
         <Route path="*" element={<><h1>找不到管理頁面</h1><p>請由導覽選擇已開放功能。</p></>} />
       </Route>
       <Route element={<ProtectedLayout area="staff" />}><Route path="/staff-portal" element={<OwnStaffPage />} /><Route path="/staff-portal/schedules" element={<SchedulesPage />} /></Route>
+      <Route element={<ProtectedLayout area="pos" />}><Route path="/pos" element={<PosPage />} /></Route>
       <Route path="/staff/:id" element={<PublicStaffDetailPage />} />
       <Route path="/*" element={<DesignSite />} />
     </Routes>

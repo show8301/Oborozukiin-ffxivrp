@@ -1,8 +1,10 @@
+import type { PersonalService,ExtraService } from '../../../shared/services';
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, message } from "../api";
 
 export type Profile = {
+  version?:number; offerings?:ExtraService[];personalServices?:PersonalService[];
   id: string;
   characterName: string;
   nickname: string;
@@ -76,7 +78,7 @@ export function PublicStaffDetailPage() {
       {profile.avatarId && <img className="staff-avatar" src={imageUrl(profile.avatarId)} alt={profile.characterName + " 的形象照"} />}
       <p className="staff-introduction">{profile.introduction}</p>
       {profile.keywords.length > 0 && <p>個性關鍵詞 {profile.keywords.join("、")}</p>}
-      {profile.services.length > 0 && <p>擅長的服務 {profile.services.join("、")}</p>}
+      <PersonalServices services={profile.personalServices}/>
       {profile.rpLevels.length > 0 && <p>RP 程度 {profile.rpLevels.map((level) => rpNames[level]).join("、")}</p>}
       {profile.photoIds.length > 0 && (
         <ul className="staff-grid">
@@ -86,3 +88,5 @@ export function PublicStaffDetailPage() {
     </article>
   );
 }
+
+export function PersonalServices({services=[]}:{services?:PersonalService[]}){return <section><h3>個人服務</h3>{services.length?<ul>{services.map(s=><li key={s.id}>{s.name} · {s.price.toLocaleString('zh-TW')} Gil／{s.unitLabel}</li>)}</ul>:<p>目前沒有公開的個人服務。</p>}</section>;}

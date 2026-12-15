@@ -8,7 +8,7 @@ import { ImagePreparationError, prepareImage } from "./prepare-image";
 
 type PendingImage = { id: string; avatar: boolean; blob: Blob; url: string };
 
-export function StaffImages({ profile, base, reload }: { profile: Profile; base: string; reload: () => Promise<void> }) {
+export function StaffImages({ profile, base, reload, onBusy, onDirty }: { profile: Profile; base: string; reload: () => Promise<void>; onBusy?:(busy:boolean)=>void; onDirty?:(dirty:boolean)=>void }) {
   const locked = useRef(false);
   const mounted = useRef(true);
   const preparing = useRef<AbortController | undefined>(undefined);
@@ -19,7 +19,7 @@ export function StaffImages({ profile, base, reload }: { profile: Profile; base:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const update = (next: PendingImage[]) => { queue.current = next; if (mounted.current) setPending(next); };
+  const update = (next: PendingImage[]) => { queue.current = next; onDirty?.(next.length>0); if (mounted.current) setPending(next); };
   const discard = (id: string) => {
     const removed = queue.current.find(item => item.id === id);
     if (removed) URL.revokeObjectURL(removed.url);
@@ -39,7 +39,7 @@ export function StaffImages({ profile, base, reload }: { profile: Profile; base:
     if (!file || locked.current) return;
     preparing.current?.abort();
     const controller = new AbortController(); preparing.current = controller;
-    setProcessing(true); setError(""); setStatus("");
+    setProcessing(true); onDirty?.(true); setError(""); setStatus("");
     void (async () => {
       try {
         const blob = await prepareImage(file, undefined, { signal: controller.signal });
@@ -54,19 +54,19 @@ export function StaffImages({ profile, base, reload }: { profile: Profile; base:
       } catch (error) {
         if (!controller.signal.aborted && mounted.current) setError(error instanceof ImagePreparationError ? error.message : message(error));
       } finally {
-        if (preparing.current === controller && mounted.current) { preparing.current = undefined; setProcessing(false); }
+        if (preparing.current === controller && mounted.current) { preparing.current = undefined; setProcessing(false); onDirty?.(queue.current.length>0); }
       }
     })();
   }
   function cancel() {
     if (locked.current) return;
-    preparing.current?.abort(); preparing.current = undefined; setProcessing(false);
+    preparing.current?.abort(); preparing.current = undefined; setProcessing(false); onDirty?.(false);
     for (const item of [...queue.current]) discard(item.id);
     setError(""); setStatus("已取消待存圖片，沒有上傳。");
   }
   async function save() {
     if (locked.current || preparing.current || queue.current.length === 0) return;
-    locked.current = true; setBusy(true); setError(""); setStatus("");
+    locked.current = true; setBusy(true); onBusy?.(true); setError(""); setStatus("");
     let saved = 0;
     try {
       for (const item of [...queue.current]) {
@@ -80,16 +80,16 @@ export function StaffImages({ profile, base, reload }: { profile: Profile; base:
       // Keep remaining blobs and idempotency keys so a lost response can be retried safely.
       try { await reload(); } catch { /* Published changes are still real; report partial progress. */ }
       if (mounted.current) setError(`已儲存 ${saved} 張，${queue.current.length} 張待確認或儲存，可重試。${message(error)}`);
-    } finally { locked.current = false; if (mounted.current) setBusy(false); }
+    } finally { locked.current = false; if (mounted.current) setBusy(false); onBusy?.(false); }
   }
   async function remove(id?: string) {
     if (locked.current || !window.confirm("確認撤下圖片？對外存取會立即停止，物件保留七天後清理。")) return;
-    locked.current = true; setBusy(true); setError(""); setStatus("");
+    locked.current = true; setBusy(true); onBusy?.(true); setError(""); setStatus("");
     try {
       await api(base + (id ? "/photos/" + encodeURIComponent(id) : "/avatar"), { method: "DELETE" });
       await reload(); if (mounted.current) setStatus("圖片已撤下。");
     } catch (error) { if (mounted.current) setError(message(error)); }
-    finally { locked.current = false; if (mounted.current) setBusy(false); }
+    finally { locked.current = false; if (mounted.current) setBusy(false); onBusy?.(false); }
   }
   const galleryCount = profile.photoIds.length + pending.filter(item => !item.avatar).length;
   return <section className="staff-form"><h2>形象照與相簿</h2>

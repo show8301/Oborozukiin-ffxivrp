@@ -1,3 +1,7 @@
+import { ServiceFields,serviceForm } from '../staff/service-fields';
+import { SortableList } from '../menu/sortable-list';
+import { MenuDialog } from '../menu/menu-dialog';
+import './staff-management.css';
 import { useCallback, useEffect, useState } from "react";
 import { PASSWORD_HINT, PASSWORD_PATTERN } from "../../../shared/password-policy";
 import { ActionForm } from "../../components/ui/action-form";
@@ -7,7 +11,7 @@ import { rpNames } from "../staff/public-pages";
 import { StaffImages } from "../staff/images";
 
 type Account = { id: string; username: string; staffId: string | null; roles: string[]; active: boolean; mustChangePassword: boolean };
-type ManagedProfile = Profile & { sortOrder: number; isPublic: boolean; employmentStatus: "ACTIVE" | "DEPARTED" };
+type ManagedProfile = Profile & { version:number; sortOrder: number; isPublic: boolean; employmentStatus: "ACTIVE" | "DEPARTED" };
 const roles = { STAFF: "店員 STAFF", POS_OPERATOR: "POS 操作 POS_OPERATOR", ADMIN: "管理員 ADMIN" };
 const positions = { MANAGER: "經理", FRONT_DESK: "櫃檯", SERVER: "服務生", APPOINTMENT: "指名人員", PART_TIME: "兼職" };
 const field = (data: FormData, name: string) => String(data.get(name) ?? "");
@@ -93,6 +97,7 @@ export function AccountsPage() {
 export function StaffManagementPage() {
   const { staff, load, error } = useAdminData();
   const [selected, setSelected] = useState<string>();
+  const [busy,setBusy]=useState(false),[sortDirty,setSortDirty]=useState(false),[editDirty,setEditDirty]=useState(false),[imageDirty,setImageDirty]=useState(false);
   const profile = staff?.find((row) => row.id === selected);
   return <>
     <h1>店員管理</h1>
@@ -100,20 +105,17 @@ export function StaffManagementPage() {
     {error && <p role="alert">{error}</p>}{!staff && !error && <p role="status">載入中…</p>}
     <section className="portal-card"><h2>新增店員</h2><ActionForm label="建立店員" submit={async (data) => {
       const made = await api<ManagedProfile>("/admin/staff", jsonRequest("POST", { characterName: field(data, "characterName"), nickname: field(data, "nickname"), position: field(data, "position") }));
-      await load(); setSelected(made.id);
+      await load(); setEditDirty(false); setImageDirty(false); setSelected(made.id);
     }}><IdentityFields /></ActionForm></section>
     {staff && staff.length === 0 && <p>目前沒有店員資料，請先新增。</p>}
-    <ul className="portal-list">{staff?.map((row) => <li className="portal-card" key={row.id}>
-      <h2>{row.characterName} · {row.nickname}</h2><p>{positions[row.position]} · {row.employmentStatus === "ACTIVE" ? "在職" : "離職"} · {row.isPublic ? "公開" : "不公開"}</p>
-      <button onClick={() => setSelected(row.id)} aria-pressed={selected === row.id}>編輯 {row.nickname}</button>
-    </li>)}</ul>
-    {profile && <section className="portal-card" key={profile.id}><h2>編輯店員：{profile.nickname}</h2>
-      <ActionForm confirm="確認儲存店員資料？離職會立即停用帳號、撤銷登入及公開存取。" submit={async (data) => {
+    {staff&&<SortableList key={staff.map(p=>p.id+':'+p.version).join(',')} rows={staff.map(p=>({...p,name:p.nickname}))} label="店員排序" disabled={busy||!!selected} onDirty={setSortDirty} onBusy={setBusy} save={async entries=>{await api('/admin/staff/order',jsonRequest('PATCH',{entries}));await load();setSortDirty(false);}}>{row=><div className="staff-list-content"><div><strong>{row.characterName} · {row.nickname}</strong><p>{positions[row.position]} · {row.employmentStatus==='ACTIVE'?'在職':'離職'} · {row.isPublic?'公開':'不公開'}</p></div><button disabled={sortDirty||busy} onClick={()=>{setEditDirty(false);setImageDirty(false);setSelected(row.id);}}>編輯 {row.nickname}</button></div>}</SortableList>}
+    {profile && <MenuDialog title={'編輯店員：'+profile.nickname} busy={busy} close={()=>setSelected(undefined)} hasUnsavedChanges={editDirty||imageDirty} className="staff-edit-dialog"><section className="portal-card" key={profile.id}><div onChangeCapture={()=>setEditDirty(true)} onInputCapture={()=>setEditDirty(true)}>
+      <ActionForm onBusy={setBusy} confirm="確認儲存店員資料？離職會立即停用帳號、撤銷登入及公開存取。" submit={async (data) => {
         await api("/admin/staff/" + profile.id, jsonRequest("PATCH", {
           characterName: field(data, "characterName"), nickname: field(data, "nickname"), position: field(data, "position"),
           sortOrder: Number(field(data, "sortOrder")), isPublic: data.has("isPublic"), employmentStatus: field(data, "employmentStatus"),
-          introduction: field(data, "introduction"), keywords: tags(data, "keywords"), services: tags(data, "services"), rpLevels: data.getAll("rpLevels"),
-        })); await load();
+          version:profile.version, ...serviceForm(data), introduction: field(data, "introduction"), keywords: tags(data, "keywords"), rpLevels: data.getAll("rpLevels"),
+        })); await load(); setEditDirty(false);
       }}>
         <IdentityFields profile={profile} />
         <label>排序<input type="number" name="sortOrder" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={profile.sortOrder} /></label>
@@ -121,11 +123,11 @@ export function StaffManagementPage() {
         <label>在職狀態<select name="employmentStatus" defaultValue={profile.employmentStatus}><option value="ACTIVE">在職</option><option value="DEPARTED">離職</option></select></label>
         <label>個人介紹<textarea name="introduction" rows={5} maxLength={4000} defaultValue={profile.introduction} /></label>
         <label>個性關鍵詞（頓號分隔）<input name="keywords" defaultValue={profile.keywords.join("、")} /></label>
-        <label>擅長的服務（頓號分隔）<input name="services" defaultValue={profile.services.join("、")} /></label>
+        <ServiceFields offerings={profile.offerings} services={profile.personalServices} onDirty={()=>setEditDirty(true)}/>
         <fieldset><legend>RP 程度</legend>{Object.entries(rpNames).map(([code, name]) => <label className="checkbox-field" key={code}><input type="checkbox" name="rpLevels" value={code} defaultChecked={profile.rpLevels.some((v) => v === code)} />{name}</label>)}</fieldset>
-      </ActionForm>
-      {profile.employmentStatus === "ACTIVE" && <StaffImages profile={profile} base={"/admin/staff/" + profile.id} reload={load} />}
-    </section>}
+      </ActionForm></div>
+      {profile.employmentStatus === "ACTIVE" && <StaffImages onDirty={setImageDirty} onBusy={setBusy} profile={profile} base={"/admin/staff/" + profile.id} reload={load} />}
+    </section></MenuDialog>}
   </>;
 }
 function IdentityFields({ profile }: { profile?: ManagedProfile }) {

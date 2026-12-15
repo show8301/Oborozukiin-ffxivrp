@@ -1,5 +1,11 @@
 # D1 資料庫設計草案（非 migration）
 
+## 2026-12-15 店員服務：最新資料相容設計（本機已實作）
+
+依 STF-06／07、POS-12／13，取代下方歷史固定每節 20 分鐘的服務／業績假設。新增 0009：菜單 serviceCode 明確對應六種資格、個人服務 UUID／owner／單位／軟刪除；profile version 與資格、服務 CAS；appointment_sources 區分 MENU／PERSONAL，保留舊時間欄位及 JSON，新成交僅記數量／單位／金額與快照，不推算服務時間。原菜單 ID、價格、圖片、帳號與訂單不清除。
+
+本人／ADMIN profile PATCH 擴充 version、offerings、personalServices；ADMIN 新增 PATCH /admin/staff/order。POS 明細保留 menuItemId，個人服務使用 menuItemId=null＋personalServiceId，來源互斥；catalog 批次附資格與服務、serviceCategoryId；check／sync／complete 檢查 owner／現價／狀態／資格及提交版本。公開店員列表／詳情附個人服務名稱／價格／單位，不公開管理或帳號資料。完整 schema、payload、相容方式及證據見 [本輪交付](STAFF_SERVICES_2026-12-15.md#最小相容資料與介面)。尚未遠端 migration／部署，熱門榜及薪資不在本輪。
+
 2026-12-12 Canvas／PBKDF2 接續任務沒有 schema 或 migration 變更。既有 `password_hash` 以算法／版本／白名單參數讀取新舊格式；未移轉真實憑證。媒體 intent 增加 `STAFF_AVATAR_INTENT`／`STAFF_PHOTO_INTENT` 稽核，允許同內容／用途且從未發布的 RETIRED intent 釋放 upload_key 後受控重試，保留舊物件清理及歷史；曾成功發布的已撤下 key 不復活。既有 guarded writes、唯一鍵、五張插槽與七日 retirement 保留。Staging 合成資料已清空，原三筆 migrations 不變。[實測及回滾限制](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)
 
 以下欄位為候選邏輯模型。AUTH、STF、Media 的第一批 migration 設計見本節後方，需先通過相關審查閘門。POS 業績與 PAY schema 仍依賴 SRS T01–T04，MENU 計佣屬性依賴 T02。SQLite/D1；ID 建議 UUID TEXT，金額 INTEGER Gil，UTC 時間統一 INTEGER epoch milliseconds；布林值 0/1；必要欄位 NOT NULL、外鍵與 CHECK。所有金額計算需檢查 JS 安全整數範圍及乘加溢位。
@@ -131,3 +137,27 @@ media_objects 保留既有列並新增 nullable menu_item_id，CHECK 強制 staf
 所有回覆與決策共用場次 version；同一 guarded batch 重驗當前權限、版本與狀態，不依賴「零列 UPDATE 仍算交易成功」。正式計畫出勤名單由當前 YES 回覆推導；確認後僅 ADMIN 可改，並保留 before／after，沒有打卡／實際出勤／計薪工時表。歷史標示離職者並保留回覆，不自動套用 SCH-04 未核准的未來人力排除。
 
 Staging 已在本輪備份、核對並套用 0005／0006（Production 未操作），相容 Worker 發布進度見發布紀錄。若已有 FRONT_DESK 新列，不可假設四職位舊 Worker 完全可相容回復；優先以相容修復版本處理，禁止用舊備份覆蓋發布後新增資料。[測試與發布待辦](BATCH3_SCHEDULES_2026-12-14.md)。
+
+## 第四批 0007 實際本機結構（2026-12-15；遠端未套用）
+
+只新增 `0007_pos.sql`，未改 0001～0006。菜單 additive `is_appointment`，舊 `kind<>'GENERAL'` 明確回填 true，所有原 ID、價格、kind、排序與媒體參照保留；新服務不限三種。舊參數省略兼容，後端不依名稱分類推論。
+
+新增 customers（名稱 key＋固定伺服器 unique，hide_ranking／version）、orders（客人／場次 FK、customer_json／schedule_json／cart_json、總額與版本、狀態與操作者／UTC 時間）、pos_operations（key／actor／payload／result 原子收據）、order_events／customer_events（前後資料及 actor／requestId）、appointment_sources（order／item／staff 複合主鍵、整數節數、20 分鐘單位、金額及來源 JSON）。無薪資／工時表；作廢保留業績來源但只查有效 COMPLETED，不定義薪資沖回。
+
+初版 0007 的唯一 partial index `orders_one_open(customer_id) WHERE status='OPEN'` 已由本機 0008 移除（新政策同客多單）；所有明細 mutation 先重查 Session／角色，再 CAS 狀態／版本、核對相關菜單版本、寫入及事件同 D1 batch，任一失敗全回滾；同一 operation receipt 只產生一次結果。cart 用版本化 JSON 完整更新（不接受前端價錢）；服務層合併同品項／店員與安全整數計量。正式結帳後 JSON 不再編修，客人快照在成交時固定；場次快照開單即固定，跨日不換場。
+
+索引包括 status／completed_at／customer_id、created_at／id、completed_at／id、customer_id／created_at、事件的 order／time。記錄篩選依有提供的條件建參數化 WHERE，日期／狀態可用索引，角色名稱包含／快照搜尋可能掃描匹配訂單。摘要與列表在同一 batch；個別客人摘要不受分頁影響。查詢／批次來源寫入使用 json_each，無逐品項 API 或逐人 SQL 查詢。
+
+ranking_state／ranking_cache 位於同環境 D1；revision 與成交、作廢、客人更正同交易增加。cache 寫回必須 revision 相同才接受，避免正在計算的舊公開名單於隱藏後被重新發布；五分鐘與台灣年月 key 隔離。快取／交易事件清理年限未定，本輪不自動刪除。
+
+升級測試從已填資料 0006→0007，對照舊欄位及帳號、角色、店員、場次、媒體參照一致，FK clean；新庫由 0001～0007 建立。預覽沿用原隔離 E2E state，僅套 0007 並確認原資料，沒有雲端 migration。回復以保留 schema、相容 Worker 修正為優先；Staging 發布仍須另行備份與授權，不能用舊備份覆蓋上線後新消費。
+
+## 0008 POS 多單與場次查詢（2026-12-15，僅本機）
+
+新增 `0008_pos_multiple_orders.sql`，不修改 0007：DROP INDEX orders_one_open；增加 orders_schedule_created(schedule_id,created_at,id) 及部分 orders_open_schedule(schedule_id,created_at,id) WHERE status='OPEN'。沒有改表／搬移／刪除資料；保留所有客人、訂單、成交快照、指名來源、帳號／角色、菜單、場次及媒體。
+
+customers 的 UNIQUE(name_key,server) 不變。新草稿建單在同一 guarded D1 batch 以 ON CONFLICT(name_key,server) DO NOTHING 解析客人，再 INSERT order SELECT customer；不同開單操作可同客多單，相同操作以 pos_operations 去重。不使用 SELECT 後分開 INSERT 的競爭流程，不自行合併不同客人 ID。訂單 id、操作 key、版本、狀態、Session／角色及菜單／場次 guard 仍是提交防線。
+
+主列表只 SELECT 六個必要欄位，依 schedule_id 查全部狀態；其他場次 OPEN 採部分索引掃描、OFFSET 分頁，各次 101 筆判斷下一頁。名稱含字搜尋 json_extract(customer_json) 可能掃描場次內訂單；不增加逐列客人／明細查詢。沒有新增 R2 操作或薪資邏輯。
+
+已測：新庫全部 migration，填入 0007 的既有資料升級 0008、ledger 重播、逐表資料相等、FK clean、多 OPEN 成功且客人唯一仍有效。既有隔離預覽原始資料另逐表比對保留；遠端 migration 尚未執行。

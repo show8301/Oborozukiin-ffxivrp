@@ -1,5 +1,11 @@
 # API 與權限草案
 
+## 2026-12-15 店員服務：最新API 契約（本機已實作）
+
+依 STF-06／07、POS-12／13，取代下方歷史固定每節 20 分鐘的服務／業績假設。新增 0009：菜單 serviceCode 明確對應六種資格、個人服務 UUID／owner／單位／軟刪除；profile version 與資格、服務 CAS；appointment_sources 區分 MENU／PERSONAL，保留舊時間欄位及 JSON，新成交僅記數量／單位／金額與快照，不推算服務時間。原菜單 ID、價格、圖片、帳號與訂單不清除。
+
+本人／ADMIN profile PATCH 擴充 version、offerings、personalServices；ADMIN 新增 PATCH /admin/staff/order。POS 明細保留 menuItemId，個人服務使用 menuItemId=null＋personalServiceId，來源互斥；catalog 批次附資格與服務、serviceCategoryId；check／sync／complete 檢查 owner／現價／狀態／資格及提交版本。公開店員列表／詳情附個人服務名稱／價格／單位，不公開管理或帳號資料。完整 schema、payload、相容方式及證據見 [本輪交付](STAFF_SERVICES_2026-12-15.md#最小相容資料與介面)。尚未遠端 migration／部署，熱門榜及薪資不在本輪。
+
 ## 2026-12-12 接續測試方向
 
 T10 已授權保留現有帳號／Session 與 API 權限模式，測試標準 PBKDF2-HMAC-SHA256 較低迭代候選。建立、改密碼、重設與復職等流程須一併驗證，算法格式與 API 錯誤一致。
@@ -169,3 +175,35 @@ Schedule DTO 為 `id,businessDate,startsAt,endsAt,responseDeadline,status,versio
 ### 第三批回覆介面補充（2026-12-14）
 
 清單 DTO 的 staff 各列新增 `position`（既有職位碼），沿用同一個全員查詢，不增加查詢或 migration。管理者代填／紀錄改 dialog；店員本人狀態只依已儲存回覆顯示，radio／備註草稿不改變該狀態。其他人回覆 dialog 使用已載入清單，開關不發 GET；代填開關不讀寫 API，按儲存仍是一次既有 PUT＋成功後一次清單 GET。異動紀錄維持按需 GET，每次開啟一次，分頁另取。後端權限／狀態／版本規則不變。
+
+## POS 操作調整實際合約（2026-12-15，0008；僅本機）
+
+本節優先於下方初版／候選合約；原有端點保留相容，不開放 ADMIN API 給 POS_OPERATOR。
+
+- `GET /pos/catalog` 相容新增 `orderSchedules`（已確認或已有訂單的場次，只含 id／businessDate／startsAt／endsAt），供歷史／已取消場次查單；原 `schedules` 仍僅已確認場次供新單使用，currentScheduleId 規則不變。
+- `GET /pos/order-list?scheduleId=&q=&otherOpen=0|1&offset=0`：ADMIN 或 POS_OPERATOR；一般模式限該場全部狀態，otherOpen=1 只列非該場 OPEN（未指定場次時為全部 OPEN）。q 是訂單客人姓名快照的包含搜尋；每頁 100，以第 101 筆判斷 hasMore。回 `{orders:[{id,customer:{characterName,server},scheduleId,schedule:{businessDate,startsAt,endsAt},status,total}],hasMore}`，不回購物車／備註／客人 ID／操作人／稽核；每列表一個 SQL，不逐列 GET。原 GET /pos/orders 仍維持 OPEN 陣列供舊客戶端。
+- `POST /pos/drafts`：same-origin，ADMIN 或 POS_OPERATOR；body `{operationId,id,characterName,server,scheduleId,lines:[{menuItemId,staffId,quantity}],note}`，204。名稱 trim、NFKC＋大小寫摺疊及固定伺服器識別，同一交易內 INSERT customer ON CONFLICT DO NOTHING，再依唯一鍵取同一 customer ID 建立完整單；不接受任意 customerId 或價格。客人解析、完整 cart、場次／菜單／新指名店員／權限 guards、receipt、事件與 audit 原子提交，失敗不留半張單或孤立新客人。相同操作 actor／key／payload 重試只成立一次；不同操作可為同客建立多張 OPEN。場次沿用目前場次優先，無可選場次阻擋。
+- 既有 `PUT /pos/orders/:id/cart` 僅 OPEN，仍為 version CAS。前端只在儲存時一次提交全量草稿，不於每次點選寫入；不接受客人或場次更換。已存的下架／類型變更列可維持或減量以保存備註，再由既有 check→sync 明確移除，不能新增／增加失效列；菜單版本仍在 commit 核對。
+- 前往結帳先儲存；若草稿與已存單一致則不做無意義 PUT，再 GET check。儲存錯誤保留草稿且不進入 check。close／Escape／瀏覽器離開保護沿用共用 dialog；寫入回應不確定時同一內容沿用 operationId 重試。409 不自動覆蓋草稿，可確認放棄後重新開啟取得最新單。
+- 全部舊結帳／取消／ADMIN 作廢、快照、業績來源及排行累計規則保留。終態唯讀，純 POS 不可作廢；同客多單各自成交後依同一 customer ID 加總，不做合併結帳。
+
+## 第四批實際本機 API（2026-12-15，0007；尚未發布）
+
+本節為實際程式契約，優先於上方第四批候選端點／舊 TBD；已核准例外見最新 SRS／DECISIONS。本輪未改既有 AUTH／媒體 API。成功 JSON `{data}`、mutation 多為 204；400 驗證、401／403、404／405、409 競爭、413 body／匯出容量沿用共用格式。所有寫入 same-origin；讀寫均要求完成改密碼，提交時再查 Session／有效帳號及角色。
+
+- POS 權限為 ADMIN **或** POS_OPERATOR，不要求 STAFF／本人綁定。ADMIN 記錄／客人維護／作廢則獨立 ADMIN middleware，無角色繼承。
+- `GET /pos/catalog`：分類、所有管理用菜單（含未公開）、在職店員選項、所有已確認場次及 `currentScheduleId`。指名依 `isAppointment`，不依 kind／名稱／分類；`unitMinutes=20`。
+- `GET /pos/customers?q=`：角色名稱包含搜尋，最多 50，超過應縮小搜尋；`POST /pos/customers` body `{operationId,id,characterName,server}`（UUID），201 `{data:{id}}`。伺服器 shared 白名單；名稱＋伺服器識別衝突 409，不合併。
+- `GET /pos/orders?offset=0`：OPEN 每頁 100；前端「載入更多」，無輪詢。`POST /pos/orders` body `{operationId,id,customerId,scheduleId}`，204；進行中場次存在時只接受該場，否則手選已確認場次，無場阻擋。
+- `GET /pos/orders/:id`：明細及快照。`PUT /pos/orders/:id/cart` body `{operationId,version,note,lines:[{menuItemId,staffId,quantity}]}`；note ≤2000，最多 100 個輸入、body 沿用 16 KiB；quantity 正安全整數，計價乘加及節數×20 不可溢位。非指名 staffId=null，指名必填 UUID；同品項／店員合併。新歸屬只選在職店員，不把新離職狀態回寫已成交歷史。既有明細保留待核對價，不因追加而靜默重算舊單價。
+- `GET /pos/orders/:id/check`：`{order,changes,token,updatedLines,updatedTotal}`。下架、名稱／價格或指名類型改動列差異；類型改動整列移除，需按新類型重新加入。
+- `POST /pos/orders/:id/sync` body `{operationId,version,token}`：僅確認目前提示的菜單版本後，原子套用全量改價／下架移除，204；失效 token／訂單版本 409，前端重讀並重新提示。
+- `POST /pos/orders/:id/complete` body `{operationId,version,token,expectedTotal}`：必須無尚未確認差異、至少一筆明細且總額一致；0 Gil 可成交。提交再核對菜單及訂單版本，204；同 key／actor／內容重試不重複成交、來源或事件。完成後不可改 cart。
+- `POST /pos/orders/:id/cancel` body `{operationId,version}`：僅 OPEN，204。
+- `GET /admin/orders`：篩選 `orderNo,characterName,server,status,dateField=created|completed,from,to,customerId,offset`。日期 `YYYY-MM-DD` 為台灣日、from 含／to 含整天轉 UTC 半開區間；offset 每頁 50。`{orders,hasMore,summary:{matched,effectiveCount,effectiveTotal}}`；摘要涵蓋完整條件，COMPLETED 才有效。角色名稱搜尋可匹配成交快照或客人現名；server 篩選成交快照。
+- `GET /admin/orders/export`：同篩選、不採 offset，UTF-8 BOM／引號跳脫／公式防護。單條 SELECT 一致快照，最多 10,000 筆；超量 413，請縮小篩選，沒有截斷輸出。CSV 建立／結帳時間欄明標 UTC。輸出前完成讀取，避免長時間串流分頁混入別人修改；大量匯出的 Free CPU 未驗證。
+- `GET /admin/orders/:id`：`{order,events}`，事件最近 100（按時間排列），包含取消／作廢操作者／時間／原因；保留快照。`POST /admin/orders/:id/void` body `{operationId,version,reason}`，reason 非空 ≤2000，只能 COMPLETED→VOIDED，204。
+- `GET /admin/customers/:id/history?offset=`：現名資料、分頁訂單、全客人有效摘要、最近 50 客人更正事件。`PATCH /admin/customers/:id` body `{operationId,version,characterName,server,hideRanking}`；保留 ID，撞名拒絕、更正留痕，不回寫歷史成交快照。
+- `GET /public/rankings`：`{month,entries:[{rank,characterName,server,amount}]}`，只本月台灣結帳 COMPLETED、隱藏／零消費排除、rank 1/2/2/4、第十名並列全列；不含客人 ID。D1 快取 300 秒，成交／作廢／客人更正或隱藏同交易提升 revision，失效舊快取，不靠 TTL 延遲隱藏。HTTP 維持 no-store，月 key 在各環境 DB 隔離。店員熱門榜仍為明示示意，無統計 API。
+
+菜單新增相容欄位 `isAppointment`，新客戶端完整寫布林；舊客戶端省略時 PATCH 保留原屬性、POST 預設 false。kind 保留舊回應相容，權威判定以新欄位為準；指名 unitLabel 由後端固定每節 20 分鐘，unitMinutes=20。公開 staff 列表已含完整介紹／媒體 ID，一次列表即可選人，不增加逐人詳情 GET。

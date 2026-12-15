@@ -1,3 +1,4 @@
+import { serviceNames, SERVICE_CODES } from '../../../shared/services';
 import { useEffect, useRef, useState } from 'react';
 import type { MenuCategory, MenuItem } from '../../../shared/menu';
 import { IMAGE_TYPES } from '../../../shared/image-policy';
@@ -55,7 +56,7 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
     finally { if (processing.current === c && mounted.current) { processing.current = null; setPreparing(false); } }
   }
   return <section className="portal-card"><h2>{item ? '編輯商品：' + item.name : '新增商品／服務'}</h2>
-    {item?.unitMinutes && <p>指名服務：同級別全員同價，每節固定 20 分鐘，最低一節，追加同單位。本頁不執行計時或結帳。</p>}
+    {item?.serviceCode?.startsWith('RP_') && <p>指名服務：同級別全員同價，依設定單位計價，約 20 分鐘僅為 RP 說明。本頁不執行計時或結帳。</p>}
     <form className="staff-form" onSubmit={async e => {
       e.preventDefault(); if (locked.current || preparing) return;
       const form = new FormData(e.currentTarget);
@@ -66,7 +67,7 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
         const row = await api<MenuItem>('/admin/menu/items' + (current.version ? '/' + current.id : ''),jsonRequest(current.version ? 'PATCH' : 'POST',{
           ...(current.version ? { version: current.version } : { id: current.id }),
           categoryId: field(form,'categoryId'), name: field(form,'name'),description: field(form,'description'),unitLabel: field(form,'unitLabel'),price: number(form,'price'),sortOrder: number(form,'sortOrder'),
-          isActive: form.has('isActive'),isPublic: form.has('isPublic'),gameItemName: field(form,'gameItemName'),internalNote: field(form,'internalNote'),isLimited: form.has('isLimited'),isRecommended: form.has('isRecommended'),
+          serviceCode: field(form,'serviceCode') || null,isAppointment: form.has('isAppointment'),isActive: form.has('isActive'),isPublic: form.has('isPublic'),gameItemName: field(form,'gameItemName'),internalNote: field(form,'internalNote'),isLimited: form.has('isLimited'),isRecommended: form.has('isRecommended'),
         }));
         current.version = row.version; textSaved = true;
         if (pending.current) {
@@ -85,9 +86,11 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
         <label>商品名稱<input name="name" required maxLength={100} defaultValue={item?.name} /></label>
         <label>分類<select name="categoryId" required defaultValue={item?.categoryId}>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>簡介<textarea name="description" rows={3} maxLength={4000} defaultValue={item?.description} /></label>
-        <label>單價（Gil{item?.unitMinutes ? '／每節 20 分鐘' : ''}）<input name="price" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.price ?? 0} /></label>
-        <label>計價單位（僅展示）<input name="unitLabel" required maxLength={40} readOnly={!!item?.unitMinutes} defaultValue={item?.unitLabel ?? '份'} /></label>
+        <label>單價（Gil）<input name="price" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.price ?? 0} /></label>
+        <label>計價單位<input name="unitLabel" required maxLength={40}  defaultValue={item?.unitLabel ?? '份'} /></label>
         <label>商品排序<input name="sortOrder" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.sortOrder ?? 0} /></label>
+        <label className="checkbox-field"><input name="isAppointment" type="checkbox" defaultChecked={item?.isAppointment} />指定店員服務（POS 必選可提供店員）</label>
+        <label>服務資格對應<select name="serviceCode" defaultValue={item?.serviceCode??''}><option value="">未對應（指名品項不可點）</option>{SERVICE_CODES.map(c=><option key={c} value={c}>{serviceNames[c]}</option>)}</select></label>
         <label className="checkbox-field"><input name="isPublic" type="checkbox" defaultChecked={item?.isPublic ?? false} />前台公開</label>
         <label className="checkbox-field"><input name="isActive" type="checkbox" defaultChecked={item?.isActive ?? true} />上架</label>
         <label className="checkbox-field"><input name="isLimited" type="checkbox" defaultChecked={item?.isLimited} />限定</label>

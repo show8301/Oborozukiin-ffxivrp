@@ -37,12 +37,13 @@ test("serves the navigation at a narrow viewport without horizontal overflow", a
 });
 
 test("mobile scroll selects a staff member and closes", async ({ page }) => {
+  await page.route('**/api/public/staff',r=>r.fulfill({json:{data:{SERVER:[{id:'synthetic-picker',characterName:'合成選人角色',nickname:'合成選人店員',position:'SERVER',introduction:'',keywords:[],services:[],rpLevels:[],avatarId:null,photoIds:[]}]}}}));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/staff");
   const toggle = page.getByRole("button", { name: "選擇店員", exact: true });
   await toggle.click();
-  await page.getByRole("button", { name: "角色示意 B", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "角色示意 B", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "合成選人店員" }).click();
+  await expect(page.getByRole("heading", { name: "合成選人店員" })).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

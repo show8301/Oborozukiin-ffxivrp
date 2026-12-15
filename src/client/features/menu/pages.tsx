@@ -18,7 +18,7 @@ export function PublicMenuPage() {
         <div><h3>{item.name} {item.isLimited && <small className="menu-label">限定</small>} {item.isRecommended && <small className="menu-label">推薦</small>}</h3>
           <p className="price">{item.price.toLocaleString()} Gil{'／' + item.unitLabel}</p>
           {!item.isActive && <p className="menu-label">暫停供應</p>}<p>{item.description}</p>
-          {item.unitMinutes && <p>同級別全員同價，最低一節；追加以一節為單位。</p>}
+          {item.serviceCode?.startsWith('RP_') && <p>RP 約 20 分鐘僅為說明，依菜單設定單位計價。</p>}
         </div>
       </article>)}</div>
     </section>)}

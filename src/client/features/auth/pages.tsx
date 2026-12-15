@@ -26,7 +26,7 @@ export function LoginPage() {
         username: data.get("username"), password: data.get("password"),
       }));
       const current = await api<Session>("/auth/me");
-      navigate(result.mustChangePassword ? "/change-password" : current.roles.includes("ADMIN") ? "/admin/users" : "/staff-portal", { replace: true });
+      navigate(result.mustChangePassword ? "/change-password" : current.roles.includes("ADMIN") ? "/admin/users" : current.roles.includes("POS_OPERATOR") && !(current.roles.includes("STAFF") && current.staffId) ? "/pos" : "/staff-portal", { replace: true });
     } catch (error) {
       setError(message(error));
     } finally {

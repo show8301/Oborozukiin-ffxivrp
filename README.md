@@ -1,5 +1,14 @@
 # 朧月館 Oborozuki
 
+2026-12-15 最新：第四批 POS 與店員服務已獲本機人工基本通過及 Staging 發布授權；遠端升級／部署進度與驗收入口見 [發布紀錄](docs/BATCH4_STAGING_RELEASE_2026-12-15.md)。下方保留各輪發布前歷史，Production 不變。
+
+2026-12-15 店員服務／個人服務與 POS 已完成本機：本人服務編輯、ADMIN 列表／dialog、先選店員點服務、可設定單位、成交金額來源與公開個人服務；0009 僅本機，Staging 未變。[預覽與驗證](docs/STAFF_SERVICES_2026-12-15.md)。
+
+
+2026-12-15 POS 操作調整已完成本機預覽：場次全部訂單、大型點餐 dialog 草稿、明確儲存、同客多單及其他場次未結單；0008 僅本機，尚未提交／發布。[操作與本輪證據](docs/BATCH4_POS_2026-12-15.md#pos-操作調整本輪本機更新)。
+
+2026-12-15 第四批：POS、客人／消費紀錄、CSV、作廢、正式客人月消費榜與公開店員設計頁／首頁推薦串接已完成本機實作；本輪核准例外依 SRS。第三批 Staging 人工操作基本通過。尚未提交／推送／遠端 migration 或部署，Staging 仍為第三批。操作、測試與限制見 [第四批本機交付](docs/BATCH4_POS_2026-12-15.md)。
+
 2026-12-14 第三批：第二批菜單管理已由使用者人工驗收通過。營業日期／出勤、首頁最近營業時間及櫃檯職位已完成本機實作；新增 migration 0005／0006 已套用 Staging，已由 dev 自動部署，可使用既有帳號於 Staging 驗收；[發布紀錄](docs/BATCH3_STAGING_RELEASE_2026-12-14.md)。操作、實際測試與限制見 [第三批本機交付](docs/BATCH3_SCHEDULES_2026-12-14.md)。下列各輪紀錄為歷史，不代表本批已上雲端。
 
 2026-12-14：第一批 Staging 人工驗收依使用者回報通過；第二批菜單管理已完成本機實作（分類／商品、服務價格與單位、Canvas 圖片及公開 `/menu` 串接），Staging 已備份／套用 migration 0004 並由 dev 自動部署，必要抽查及合成產物清理通過。[Staging 發布紀錄](docs/BATCH2_STAGING_RELEASE_2026-12-14.md)。[本機操作與驗證紀錄](docs/BATCH2_MENU_2026-12-14.md)。下方第一批／T08／T10 紀錄保留各輪歷史，不推定雲端 CPU／完整安全驗收通過。
@@ -46,7 +55,7 @@ printf '%s' "$oborozuki_local_password" | npm run admin:local -- bootstrap local
 unset oborozuki_local_password
 ```
 
-開啟 `/login` 後以初始密碼登入，修改密碼後重新登入。沒有公開 bootstrap API。可由維運者用 `npm run admin:local -- emergency-disable <user-id>` 停用，無有效 ADMIN 時用 `recover <username>` 及相同的隱藏 stdin 流程復原，兩者都留下稽核。ADMIN 可從 `/admin/users`、`/admin/staff` 管理帳號與店員。公開 `/staff` 目前仍是靜態評審名單；真實公開資料由 `/api/public/staff` 與 `/staff/:id` 提供。綁定店員且具 STAFF 角色者可透過 `/staff-portal` 編輯個人資料及圖片。
+開啟 `/login` 後以初始密碼登入，修改密碼後重新登入。沒有公開 bootstrap API。可由維運者用 `npm run admin:local -- emergency-disable <user-id>` 停用，無有效 ADMIN 時用 `recover <username>` 及相同的隱藏 stdin 流程復原，兩者都留下稽核。ADMIN 可從 `/admin/users`、`/admin/staff` 管理帳號與店員。公開 `/staff` 設計頁與首頁推薦已讀 `/api/public/staff`，詳情沿用 `/staff/:id`，無公開資料時顯示空狀態。ADMIN／POS_OPERATOR 由導覽前往 `/pos`，ADMIN 可在 `/admin/orders` 查消費與客人歷史。綁定店員且具 STAFF 角色者可透過 `/staff-portal` 編輯個人資料及圖片。
 
 ## 規格與開發順序
 

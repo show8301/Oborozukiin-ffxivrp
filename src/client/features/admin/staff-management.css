@@ -1,0 +1,9 @@
+.staff-list-content{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-width:0}
+.staff-list-content strong{overflow-wrap:anywhere}
+.staff-list-content button{flex-shrink:0}
+.staff-edit-dialog[open]{width:80vw;max-width:1100px;height:80dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden}
+.staff-edit-dialog>.menu-dialog-header{flex-shrink:0}
+.staff-edit-dialog>.menu-dialog-body{flex:1 1 0;min-height:0;overflow-y:auto}
+.personal-service-row{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem;padding:.75rem 0;border-bottom:1px solid currentColor}
+.personal-service-row label{flex:1 1 130px;min-width:0}
+@media(max-width:767px){.staff-edit-dialog[open]{width:96vw;height:94dvh;max-height:94dvh}.staff-list-content{align-items:start;flex-wrap:wrap}}

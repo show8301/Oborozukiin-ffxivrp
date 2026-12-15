@@ -8,9 +8,10 @@ const guardNavigation = (event: PopStateEvent) => { for (const guard of navigati
 window.addEventListener('popstate',guardNavigation,true);
 if (import.meta.hot) import.meta.hot.dispose(() => window.removeEventListener('popstate',guardNavigation,true));
 
-export function MenuDialog({ title,busy,close,children }: { title: string; busy: boolean; close: () => void; children: ReactNode }) {
+export function MenuDialog({ title,busy,close,children,hasUnsavedChanges,className }: { title: string; busy: boolean; close: () => void; children: ReactNode; hasUnsavedChanges?: boolean; className?:string }) {
   const dialog = useRef<HTMLDialogElement>(null),dirty = useRef(false),titleId = useId();
   const busyRef = useRef(busy); busyRef.current = busy;
+  if(hasUnsavedChanges!==undefined)dirty.current=hasUnsavedChanges;
   function requestClose() {
     if (busyRef.current) return;
     if (!dirty.current || window.confirm('有尚未儲存的內容或選圖，確定放棄並關閉？')) close();
@@ -30,9 +31,9 @@ export function MenuDialog({ title,busy,close,children }: { title: string; busy:
     };
     navigationGuards.add(pop);
     window.addEventListener('beforeunload',unload);
-    return () => { window.removeEventListener('beforeunload',unload); navigationGuards.delete(pop); node.close(); document.body.style.overflow = overflow; if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); else document.querySelector<HTMLButtonElement>('.menu-section-heading button')?.focus(); };
+    return () => { window.removeEventListener('beforeunload',unload); navigationGuards.delete(pop); node.close(); document.body.style.overflow = overflow; if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); else document.querySelector<HTMLButtonElement>('.menu-section-heading button, .pos-heading button')?.focus(); };
   },[]);
-  return <dialog ref={dialog} className="menu-dialog" aria-labelledby={titleId} tabIndex={-1} onKeyDown={event => {
+  return <dialog ref={dialog} className={"menu-dialog "+(className??'')} aria-labelledby={titleId} tabIndex={-1} onKeyDown={event => {
       if (event.key !== 'Tab') return;
       const node = dialog.current!;
       const controls = [...node.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
@@ -42,7 +43,7 @@ export function MenuDialog({ title,busy,close,children }: { title: string; busy:
       else if (event.shiftKey && (document.activeElement === first || document.activeElement === node)) { event.preventDefault(); last!.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }} onCancel={e => { e.preventDefault(); requestClose(); }}
-    onChangeCapture={() => { dirty.current = true; }} onInputCapture={() => { dirty.current = true; }}>
+    onChangeCapture={() => { if(hasUnsavedChanges===undefined)dirty.current = true; }} onInputCapture={() => { if(hasUnsavedChanges===undefined)dirty.current = true; }}>
     <header className="menu-dialog-header"><h2 id={titleId}>{title}</h2><button type="button" disabled={busy} onClick={requestClose}>取消／關閉</button></header>
     <div className="menu-dialog-body">{children}</div>
   </dialog>;

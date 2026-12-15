@@ -8,10 +8,10 @@ const SessionContext = createContext<Session | null>(null);
 export function useSession() { return useContext(SessionContext); }
 const navigation = [
   ["店員管理", "/admin/staff"], ["帳號與權限管理", "/admin/users"],
-  ["菜單管理", "/admin/menu"], ["消費紀錄管理", null], ["營業規劃管理", "/admin/schedules"], ["薪資管理", null],
+  ["菜單管理", "/admin/menu"], ["消費紀錄管理", "/admin/orders"], ["營業規劃管理", "/admin/schedules"], ["薪資管理", null],
 ] as const;
 
-export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password" }) {
+export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password" | "pos" }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
@@ -54,7 +54,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     return () => window.clearTimeout(timer);
   }, [session, navigate]);
   const permitted = session && (area === "password" || !session.mustChangePassword &&
-    (area === "admin" ? session.roles.includes("ADMIN") : session.roles.includes("STAFF") && !!session.staffId));
+    (area === "admin" ? session.roles.includes("ADMIN") : area === "pos" ? session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") : session.roles.includes("STAFF") && !!session.staffId));
   async function logout() {
     if (busy) return;
     setBusy(true);
@@ -65,7 +65,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
   function selectPage() { setOpen(false); requestAnimationFrame(() => content.current?.focus()); }
   return <div className="portal-shell">
     <a className="portal-skip" href="#portal-main">跳至主要內容</a>
-    <header className="portal-header"><Link to="/">朧月館</Link><span>{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : "帳號安全"}</span>
+    <header className="portal-header"><Link to="/">朧月館</Link><span>{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : "帳號安全"}</span>
       {session && <><span>{session.username}</span><button disabled={busy} onClick={() => void logout()}>登出</button></>}
     </header>
     {problem && <p role="alert">{problem} <button onClick={() => setRevision((v) => v + 1)}>重試</button></p>}
@@ -82,6 +82,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
               : <button key={name} disabled>{name} <small>開發中</small></button>)}
             {session.roles.includes("STAFF") && session.staffId && <><Link to="/staff-portal" onClick={selectPage}>本人資料維護</Link><Link to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</Link></>}
             {area !== "admin" && !session.mustChangePassword && session.roles.includes("ADMIN") && <Link to="/admin/users" onClick={selectPage}>管理後台</Link>}
+            {!session.mustChangePassword && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") && <NavLink to="/pos" onClick={selectPage}>POS 點餐結帳</NavLink>}
             <Link to="/change-password" onClick={selectPage}>修改密碼</Link>
             <Link to="/" onClick={selectPage}>公開網站</Link>
           </nav>

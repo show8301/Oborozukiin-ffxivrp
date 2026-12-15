@@ -1,3 +1,4 @@
+import { ServiceFields,serviceForm } from './service-fields';
 import { useEffect, useRef, useState } from "react";
 import { StaffImages } from "./images";
 import type { FormEvent } from "react";
@@ -55,7 +56,7 @@ export function OwnStaffPage() {
     const values = new FormData(event.currentTarget);
     const tags = (name: string) => String(values.get(name) ?? "").split(/[,、]/).map((tag) => tag.trim()).filter(Boolean);
     void perform(async () => setProfile(await api<Profile>("/staff-portal/profile", jsonRequest("PATCH", {
-      introduction: values.get("introduction"), keywords: tags("keywords"), services: tags("services"),
+      introduction: values.get("introduction"), keywords: tags("keywords"), version:profile?.version, ...serviceForm(values),
       rpLevels: values.getAll("rpLevels"),
     }))), "個人資料已更新。");
   }
@@ -69,10 +70,10 @@ export function OwnStaffPage() {
       {profile && (
         <>
           <h2>{profile.characterName} · {profile.nickname}</h2>
-          <form className="staff-form" onSubmit={edit}>
+          <form className="staff-form" onSubmit={edit} key={profile.version}><fieldset disabled={busy}>
             <label>個人介紹<textarea name="introduction" rows={6} maxLength={4000} defaultValue={profile.introduction} /></label>
             <label>個性關鍵詞<input name="keywords" defaultValue={profile.keywords.join("、")} aria-describedby="tag-instructions" /></label>
-            <label>擅長的服務<input name="services" defaultValue={profile.services.join("、")} aria-describedby="tag-instructions" /></label>
+            <ServiceFields offerings={profile.offerings} services={profile.personalServices}/>
             <small id="tag-instructions">以頓號分隔標籤。</small>
             <fieldset>
               <legend>RP 程度</legend>
@@ -80,7 +81,7 @@ export function OwnStaffPage() {
                 <label key={level}><input name="rpLevels" type="checkbox" value={level} defaultChecked={profile.rpLevels.some((selected) => selected === level)} />{name}</label>
               ))}
             </fieldset>
-            <button disabled={busy}>儲存個人資料</button>
+            <button disabled={busy}>儲存個人資料</button></fieldset>
           </form>
           <StaffImages profile={profile} base="/staff-portal" reload={async () => setProfile(await api<Profile>("/staff-portal/profile"))} />
         </>

@@ -6,7 +6,7 @@ import type { CategoryRow, ItemRow } from "./repository";
 import { categoryDto, itemDto, listCategories, listItems, readCategory, readItem, versionGuard } from './repository';
 export type CategoryInput = { name: string; sortOrder: number };
 export type ItemInput = { categoryId: string; name: string; description: string; unitLabel: string; price: number; sortOrder: number;
-  isActive: boolean; isPublic: boolean; gameItemName: string; internalNote: string; isLimited: boolean; isRecommended: boolean };
+  serviceCode?: import('../../../shared/services').ServiceCode | null; isAppointment?: boolean; isActive: boolean; isPublic: boolean; gameItemName: string; internalNote: string; isLimited: boolean; isRecommended: boolean };
 export async function managedMenu(db: D1Database) {
   const [categories, items] = await Promise.all([listCategories(db), listItems(db)]);
   return { categories: categories.map(categoryDto), items: items.map(itemDto) };
@@ -16,7 +16,7 @@ export async function publicMenu(db: D1Database): Promise<PublicMenu> {
   const items: PublicMenuItem[] = rows.map(row => {
     const item = itemDto(row);
     return { id: item.id, categoryId: item.categoryId, name: item.name, description: item.description, price: item.price,
-      unitLabel: item.unitLabel, kind: item.kind, unitMinutes: item.unitMinutes, isActive: item.isActive, imageId: item.imageId,
+      serviceCode: item.serviceCode, unitLabel: item.unitLabel, isAppointment: item.isAppointment, kind: item.kind, unitMinutes: item.unitMinutes, isActive: item.isActive, imageId: item.imageId,
       isLimited: item.isLimited, isRecommended: item.isRecommended };
   });
   return { categories: categories.map(row => ({ id: row.id, name: row.name, items: items.filter(item => item.categoryId === row.id) }))
@@ -41,22 +41,24 @@ export async function saveCategory(db: D1Database, actor: Actor, id: string, inp
 }
 export async function saveItem(db: D1Database, actor: Actor, id: string, input: ItemInput, version: number | null, requestId: string) {
   const existing = await readItem(db, id);
+  const appointment = input.isAppointment ?? !!existing?.is_appointment;
+  const serviceCode = input.serviceCode === undefined ? existing?.service_code ?? null : input.serviceCode;
+  if (serviceCode && !appointment) throw new ApiError('VALIDATION_FAILED','serviceCode');
   if (version === null && existing) {
     const dto = itemDto(existing);
     if (Object.entries(input).every(([key,value]) => dto[key as keyof ItemInput] === value)) return dto;
     throw new ApiError('CONFLICT');
   }
   if (version !== null && !existing) throw new ApiError('NOT_FOUND');
-  if (existing && existing.kind !== 'GENERAL' && input.unitLabel !== '每節 20 分鐘') throw new ApiError('VALIDATION_FAILED','unitLabel');
   if (!await readCategory(db,input.categoryId)) throw new ApiError('VALIDATION_FAILED','categoryId');
   const now = Date.now();
   const values = [input.categoryId,input.name,input.description,input.unitLabel,input.price,input.sortOrder,Number(input.isActive),Number(input.isPublic),
-    input.gameItemName,input.internalNote,Number(input.isLimited),Number(input.isRecommended)];
+    input.gameItemName,input.internalNote,Number(input.isLimited),Number(input.isRecommended),Number(appointment),serviceCode];
   const result = await guardedWrite(db,actor,'ADMIN',now,[
     ...(version === null ? [] : [versionGuard(db,'menu_items',id,version)]),
-    version === null ? db.prepare(`INSERT INTO menu_items(category_id,name,description,unit_label,price,sort_order,is_active,is_public,game_item_name,internal_note,is_limited,is_recommended,id,created_at,updated_at)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *,NULL AS image_id`).bind(...values,id,now,now)
-      : db.prepare(`UPDATE menu_items SET category_id=?,name=?,description=?,unit_label=?,price=?,sort_order=?,is_active=?,is_public=?,game_item_name=?,internal_note=?,is_limited=?,is_recommended=?,version=version+1,updated_at=? WHERE id=? RETURNING *,
+    version === null ? db.prepare(`INSERT INTO menu_items(category_id,name,description,unit_label,price,sort_order,is_active,is_public,game_item_name,internal_note,is_limited,is_recommended,is_appointment,service_code,id,created_at,updated_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *,NULL AS image_id`).bind(...values,id,now,now)
+      : db.prepare(`UPDATE menu_items SET category_id=?,name=?,description=?,unit_label=?,price=?,sort_order=?,is_active=?,is_public=?,game_item_name=?,internal_note=?,is_limited=?,is_recommended=?,is_appointment=?,service_code=?,version=version+1,updated_at=? WHERE id=? RETURNING *,
         (SELECT media_id FROM menu_image_slots WHERE menu_item_id=menu_items.id) AS image_id`).bind(...values,now,id),
     audit(db,actor.id,version === null ? 'MENU_ITEM_CREATED' : 'MENU_ITEM_UPDATED',id,now,requestId),
     db.prepare('DELETE FROM media_conflict_guard'),

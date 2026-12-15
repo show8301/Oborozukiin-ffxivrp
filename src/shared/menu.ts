@@ -1,8 +1,9 @@
+import type { ServiceCode } from './services';
 export type MenuCategory = { id: string; name: string; sortOrder: number; version: number };
 export type MenuKind = 'GENERAL' | 'RP_LIGHT' | 'RP_MEDIUM' | 'RP_HEAVY';
 export type PublicMenuItem = {
   id: string; categoryId: string; name: string; description: string; price: number;
-  unitLabel: string; kind: MenuKind; unitMinutes: number | null; isActive: boolean; imageId: string | null;
+  serviceCode?: ServiceCode | null; unitLabel: string; isAppointment: boolean; kind: MenuKind; unitMinutes: number | null; isActive: boolean; imageId: string | null;
   isLimited: boolean; isRecommended: boolean;
 };
 export type MenuItem = PublicMenuItem & {

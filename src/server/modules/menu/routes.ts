@@ -1,12 +1,13 @@
+import { SERVICE_CODES } from '../../../shared/services';
 import { Hono } from 'hono';
 import { ApiError, requireLocalPhaseTwo, sameOrigin } from '../../http/api';
 import type { AppEnv } from '../../http/api';
-import { integer, booleanField, idField, jsonObject, textField } from '../../http/validation';
+import { choice, integer, booleanField, idField, jsonObject, textField } from '../../http/validation';
 import { requireSession } from '../auth/session';
 import { managedMenu, publicMenu, saveCategory, saveItem, reorderMenu } from './service';
 const admin = requireSession({ role: 'ADMIN' });
 const categoryFields = ['name','sortOrder'];
-const itemFields = ['categoryId','name','description','unitLabel','price','sortOrder','isActive','isPublic','gameItemName','internalNote','isLimited','isRecommended'];
+const itemFields = ['serviceCode','isAppointment','categoryId','name','description','unitLabel','price','sortOrder','isActive','isPublic','gameItemName','internalNote','isLimited','isRecommended'];
 function name(value: unknown) {
   const text = textField(value,'name',1,100).trim();
   if (!text) throw new ApiError('VALIDATION_FAILED','name');
@@ -49,6 +50,8 @@ for (const method of ['post','patch'] as const) {
     const id = idField(create ? body.id : c.req.param('id'));
     if (typeof body.unitLabel === 'string' && !body.unitLabel.trim()) throw new ApiError('VALIDATION_FAILED','unitLabel');
     const data = await saveItem(c.env.DB,c.get('actor'),id,{
+      ...(body.serviceCode === undefined ? {} : {serviceCode:body.serviceCode===null?null:choice(body.serviceCode,'serviceCode',SERVICE_CODES)}),
+      ...(body.isAppointment === undefined ? {} : {isAppointment: !!booleanField(body.isAppointment,'isAppointment')}),
       categoryId: idField(body.categoryId,'categoryId'), name: name(body.name), description: textField(body.description,'description',0,4000),
       unitLabel: textField(body.unitLabel,'unitLabel',1,40).trim(),
       price: integer(body.price,'price'), sortOrder: integer(body.sortOrder,'sortOrder'),

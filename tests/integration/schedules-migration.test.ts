@@ -14,7 +14,7 @@ it('upgrades populated 0004 without changing accounts, staff, roles, sessions, m
   ]);
   const tables=['staff_profiles','users','user_roles','sessions','media_objects','staff_image_slots','menu_categories','menu_items','menu_image_slots','audit_events'];
   async function snapshot(){return Promise.all(tables.map(async t=>(await env.DB.prepare('SELECT * FROM '+t).all()).results));}
-  const before=await snapshot();await applyD1Migrations(env.DB,env.APP_MIGRATIONS);await applyD1Migrations(env.DB,env.APP_MIGRATIONS);
+  const before=await snapshot();await applyD1Migrations(env.DB,env.APP_MIGRATIONS.slice(0,6));await applyD1Migrations(env.DB,env.APP_MIGRATIONS.slice(0,6));
   expect(await snapshot()).toEqual(before);expect((await env.DB.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
   expect((await request('/api/admin/staff/'+staffId,'PATCH',{position:'FRONT_DESK',isPublic:true},admin)).status).toBe(200);
   const publicStaff=await request('/api/public/staff');expect(await publicStaff.json()).toMatchObject({data:{FRONT_DESK:[{id:staffId,position:'FRONT_DESK',avatarId:mediaId}]}});
