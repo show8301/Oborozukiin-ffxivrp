@@ -1,6 +1,6 @@
 # 朧月館 Oborozuki
 
-2026-12-15 最新：第四批 POS 與店員服務已獲本機人工基本通過及 Staging 發布授權；遠端升級／部署進度與驗收入口見 [發布紀錄](docs/BATCH4_STAGING_RELEASE_2026-12-15.md)。下方保留各輪發布前歷史，Production 不變。
+2026-12-15 最新：第四批 POS 與店員服務已整合 dev 並部署 Staging，0007～0009 升級、必要抽查及合成產物清理通過；驗收入口與限制見 [發布紀錄](docs/BATCH4_STAGING_RELEASE_2026-12-15.md)。下方保留各輪發布前歷史，Production 不變。
 
 2026-12-15 店員服務／個人服務與 POS 已完成本機：本人服務編輯、ADMIN 列表／dialog、先選店員點服務、可設定單位、成交金額來源與公開個人服務；0009 僅本機，Staging 未變。[預覽與驗證](docs/STAFF_SERVICES_2026-12-15.md)。
 

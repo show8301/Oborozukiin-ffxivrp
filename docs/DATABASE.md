@@ -1,5 +1,7 @@
 # D1 資料庫設計草案（非 migration）
 
+2026-12-15 最新發布狀態：第四批與店員服務已整合 dev／Staging，0007～0009 遠端升級、必要抽查與合成產物清理通過；[發布紀錄](BATCH4_STAGING_RELEASE_2026-12-15.md)。下方僅本機及未發布字樣為各輪歷史，Production 不變，雲端 CPU 未驗證。
+
 ## 2026-12-15 店員服務：最新資料相容設計（本機已實作）
 
 依 STF-06／07、POS-12／13，取代下方歷史固定每節 20 分鐘的服務／業績假設。新增 0009：菜單 serviceCode 明確對應六種資格、個人服務 UUID／owner／單位／軟刪除；profile version 與資格、服務 CAS；appointment_sources 區分 MENU／PERSONAL，保留舊時間欄位及 JSON，新成交僅記數量／單位／金額與快照，不推算服務時間。原菜單 ID、價格、圖片、帳號與訂單不清除。

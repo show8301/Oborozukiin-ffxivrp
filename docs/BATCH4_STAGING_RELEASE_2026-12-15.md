@@ -20,7 +20,20 @@ Staging 已依序成功套用 0007／0008／0009；遠端回報 18 commands／2.
 
 ## 發布及最小抽查狀態
 
-dev 自動部署與 HTTPS 最小抽查進行中，尚不能以本紀錄宣稱部署成功。完成後補記功能 commit、active version、原資料／圖片比對與合成資料清理結果。雲端 CPU／platform outcome／實際記憶體峰值尚未驗證，不以本機時間或 HTTP 成功推定 Free 效能通過。
+功能 commit `a0f85d7`，發布／歷史 migration 測試相容修正 commit `f273bcc` 已推送 dev，自動部署觀察到 active Worker `c6b10a0f-837d-4f17-b508-9c193cd2c3ea`、100% 流量。實際公開 JS `/assets/index-BYXkJWgk.js` 與本機本次建置 SHA256 相同，新服務 API／結帳來源亦已實際運作。未讀取 Workers Builds 詳細日誌；部署成功依 active version、同版資源及 HTTPS 功能驗證。後續文件同步仍會觸發同功能自動部署，最終版本以交付回覆為準。
+
+最小 Chromium／實際 API 抽查通過：
+
+- 原 ADMIN／STAFF 帳號正常登入、本人服務表單、純 STAFF 存取 POS 回 403；未重設或更改密碼。沒有場次時「開新訂單」停用且提示正確。
+- 一位合成店員設定 RP／拍照及個人服務；ADMIN 桌面／390px 編輯 dialog 正常，實際公開頁與公開 DTO 顯示個人服務且沒有管理 version。
+- 合成跨午夜確認場次，POS 按原營業日選場；未選店員不列服務、選後列個人服務；桌面／390px 總計與儲存入口可操作。
+- 明確儲存後重讀，個人服務單價 500→600、單位「次」→「回」列差異，確認 sync 後再結帳成功；同一開單及結帳操作重試無重複結果。指定服務業績來源兩筆、各有來源與成交金額，unit_minutes=NULL。
+- 同一合成客人另開單沿用 customer ID、取消正常；消費摘要與 CSV 正確。未擴大為完整雲端矩陣。
+- 第一次公開頁腳本錯把含價格的 li 當成獨立名稱文字，因此定位失敗；已清理當輪合成資料，再依實際 DOM 修正定位後同流程通過，未加長 timeout 或改產品程式。
+
+兩輪合成資料均按本輪 UUID／建立者清理：店員、個人服務、場次、客人、訂單、來源、事件及操作去重資料無殘留。原帳號均登出 204，generic audit／登入紀錄正常保留；正常登入會清理過期 login_attempts／login_blocks，榜單 revision 保留正常遞增，不倒寫計數。沒有建立／修改／刪除 R2 物件。
+
+最終比對通過：原有 2 帳號、3 角色列、2 店員、3 分類、10 菜單、6 媒體、2 店員插槽、4 菜單插槽及舊 Session／audit 列保留；新增欄位與明確的三個 seed 版本調整除外。四張飲品茶點圖片 SHA256 不變，foreign_key_check 無異常；私有結果 after.json。原兩個店員圖片插槽可讀取 HTTP 200。雲端 CPU／platform outcome／實際記憶體峰值尚未驗證，不以本機時間或 HTTP 成功推定 Free 效能通過。
 
 ## 驗收入口
 
