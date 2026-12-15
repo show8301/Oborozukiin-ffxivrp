@@ -22,3 +22,15 @@
 - [公開店員](https://dev.oborozuki-in.net/staff)
 
 沿用既有 Staging 帳密及角色，本人頁需綁定店員。發布版本與線上抽查結果於部署完成後補記。
+
+## 實際發布及線上抽查
+
+功能 commit `763d3f0` 已推送 dev。Cloudflare Workers Builds `584cb738-5dfa-47be-b9a0-8854bad09ae7` 顯示就緒，Worker 版本前綴 `07afef40` 接收 100% 流量（台灣時間 2026-12-16 00:50）。Staging 原 D1 `48d93de6-899a-4cd5-a627-df77852e599e`、R2 `oborozuki-staging` 與 STATIC_CONTENT 綁定已於部署前儀表板核對；未變更設定或資料。
+
+線上 `/assets/index-Bag4SGKN.js`、`/assets/index-Do5d5dQ1.css` 都是 HTTP 200，SHA256 與通過本機檢查的產物完全一致。health 200。一般非瀏覽器導覽 `/login` 404 符合既有 SPA fallback 契約，真實瀏覽器直接導覽正常。
+
+沿用 Chrome 既有 trial-admin Session，桌面店員列表／約 80% 編輯 dialog、帳號新增 dialog 開啟關閉、POS 場次空狀態正常；390px 修改密碼表單、手機導覽及本人資料正常，主頁寬度 390／scrollWidth 390。本人出勤頁真實空場次狀態正常。公開店員保留照片與介紹，服務內容及「棉花糖 20,000 Gil ／ 次」由真實資料顯示；手機展卷選人開啟正常。未登入的登入入口已顯示新視覺。
+
+本輪線上抽查未填入／送出資料、未建立合成產物、未上傳圖片、未改密碼或重排，因此無需資料清理。未重驗完整帳號生命週期、交易結帳、實體手機、其他瀏覽器及雲端 CPU；先前功能人工驗收與本機 UI 驗證紀錄保留。Wrangler CLI 本輪無登入，部署透過已連接的 Workers Builds，結果由儀表板及實際資源比對確認。
+
+本紀錄後續同步 dev 僅為文件更新，會再觸發相同功能的自動部署；不把後續 UUID 當作另一次功能修改。回復可對 dev 提交反向 UI 修正，再由同管線發布；本輪無資料 migration，勿還原 D1／R2 或覆蓋發布後人工資料。
