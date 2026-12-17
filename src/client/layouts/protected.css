@@ -132,7 +132,7 @@
   .portal-designed .portal-header > button { padding: 6px 10px; font-size: .8rem; }
   .portal-designed .portal-grid { display: block; }
   .portal-designed .portal-sidebar { padding: 12px 20px; }
-  .portal-designed .portal-nav-caption { display: none; }
+  .portal-designed .portal-nav-caption { margin-top: 8px; }
   .portal-designed .portal-menu-toggle { color: #eee7d8; border-color: #62616a; background: transparent; width: 100%; text-align: left; min-height: 44px; }
   .portal-designed .portal-menu-toggle[aria-expanded=true] { background: #353a49; }
   .portal-designed .portal-nav.is-open { margin-top: 12px; }

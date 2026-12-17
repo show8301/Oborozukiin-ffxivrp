@@ -72,18 +72,16 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     {!session && !problem && <p role="status">驗證登入狀態中…</p>}
     {session && !permitted && !session.mustChangePassword && <main><h1>沒有操作權限</h1><p>此區域需要對應角色與本人綁定。</p><Link to="/">返回公開網站</Link></main>}
     {permitted && <SessionContext.Provider value={session}>
-      <div className={area === "admin" ? "portal-grid" : "portal-grid portal-simple"}>
+      <div className="portal-grid">
         <aside className="portal-sidebar">
-          {area === "admin" && <p className="portal-nav-caption">館務管理</p>}
-          <button ref={menu} className="portal-menu-toggle" aria-expanded={open} aria-controls="portal-navigation" onClick={() => setOpen(!open)}>後台選單</button>
-          <nav id="portal-navigation" className={open ? "portal-nav is-open" : "portal-nav"} aria-label={area === "admin" ? "管理功能" : area === "pos" ? "點餐工作導覽" : area === "password" ? "帳號安全導覽" : "本人專區導覽"}
+          <button ref={menu} className="portal-menu-toggle" aria-expanded={open} aria-controls="portal-navigation" onClick={() => setOpen(!open)}>功能選單{open ? " · 收合" : " · 展開"}</button>
+          <nav id="portal-navigation" className={open ? "portal-nav is-open" : "portal-nav"} aria-label="館務與帳號導覽"
             onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); menu.current?.focus(); } }}>
-            {area === "admin" && navigation.map(([name, path]) => path
+            {!session.mustChangePassword && session.roles.includes("ADMIN") && <><p className="portal-nav-caption">館務管理</p>{navigation.map(([name, path]) => path
               ? <NavLink key={name} to={path} onClick={selectPage}>{name}</NavLink>
-              : <button key={name} disabled>{name} <small>開發中</small></button>)}
-            {area === "admin" && <p className="portal-nav-divider">工作與帳號</p>}
-            {session.roles.includes("STAFF") && session.staffId && <><NavLink to="/staff-portal" end onClick={selectPage}>本人資料維護</NavLink><NavLink to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</NavLink></>}
-            {area !== "admin" && !session.mustChangePassword && session.roles.includes("ADMIN") && <Link to="/admin/users" onClick={selectPage}>管理後台</Link>}
+              : <button key={name} disabled>{name} <small>開發中</small></button>)}</>}
+            <p className={!session.mustChangePassword && session.roles.includes("ADMIN") ? "portal-nav-divider" : "portal-nav-caption"}>工作與帳號</p>
+            {!session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <><NavLink to="/staff-portal" end onClick={selectPage}>本人資料維護</NavLink><NavLink to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</NavLink></>}
             {!session.mustChangePassword && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") && <NavLink to="/pos" onClick={selectPage}>POS 點餐結帳</NavLink>}
             {!session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <NavLink to="/payroll" onClick={selectPage}>{session.payrollManager?"薪資與出席管理":"本人薪資查詢"}</NavLink>}
             <NavLink to="/change-password" onClick={selectPage}>修改密碼</NavLink>
