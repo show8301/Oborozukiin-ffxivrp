@@ -127,7 +127,7 @@ export function StaffManagementPage() {
       }}>
         <div className="staff-editor-overview">
           <fieldset className="staff-editor-section"><legend>基本資料</legend><p className="staff-form-hint">角色名稱用於識別，店內暱稱用於公開介紹。</p><div className="staff-field-grid"><IdentityFields profile={profile} />
-            <label>排序<input type="number" name="sortOrder" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={profile.sortOrder} /></label></div>
+            <input type="hidden" name="sortOrder" value={profile.sortOrder} /></div>
           </fieldset>
           <fieldset className="staff-editor-section staff-visibility"><legend>公開與在職狀態</legend>
             <label className="checkbox-field"><input type="checkbox" name="isPublic" defaultChecked={profile.isPublic} />公開資料</label>

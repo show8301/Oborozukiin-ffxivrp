@@ -4,6 +4,7 @@ import { useSession } from '../../layouts/protected';
 import { POSITION_NAMES } from '../../../shared/payroll';
 import type { PayrollPreview,PayrollQuery } from '../../../shared/payroll';
 import { MenuDialog } from '../menu/menu-dialog';
+import { SchedulePicker } from '../../components/ui/schedule-picker';
 import './payroll.css';
 type Schedule={id:string;businessDate:string;startsAt:number;endsAt:number;settlementId:string|null};
 const fmt=(n:string|number)=>BigInt(n).toLocaleString('zh-TW');
@@ -21,7 +22,7 @@ export function PayrollPage(){
  useEffect(()=>{let active=true;setPreview(undefined);setEvents(undefined);if(selected)api<PayrollPreview>('/payroll/schedules/'+selected).then(p=>{if(active){setPreview(p);setAttendance(p.attendance);}},e=>{if(active)setError(message(e));});return()=>{active=false;};},[selected]);
  return <div className="payroll-page"><header className="admin-page-heading"><div><p className="admin-eyebrow">出席制薪資</p><h1>{manager?'薪資與出席管理':'本人薪資查詢'}</h1><p>依原營業場次計算；排班意願不等於實際出席。</p></div></header>
  {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
- {manager&&<section className="portal-card"><h2>場次出席與結算</h2><div className="payroll-schedule-picker"><label>營業場次<select aria-label="營業場次" value={selected} disabled={busy} onChange={e=>setSelected(e.target.value)}><option value="">請選擇場次</option>{schedules.map(s=><option key={s.id} value={s.id}>{s.businessDate}｜{when(s.startsAt)}～{when(s.endsAt)}{s.settlementId?'（已結算）':''}</option>)}</select></label>{moreSchedules&&<button disabled={busy} onClick={()=>void run(async()=>{const s=await api<Schedule[]>('/payroll/schedules?offset='+schedules.length);setSchedules(old=>[...old,...s.filter(n=>!old.some(o=>o.id===n.id))]);setMoreSchedules(s.length===200);})}>載入更早場次</button>}{!schedules.length&&<p>尚無已確認營業場次；請先在營業規劃建立並確認。</p>}
+ {manager&&<section className="portal-card"><h2>場次出席與結算</h2><div className="payroll-schedule-picker"><SchedulePicker schedules={schedules} value={selected} disabled={busy} onChange={setSelected} footer={moreSchedules?<><button type="button" disabled={busy} onClick={()=>void run(async()=>{const s=await api<Schedule[]>('/payroll/schedules?offset='+schedules.length);setSchedules(old=>[...old,...s.filter(n=>!old.some(o=>o.id===n.id))]);setMoreSchedules(s.length===200);})}>載入更早場次</button>{error&&<p role="alert">{error}</p>}</>:undefined}/>{!schedules.length&&<p>尚無已確認營業場次；請先在營業規劃建立並確認。</p>}
  {selected&&<button disabled={busy} onClick={()=>void run(async()=>{await loadPreview();setNotice('已重新讀取');})}>重新讀取場次</button>}</div>
  {preview&&<><div className="payroll-actions"><button disabled={busy||preview.settled} onClick={()=>setShowAttendance(true)}>確認／修改實際出席</button><button disabled={busy} onClick={()=>void run(async()=>setEvents(await api('/payroll/schedules/'+selected+'/events')))}>異動紀錄</button></div>
  <p>{preview.settled?'已正式結算，以下為原始快照':'即時預覽，尚未正式結算'} · 實際出席 {preview.attendance.length} 名 · 公共盈利 {fmt(preview.publicAmount)} Gil</p>

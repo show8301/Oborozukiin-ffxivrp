@@ -1,4 +1,12 @@
-/* Only the service details inside the existing staff scroll. */
+/* Album treatment and service details; preserve the existing scroll and roster. */
+.design-site .staff-profile .photo-pair { gap:32px 24px; padding:18px 4px 12px; align-items:start; }
+.design-site .album-print { position:relative; margin:0; padding:12px 12px 8px; background:#fffdf8; box-shadow:0 3px 10px #47322424; border:1px solid #e5dfd4; min-width:0; }
+.design-site .album-print::before { content:""; position:absolute; width:116px; height:40px; top:-22px; left:calc(50% - 58px); background:url('/design/album-washi-tape.png') center/contain no-repeat; transform:rotate(-5deg); pointer-events:none; }
+.design-site .album-print:nth-child(even)::before { transform:rotate(6deg); }
+.design-site .photo-pair .album-print img { display:block; width:100%; height:auto; aspect-ratio:auto; object-fit:contain; }
+.design-site .album-print figcaption { position:static; background:transparent; display:flex; justify-content:space-between; gap:12px; padding:14px 4px 6px; color:#786858; font-size:.8rem; letter-spacing:.08em; overflow-wrap:anywhere; }
+.design-site .album-print figcaption span { color:#a3907e; }
+@media(max-width:600px) { .design-site .staff-profile .photo-pair { grid-template-columns:minmax(0,1fr); gap:36px; }.design-site .album-print { padding:10px 10px 8px; } }
 .design-site .staff-scroll-services { margin-top:24px; overflow-wrap:anywhere; min-width:0; text-align:left; }
 .design-site .staff-scroll-services h3 { margin:24px 0 12px; }
 .design-site .staff-service-tags { display:flex; flex-wrap:wrap; gap:6px; }

@@ -24,7 +24,7 @@ export function CategoryEditor({ category,saved,onBusy }: { category?: MenuCateg
     finally { locked.current = false; setBusy(false); onBusy(false); }
   }}><fieldset disabled={busy}>
     <label>分類名稱<input name="name" required maxLength={100} defaultValue={category?.name} /></label>
-    <label>分類排序<input name="sortOrder" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={category?.sortOrder ?? 0} /></label>
+    <input name="sortOrder" type="hidden" value={category?.sortOrder ?? 0} />
     <button>{busy ? '儲存中…' : category ? '儲存分類' : '建立分類'}</button>
   </fieldset>{error && <p role="alert">{error}</p>}</form>;
 }
@@ -90,7 +90,7 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
         </div></section><section className="menu-editor-section"><h3>計價與服務資格</h3><div className="menu-editor-fields">
         <label>單價（Gil）<input name="price" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.price ?? 0} /></label>
         <label>計價單位<input name="unitLabel" required maxLength={40}  defaultValue={item?.unitLabel ?? '份'} /></label>
-        <label>商品排序<input name="sortOrder" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.sortOrder ?? 0} /></label>
+        <input name="sortOrder" type="hidden" value={item?.sortOrder ?? 0} />
         <label className="checkbox-field"><input name="isAppointment" type="checkbox" defaultChecked={item?.isAppointment} />指定店員服務（POS 必選可提供店員）</label>
         <label>服務資格對應<select name="serviceCode" defaultValue={item?.serviceCode??''}><option value="">未對應（指名品項不可點）</option>{SERVICE_CODES.map(c=><option key={c} value={c}>{serviceNames[c]}</option>)}</select></label>
         </div></section><section className="menu-editor-section"><h3>供應與公開狀態</h3><div className="menu-editor-fields">

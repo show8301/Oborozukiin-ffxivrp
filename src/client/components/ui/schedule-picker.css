@@ -1,0 +1,21 @@
+.schedule-choice{min-width:0;flex:2 1 300px;display:grid;gap:8px}
+.schedule-choice-label{font-size:.85rem;color:var(--color-muted)}
+.schedule-choice-trigger{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;text-align:left;padding:16px!important;min-height:76px}
+.schedule-choice-trigger>span:first-child,.schedule-choice-list button>span:first-child{display:grid;gap:6px;min-width:0}
+.schedule-choice small{display:block;font-weight:400;color:var(--color-muted);line-height:1.6;overflow-wrap:anywhere}
+.schedule-choice-action{flex-shrink:0;color:#713e4b;font-size:.85rem}
+.schedule-choice-dialog{width:min(760px,94vw)!important;max-width:94vw}
+.schedule-choice-dialog .menu-dialog-body{padding:24px}
+.schedule-choice-help{color:var(--color-muted);margin:0 0 20px}
+.schedule-choice-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.schedule-choice-filters label{display:grid;gap:8px;flex:1 1 160px;min-width:0;font-size:.85rem}
+.schedule-choice-filters input{width:100%;min-width:0}
+.schedule-choice-count{font-size:.8rem;color:var(--color-muted);margin:20px 0 12px}
+.schedule-choice-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-height: min(420px,45dvh);overflow-y:auto;overscroll-behavior:contain}
+.schedule-choice-list button{width:100%;margin:0!important;padding:16px!important;display:flex;gap:16px;align-items:center;justify-content:space-between;text-align:left;min-height:76px;border:1px solid var(--color-border);background:var(--color-panel)}
+.schedule-choice-list button[aria-pressed=true]{border-color:#713e4b;background:#f1e5e5;color:#442c34}
+.schedule-choice-list small{display:block;font-weight:400;color:var(--color-muted);font-size:.8rem;margin-top:6px}
+.schedule-choice-state{flex-shrink:0;font-size:.8rem;color:#713e4b}
+.schedule-choice-empty{padding:28px 0;color:var(--color-muted)}
+.schedule-choice-footer{border-top:1px solid var(--color-border);margin-top:20px;padding-top:12px;font-size:.85rem}
+@media(max-width:600px){.schedule-choice{flex-basis:100%}.schedule-choice-dialog .menu-dialog-body{padding:18px 14px}.schedule-choice-list button{padding:12px!important;gap:10px}.schedule-choice-state{max-width:78px;white-space:normal}.schedule-choice-trigger{gap:12px}.schedule-choice-filters label{flex-basis:100%}}

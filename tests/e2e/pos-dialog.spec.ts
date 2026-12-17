@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
 import type {Page} from '@playwright/test';
+import { chooseSchedule } from './schedule-picker-helper';
 import type {Order,OrderList,PosCatalog} from '../../src/shared/pos';
-const origin='http://127.0.0.1:4173',headers={Origin:origin};
+const origin=process.env.OBOROZUKI_E2E_BASE_URL??'http://127.0.0.1:4173',headers={Origin:origin};
 async function login(page:Page){await page.goto('/login');await page.getByLabel('帳號',{exact:true}).fill('e2e-admin');await page.getByLabel('密碼',{exact:true}).fill('SyntheticAdmin1!');await page.getByRole('button',{name:'登入',exact:true}).click();await expect(page).toHaveURL(/admin/);}
 async function fixture(page:Page){
  await login(page);let c=(await(await page.request.get('/api/pos/catalog')).json()).data as PosCatalog;
@@ -19,7 +20,7 @@ async function fixture(page:Page){
  return {c,item,appointment,appointmentCategory,categoryName,name:'合成草稿客人'+stamp,schedule:c.currentScheduleId??c.schedules[0]!.id};
 }
 async function newDialog(page:Page,name:string,schedule:string,categoryName:string){await page.getByRole('button',{name:'開新訂單',exact:true}).click();const d=page.getByRole('dialog');await d.getByLabel('客人角色名稱',{exact:true}).fill(name);const select=d.getByRole('combobox',{name:'新單歸屬場次',exact:true});if(await select.isEnabled())await select.selectOption(schedule);await d.getByRole('tab',{name:categoryName,exact:true}).click();return d;}
-async function search(page:Page,name:string,schedule:string){await page.getByRole('combobox',{name:'查看營業場次',exact:true}).selectOption(schedule);await page.getByLabel('本場次客人名稱',{exact:true}).fill(name);await Promise.all([page.waitForResponse(r=>r.url().includes('/api/pos/order-list?')&&r.url().includes(encodeURIComponent(name))),page.getByRole('button',{name:'搜尋訂單',exact:true}).click()]);}
+async function search(page:Page,name:string,schedule:string){await chooseSchedule(page,schedule);await page.getByLabel('本場次客人名稱',{exact:true}).fill(name);await Promise.all([page.waitForResponse(r=>r.url().includes('/api/pos/order-list?')&&r.url().includes(encodeURIComponent(name))),page.getByRole('button',{name:'搜尋訂單',exact:true}).click()]);}
 test('POS draft dialog desktop/mobile, no per-click writes, discard/failure/retry and per-order checkout',async({page})=>{
  const f=await fixture(page);await page.goto('/pos');const writes:string[]=[];page.on('request',r=>{if(r.url().includes('/api/pos/')&&r.method()!=='GET')writes.push(r.url());});
  await newDialog(page,f.name+'放棄',f.schedule,f.categoryName);page.once('dialog',dialog=>dialog.accept());await page.keyboard.press('Escape');expect((await(await page.request.get('/api/pos/customers?q='+encodeURIComponent(f.name+'放棄'))).json()).data).toEqual([]);let d=await newDialog(page,f.name,f.schedule,f.categoryName);await expect(d.getByRole('tab',{name:f.categoryName})).toHaveAttribute('aria-selected','true');await d.getByRole('tab',{name:f.categoryName}).focus();await page.keyboard.press('ArrowRight');await expect(d.getByRole('tab',{selected:true})).toBeFocused();await d.getByRole('tab',{name:f.categoryName}).click();
