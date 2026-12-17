@@ -18,8 +18,8 @@ posRoutes.get('/orders',async c=>c.json({data:await openOrders(c.env.DB,integer(
 posRoutes.post('/orders',sameOrigin,async c=>{const b=await jsonObject(c.req.raw,['operationId','id','customerId','scheduleId']);await createOrder(c.env.DB,c.get('actor'),idField(b.operationId),idField(b.id),idField(b.customerId),idField(b.scheduleId),c.get('requestId'));return c.body(null,204);});
 posRoutes.get('/orders/:id',async c=>c.json({data:await needOrder(c.env.DB,idField(c.req.param('id')))}));
 posRoutes.put('/orders/:id/cart',sameOrigin,async c=>{
- const b=await jsonObject(c.req.raw,['operationId','version','lines','note']);const lines=parseLines(b.lines);
- await saveCart(c.env.DB,c.get('actor'),idField(c.req.param('id')),idField(b.operationId),integer(b.version,'version',1),lines,textField(b.note,'note',0,2000),c.get('requestId'));return c.body(null,204);
+ const b=await jsonObject(c.req.raw,['operationId','version','lines','note','minimumCharge']);const lines=parseLines(b.lines);
+ await saveCart(c.env.DB,c.get('actor'),idField(c.req.param('id')),idField(b.operationId),integer(b.version,'version',1),lines,textField(b.note,'note',0,2000),c.get('requestId'),b.minimumCharge===undefined?undefined:integer(b.minimumCharge,'minimumCharge'));return c.body(null,204);
 });
 posRoutes.get('/orders/:id/check',async c=>c.json({data:await checkoutCheck(c.env.DB,idField(c.req.param('id')))}));
 for(const action of ['sync','complete','cancel'] as const)posRoutes.post('/orders/:id/'+action,sameOrigin,async c=>{
@@ -31,8 +31,8 @@ function parseLines(value:unknown):LineInput[]{if(!Array.isArray(value)||value.l
 }
 
 posRoutes.post('/drafts',sameOrigin,async c=>{
- const b=await jsonObject(c.req.raw,['operationId','id','characterName','server','scheduleId','lines','note']);
+ const b=await jsonObject(c.req.raw,['operationId','id','characterName','server','scheduleId','lines','note','minimumCharge']);
  const name=textField(b.characterName,'characterName',1,100).trim();if(!name)throw new ApiError('VALIDATION_FAILED','characterName');
- await createDraft(c.env.DB,c.get('actor'),idField(b.operationId),idField(b.id),name,choice(b.server,'server',SERVERS),idField(b.scheduleId),parseLines(b.lines),textField(b.note,'note',0,2000),c.get('requestId'));return c.body(null,204);
+ await createDraft(c.env.DB,c.get('actor'),idField(b.operationId),idField(b.id),name,choice(b.server,'server',SERVERS),idField(b.scheduleId),parseLines(b.lines),textField(b.note,'note',0,2000),c.get('requestId'),b.minimumCharge===undefined?undefined:integer(b.minimumCharge,'minimumCharge'));return c.body(null,204);
 });
 posRoutes.get('/order-list',async c=>c.json({data:await listOrders(c.env.DB,c.req.query('scheduleId')?idField(c.req.query('scheduleId')):'',textField(c.req.query('q')??'','q',0,100),choice(c.req.query('otherOpen')??'0','otherOpen',['0','1'])==='1',integer(Number(c.req.query('offset')??0),'offset'))}));

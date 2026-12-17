@@ -1,3 +1,4 @@
+import { payrollRoutes } from './modules/payroll/routes';
 import { adminOrderRoutes,adminCustomerRoutes,publicRankingRoutes } from './modules/pos/admin-routes';
 import { posRoutes } from './modules/pos/routes';
 import { adminScheduleRoutes,ownScheduleRoutes,publicScheduleRoutes } from './modules/schedules/routes';
@@ -16,6 +17,7 @@ import { adminMenuRoutes, publicMenuRoutes } from "./modules/menu/routes";
 export const app = new Hono<AppEnv>();
 app.use("/api/*", apiHeaders);
 app.route("/api/health", healthRoutes);
+app.route("/api/payroll", payrollRoutes);
 app.route("/api/pos", posRoutes);
 app.route("/api/admin/orders", adminOrderRoutes);
 app.route("/api/admin/customers", adminCustomerRoutes);

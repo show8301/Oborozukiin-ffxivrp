@@ -10,6 +10,7 @@ type ActorRow = {
   credential_version: number;
   expires_at: number;
   roles: string | null;
+  position: string | null;
   password_hash?: string;
 };
 
@@ -25,7 +26,7 @@ export function findActorWithPassword(db: D1Database, tokenHash: string, now: nu
 async function findSession(db: D1Database, tokenHash: string, now: number, credentials: boolean) {
   const row = await db.prepare(`SELECT u.id, u.username, u.staff_id, u.must_change_password, u.credential_version,
       ${credentials ? "u.password_hash," : ""}
-      s.expires_at, (SELECT group_concat(role_code) FROM user_roles WHERE user_id = u.id) AS roles
+      p.position,s.expires_at, (SELECT group_concat(role_code) FROM user_roles WHERE user_id = u.id) AS roles
     FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN staff_profiles p ON p.id = u.staff_id
     WHERE s.token_hash = ? AND s.expires_at > ? AND s.revoked_at IS NULL
       AND s.credential_version = u.credential_version AND u.is_active = 1
@@ -36,6 +37,7 @@ async function findSession(db: D1Database, tokenHash: string, now: number, crede
     id: row.id, username: row.username, tokenHash, staffId: row.staff_id,
     mustChangePassword: !!row.must_change_password, credentialVersion: row.credential_version,
     roles: ROLES.filter((role) => roleCodes.includes(role)), expiresAt: row.expires_at,
+    payrollManager:roleCodes.includes("STAFF")&&["OWNER","DEPUTY","MANAGER"].includes(row.position??""),
   };
   return { actor, passwordHash: row.password_hash };
 }

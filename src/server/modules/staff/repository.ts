@@ -1,7 +1,8 @@
 import type { ExtraService, PersonalService } from '../../../shared/services';
-export const POSITIONS = ["MANAGER", "FRONT_DESK", "SERVER", "APPOINTMENT", "PART_TIME"] as const;
+export { POSITIONS } from "../../../shared/payroll";
+import type { Position } from "../../../shared/payroll";
+export type { Position } from "../../../shared/payroll";
 export const RP_LEVELS = ["LIGHT", "MEDIUM", "HEAVY"] as const;
-export type Position = typeof POSITIONS[number];
 export type RpLevel = typeof RP_LEVELS[number];
 
 export type StaffRow = {

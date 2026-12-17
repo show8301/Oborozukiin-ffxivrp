@@ -1,3 +1,4 @@
+import { voidAdjustments } from '../payroll/service';
 import { canProvide } from '../../../shared/services';
 import type { PersonalService, ExtraService } from '../../../shared/services';
 import type { Actor } from '../../http/api';
@@ -15,9 +16,9 @@ export async function catalog(db:D1Database,includeSchedules=true):Promise<Servi
   const [menu,results]=await Promise.all([managedMenu(db),db.batch([
     db.prepare("SELECT id,nickname,position,version,rp_levels_json,offerings_json FROM staff_profiles WHERE employment_status='ACTIVE' ORDER BY sort_order,id"),
     db.prepare("SELECT id,staff_id AS staffId,name,price,version,unit_label AS unitLabel FROM personal_services WHERE deleted_at IS NULL ORDER BY created_at,id"),
-    ...(includeSchedules?[db.prepare("SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt  ,status FROM business_dates WHERE status='CONFIRMED' OR EXISTS(SELECT 1 FROM orders WHERE schedule_id=business_dates.id) ORDER BY starts_at DESC,id")]:[]),
+    ...(includeSchedules?[db.prepare("SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt  ,status,EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id) AS payroll_closed FROM business_dates WHERE status='CONFIRMED' OR EXISTS(SELECT 1 FROM orders WHERE schedule_id=business_dates.id) ORDER BY starts_at DESC,id")]:[]),
   ])]);
-  const rows=(results[2]?.results??[]) as (PosCatalog['schedules'][number]&{status:string})[],orderSchedules=rows.map(({id,businessDate,startsAt,endsAt})=>({id,businessDate,startsAt,endsAt})),schedules=orderSchedules.filter((_,i)=>rows[i]!.status==='CONFIRMED'),now=Date.now();
+  const rows=(results[2]?.results??[]) as (PosCatalog['schedules'][number]&{status:string;payroll_closed:number})[],orderSchedules=rows.map(({id,businessDate,startsAt,endsAt})=>({id,businessDate,startsAt,endsAt})),schedules=orderSchedules.filter((_,i)=>rows[i]!.status==='CONFIRMED'&&!rows[i]!.payroll_closed),now=Date.now();
   const services=results[1]!.results as (PersonalService&{staffId:string;version:number})[];
   const staff=(results[0]!.results as {id:string;nickname:string;position:string;version:number;rp_levels_json:string;offerings_json:string}[]).map(r=>({id:r.id,nickname:r.nickname,position:r.position,version:r.version,rpLevels:JSON.parse(r.rp_levels_json) as string[],offerings:JSON.parse(r.offerings_json) as ExtraService[],personalServices:services.filter(s=>s.staffId===r.id).map(({id,name,price,unitLabel,version})=>({id,name,price,unitLabel,version}))}));
   const serviceCategoryId=menu.categories.find(c=>c.id==='00000000-0000-4000-8000-000000000001')?.id??menu.items.find(i=>i.serviceCode?.startsWith('RP_'))?.categoryId??menu.items.find(i=>i.isAppointment)?.categoryId??null;
@@ -46,7 +47,7 @@ export async function createOrder(db:D1Database,actor:Actor,key:string,id:string
   const now=Date.now();
   await commit(db,actor,key,payload,id,[
     guard(db,"EXISTS(SELECT 1 FROM customers WHERE id=? AND version=?)",[customer.id,customer.version]),
-    guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>?)",[scheduleId,now,now,scheduleId]),
+    guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>? AND NOT EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id))",[scheduleId,now,now,scheduleId]),
     db.prepare('INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,customerId,scheduleId,JSON.stringify({businessDate:schedule.businessDate,startsAt:schedule.startsAt,endsAt:schedule.endsAt}),JSON.stringify({characterName:customer.characterName,server:customer.server}),actor.id,now,now),
     event(db,actor,id,'OPENED',{customerId,scheduleId},requestId),
   ]);
@@ -81,13 +82,13 @@ function cartLines(c:ServiceCatalog,inputs:LineInput[],previousLines:OrderLine[]
   return previous?{...previous,quantity:l.quantity}:current!;
  });total(lines);return lines;
 }
-export async function saveCart(db:D1Database,actor:Actor,id:string,key:string,version:number,inputs:LineInput[],note:string,requestId:string){
-  const payload=JSON.stringify({cart:{id,version,inputs,note}});if(await replay(db,actor,key,payload))return;
-  const order=await needOrder(db,id),c=await catalog(db,false),lines=cartLines(c,inputs,order.lines);
+export async function saveCart(db:D1Database,actor:Actor,id:string,key:string,version:number,inputs:LineInput[],note:string,requestId:string,minimumCharge?:number){
+  const payload=JSON.stringify({cart:{id,version,inputs,note,minimumCharge}});if(await replay(db,actor,key,payload))return;
+  const order=await needOrder(db,id),c=await catalog(db,false),lines=cartLines(c,inputs,order.lines),charge=minimumCharge??order.minimumCharge??0;const amount=totalWithCharge(lines,charge);
   await commit(db,actor,key,payload,id,[orderGuard(db,id,version),...sourceGuards(db,c,lines),
     // A staff member may depart between catalog read and transaction; new attribution must still exist and be active.
     guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN staff_profiles p ON p.id=e.value WHERE p.id IS NULL OR p.employment_status<>'ACTIVE')`,[JSON.stringify(lines.filter(l=>l.staffId&&!order.lines.some(old=>lineKey(old)===lineKey(l))).map(l=>l.staffId))]),
-    db.prepare('UPDATE orders SET cart_json=?,note=?,total=?,version=version+1,updated_at=? WHERE id=?').bind(JSON.stringify(lines),note,total(lines),Date.now(),id),event(db,actor,id,'CART_UPDATED',{lines,note},requestId)]);
+    db.prepare('UPDATE orders SET cart_json=?,note=?,total=?,minimum_charge=?,version=version+1,updated_at=? WHERE id=?').bind(JSON.stringify(lines),note,amount,charge,Date.now(),id),event(db,actor,id,'CART_UPDATED',{lines,note,minimumCharge:charge},requestId)]);
 }
 export async function needOrder(db:D1Database,id:string){const o=await readOrder(db,id);if(!o)throw new ApiError('NOT_FOUND');return o;}
 async function checkWithCatalog(db:D1Database,id:string){
@@ -98,7 +99,7 @@ async function checkWithCatalog(db:D1Database,id:string){
   if(latest)updatedLines.push(latest);
  }
  const token=await digest(JSON.stringify(sourceVersions(c,order.lines)));
- const check:CheckoutCheck={order,changes,updatedLines,updatedTotal:total(updatedLines),token};return {check,c};
+ const check:CheckoutCheck={order,changes,updatedLines,updatedTotal:totalWithCharge(updatedLines,order.minimumCharge??0),token};return {check,c};
 }
 export async function checkoutCheck(db:D1Database,id:string):Promise<CheckoutCheck>{return (await checkWithCatalog(db,id)).check;}
 export async function finalize(db:D1Database,actor:Actor,id:string,key:string,version:number,action:'sync'|'complete'|'cancel'|'void',expectedTotal:number|null,token:string|null,reason:string,requestId:string){
@@ -118,24 +119,24 @@ export async function finalize(db:D1Database,actor:Actor,id:string,key:string,ve
 
     }
   }else if(action==='cancel')statements.push(db.prepare("UPDATE orders SET status='CANCELLED',cancelled_by=?,cancelled_at=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,now,id));
-  else statements.push(db.prepare("UPDATE orders SET status='VOIDED',voided_by=?,voided_at=?,void_reason=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,reason,now,id));
+  else {statements.push(...await voidAdjustments(db,id,order.scheduleId));statements.push(db.prepare("UPDATE orders SET status='VOIDED',voided_by=?,voided_at=?,void_reason=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,reason,now,id));}
   if(action==='complete'||action==='void')statements.push(db.prepare('UPDATE ranking_state SET revision=revision+1 WHERE id=1'));
   statements.push(event(db,actor,id,action.toUpperCase(),{reason,previous:order},requestId),audit(db,actor.id,'ORDER_'+action.toUpperCase(),id,now,requestId));
   await commit(db,actor,key,payload,id,statements,action==='void');
 }
 
 // Single transaction resolves customer identity and creates the complete draft, never an empty partial order.
-export async function createDraft(db:D1Database,actor:Actor,key:string,id:string,characterName:string,server:string,scheduleId:string,inputs:LineInput[],note:string,requestId:string){
- const payload=JSON.stringify({draft:{id,characterName,server,scheduleId,inputs,note}});if(await replay(db,actor,key,payload))return;
+export async function createDraft(db:D1Database,actor:Actor,key:string,id:string,characterName:string,server:string,scheduleId:string,inputs:LineInput[],note:string,requestId:string,minimumCharge=0){
+ const payload=JSON.stringify({draft:{id,characterName,server,scheduleId,inputs,note,minimumCharge}});if(await replay(db,actor,key,payload))return;
  const c=await catalog(db),schedule=c.schedules.find(s=>s.id===scheduleId);if(!schedule)throw new ApiError('CONFLICT','scheduleId');
- const lines=cartLines(c,inputs),now=Date.now(),nameKey=characterName.normalize('NFKC').toLocaleLowerCase('en-US'),candidate=crypto.randomUUID();
+ const lines=cartLines(c,inputs),amount=totalWithCharge(lines,minimumCharge),now=Date.now(),nameKey=characterName.normalize('NFKC').toLocaleLowerCase('en-US'),candidate=crypto.randomUUID();
  await commit(db,actor,key,payload,id,[
-  guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>?)",[scheduleId,now,now,scheduleId]),
+  guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>? AND NOT EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id))",[scheduleId,now,now,scheduleId]),
   ...sourceGuards(db,c,lines),
   guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN staff_profiles p ON p.id=e.value WHERE p.id IS NULL OR p.employment_status<>'ACTIVE')`,[JSON.stringify(lines.filter(l=>l.staffId).map(l=>l.staffId))]),
   db.prepare('INSERT INTO customers(id,character_name,name_key,server,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(name_key,server) DO NOTHING').bind(candidate,characterName,nameKey,server,now,now),
-  db.prepare("INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,cart_json,note,total,created_by,created_at,updated_at) SELECT ?,id,?,?,json_object('characterName',character_name,'server',server),?,?,?,?,?,? FROM customers WHERE name_key=? AND server=?").bind(id,scheduleId,JSON.stringify(schedule),JSON.stringify(lines),note,total(lines),actor.id,now,now,nameKey,server),
-  event(db,actor,id,'OPENED',{scheduleId,lines,note},requestId),audit(db,actor.id,'ORDER_CREATED',id,now,requestId),
+  db.prepare("INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,cart_json,note,total,minimum_charge,created_by,created_at,updated_at) SELECT ?,id,?,?,json_object('characterName',character_name,'server',server),?,?,?,?,?,?,? FROM customers WHERE name_key=? AND server=?").bind(id,scheduleId,JSON.stringify(schedule),JSON.stringify(lines),note,amount,minimumCharge,actor.id,now,now,nameKey,server),
+  event(db,actor,id,'OPENED',{scheduleId,lines,note,minimumCharge},requestId),audit(db,actor.id,'ORDER_CREATED',id,now,requestId),
  ]);
 }
 export async function listOrders(db:D1Database,scheduleId:string,search:string,otherOpen:boolean,offset:number):Promise<OrderList>{
@@ -143,3 +144,5 @@ export async function listOrders(db:D1Database,scheduleId:string,search:string,o
  const rows=await db.prepare(`SELECT id,customer_json,schedule_id,schedule_json,status,total FROM orders WHERE ${where} AND instr(json_extract(customer_json,'$.characterName'),?)>0 ORDER BY created_at DESC,id DESC LIMIT 101 OFFSET ?`).bind(scheduleId,search,offset).all<{id:string;customer_json:string;schedule_id:string;schedule_json:string;status:OrderSummary['status'];total:number}>();
  return {orders:rows.results.slice(0,100).map(r=>({id:r.id,customer:JSON.parse(r.customer_json) as OrderSummary['customer'],scheduleId:r.schedule_id,schedule:JSON.parse(r.schedule_json) as OrderSummary['schedule'],status:r.status,total:r.total})),hasMore:rows.results.length>100};
 }
+
+function totalWithCharge(lines:OrderLine[],charge:number){const amount=total(lines)+charge;if(!Number.isSafeInteger(charge)||charge<0||!Number.isSafeInteger(amount))throw new ApiError('VALIDATION_FAILED','minimumCharge');return amount;}

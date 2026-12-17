@@ -1,3 +1,4 @@
+import { POSITION_NAMES } from '../../../shared/payroll';
 import { useEffect,useState,useId } from 'react';
 import type { FormEvent } from 'react';
 import { api,jsonRequest,message,RequestError } from '../api';
@@ -6,7 +7,7 @@ import { availabilityNames,statusNames,taipeiTime } from '../../../shared/schedu
 import type { Availability,BusinessTime,Schedule,ScheduleEvent,ScheduleList } from '../../../shared/schedules';
 import { MenuDialog } from '../menu/menu-dialog';
 import './schedules.css';
-const positionNames:Record<string,string>={MANAGER:'經理',FRONT_DESK:'櫃檯',SERVER:'服務生',APPOINTMENT:'指名人員',PART_TIME:'兼職'};
+const positionNames:Record<string,string> = POSITION_NAMES;
 export function NextBusinessDate() {
   const [data,setData] = useState<BusinessTime|null>(null),[state,setState] = useState('loading');
   useEffect(()=>{const controller=new AbortController();void api<BusinessTime|null>('/public/next-business-date',{signal:controller.signal}).then(value=>{setData(value);setState('ready');}).catch(()=>{if(!controller.signal.aborted)setState('error');});return()=>controller.abort();},[]);

@@ -1,5 +1,9 @@
 # 技術架構草案
 
+## 2026-12-16 第五批本機進度
+
+第五批薪資公式已確認並落地本機；沿用單 Worker／D1 與 route → service → repository，新增 shared/payroll 精確 BigInt 計算，無服務／付費／KDF 改動。[本輪模型、權限與一致性](BATCH5_PAYROLL_2026-12-16.md)。下方「公式未定不啟用」為歷史限制，不適用已核准 PAY-01～13。
+
 ## 2026-12-12 測試方向更新
 
 此方向已落地本機及受控 Staging POC：client/shared source header guard 與成品 WebP parser；server route→service→repository 保留，Worker 僅結構驗證、授權及 D1／R2 發布。PBKDF2 改 async Web Crypto、顯式測試設定，舊 Argon reader 保留；未新增 package／服務。一般 entrypoint 不引入診斷，Images binding 已移除。完整流程仍超 Free 餘裕，正式參數及 gate 未變。[本輪驗證](CANVAS_PBKDF2_VALIDATION_2026-12-12.md)

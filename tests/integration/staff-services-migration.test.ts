@@ -16,7 +16,7 @@ it('0008 upgrade preserves old snapshots, minute sources, identities, media and 
  ]);
  const protectedTables=['users','user_roles','customers','orders','business_dates','menu_categories','media_objects','staff_image_slots','menu_image_slots','order_events','pos_operations'];
  const before=await Promise.all(protectedTables.map(t=>env.DB.prepare('SELECT * FROM '+t).all()));const items=(await env.DB.prepare('SELECT * FROM menu_items').all()).results;
- await applyD1Migrations(env.DB,env.APP_MIGRATIONS);await applyD1Migrations(env.DB,env.APP_MIGRATIONS);
+ await applyD1Migrations(env.DB,env.APP_MIGRATIONS.slice(0,9));await applyD1Migrations(env.DB,env.APP_MIGRATIONS.slice(0,9));
  for(let n=0;n<protectedTables.length;n++)expect((await env.DB.prepare('SELECT * FROM '+protectedTables[n]).all()).results).toEqual(before[n]!.results);
  for(const item of items){const after=await env.DB.prepare('SELECT * FROM menu_items WHERE id=?').bind(item.id).first();for(const key of ['id','price','name','category_id','unit_label','kind'])expect(after![key]).toBe(item[key]);}
  expect(await env.DB.prepare('SELECT services_json FROM staff_profiles WHERE id=?').bind(staff).first('services_json')).toBe('["不轉收費"]');
@@ -24,4 +24,5 @@ it('0008 upgrade preserves old snapshots, minute sources, identities, media and 
  expect(await env.DB.prepare('SELECT source_type,source_id,unit_minutes,unit_label,quantity,amount,snapshot_json FROM appointment_sources').first()).toEqual({source_type:'MENU',source_id:'00000000-0000-4000-8000-000000000011',unit_minutes:20,unit_label:'每節 20 分鐘',quantity:2,amount:400000,snapshot_json:snapshot});
  expect((await env.DB.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
  expect(await env.DB.prepare('SELECT count(*) n FROM menu_items WHERE service_code IS NOT NULL').first('n')).toBe(6);
+ await applyD1Migrations(env.DB,env.APP_MIGRATIONS);expect((await env.DB.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
 });

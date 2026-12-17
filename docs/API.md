@@ -1,5 +1,12 @@
 # API 與權限草案
 
+## 2026-12-16 第五批本機進度
+
+第五批新增實際 `/api/payroll` 合約及 POS optional minimumCharge，詳 [API 與權限](BATCH5_PAYROLL_2026-12-16.md#實際-api)。舊 future endpoints／公式未定 placeholder 為歷史，本輪不提供匯出或部分發薪。僅本機，尚未發布。
+
+
+2026-12-15 最新發布狀態：第四批與店員服務已整合 dev／Staging，0007～0009 遠端升級、必要抽查與合成產物清理通過；[發布紀錄](BATCH4_STAGING_RELEASE_2026-12-15.md)。下方僅本機及未發布字樣為各輪歷史，Production 不變，雲端 CPU 未驗證。
+
 2026-12-15 最新發布狀態：第四批與店員服務已整合 dev／Staging，0007～0009 遠端升級、必要抽查與合成產物清理通過；[發布紀錄](BATCH4_STAGING_RELEASE_2026-12-15.md)。下方僅本機及未發布字樣為各輪歷史，Production 不變，雲端 CPU 未驗證。
 
 ## 2026-12-15 店員服務：最新API 契約（本機已實作）

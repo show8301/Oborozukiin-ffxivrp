@@ -1,3 +1,4 @@
+import { POSITION_NAMES } from '../../../shared/payroll';
 import { useEffect,useRef,useState } from 'react';
 import { Link,useLocation } from 'react-router';
 import { api,message } from '../api';
@@ -5,7 +6,7 @@ import type { Profile } from './public-pages';
 import { imageUrl,rpNames } from './public-pages';
 import { serviceNames } from '../../../shared/services';
 import './design-public.css';
-const positions:Record<Profile['position'],string>={MANAGER:'經理',FRONT_DESK:'櫃檯',SERVER:'服務生',APPOINTMENT:'指名人員',PART_TIME:'兼職'};
+const positions = POSITION_NAMES;
 // Public list already contains the complete public profile: one read, no per-person requests.
 function useRoster(){
  const [profiles,setProfiles]=useState<Profile[]|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);const location=useLocation();

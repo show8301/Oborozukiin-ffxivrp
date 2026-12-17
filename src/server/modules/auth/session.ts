@@ -46,6 +46,6 @@ export function requireSession(options: { role?: Role; allowPasswordChange?: boo
 export function publicActor(actor: Actor) {
   return {
     id: actor.id, username: actor.username, staffId: actor.staffId, roles: actor.roles,
-    mustChangePassword: actor.mustChangePassword, expiresAt: actor.expiresAt,
+    mustChangePassword: actor.mustChangePassword, expiresAt: actor.expiresAt, payrollManager:!!actor.payrollManager,
   };
 }

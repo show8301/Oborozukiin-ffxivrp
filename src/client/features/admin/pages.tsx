@@ -1,3 +1,4 @@
+import { POSITION_NAMES } from '../../../shared/payroll';
 import { ServiceFields,serviceForm } from '../staff/service-fields';
 import { SortableList } from '../menu/sortable-list';
 import { MenuDialog } from '../menu/menu-dialog';
@@ -14,7 +15,7 @@ import { StaffImages } from "../staff/images";
 type Account = { id: string; username: string; staffId: string | null; roles: string[]; active: boolean; mustChangePassword: boolean };
 type ManagedProfile = Profile & { version:number; sortOrder: number; isPublic: boolean; employmentStatus: "ACTIVE" | "DEPARTED" };
 const roles = { STAFF: "店員 STAFF", POS_OPERATOR: "POS 操作 POS_OPERATOR", ADMIN: "管理員 ADMIN" };
-const positions = { MANAGER: "經理", FRONT_DESK: "櫃檯", SERVER: "服務生", APPOINTMENT: "指名人員", PART_TIME: "兼職" };
+const positions = POSITION_NAMES;
 const field = (data: FormData, name: string) => String(data.get(name) ?? "");
 const tags = (data: FormData, name: string) => field(data, name).split(/[,、]/).map((v) => v.trim()).filter(Boolean);
 function Password({ required = true }: { required?: boolean }) {
@@ -150,5 +151,5 @@ export function StaffManagementPage() {
 function IdentityFields({ profile }: { profile?: ManagedProfile }) {
   return <><label>角色名稱<input name="characterName" required maxLength={100} defaultValue={profile?.characterName} /></label>
     <label>店內暱稱<input name="nickname" required maxLength={100} defaultValue={profile?.nickname} /></label>
-    <label>職位<select name="position" defaultValue={profile?.position ?? "SERVER"}>{Object.entries(positions).map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label></>;
+    <label>職位<select aria-label="職位" name="position" defaultValue={profile?.position ?? "SERVER"}>{Object.entries(positions).map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label></>;
 }

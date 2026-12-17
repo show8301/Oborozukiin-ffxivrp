@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api, jsonRequest, message } from "../api";
 
-export type Session = { mustChangePassword: boolean; roles: string[]; staffId: string | null; username: string; expiresAt: number };
+export type Session = { payrollManager?: boolean; mustChangePassword: boolean; roles: string[]; staffId: string | null; username: string; expiresAt: number };
 
 export function LoginPage() {
   const navigate = useNavigate();

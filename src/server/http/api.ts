@@ -11,6 +11,7 @@ export type Actor = {
   credentialVersion: number;
   roles: Role[];
   expiresAt: number;
+  payrollManager?: boolean;
 };
 export type AppEnv = {
   Bindings: WorkerEnv;

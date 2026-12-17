@@ -25,11 +25,9 @@ test("admin navigation supports desktop, mobile, keyboard, deep links and disabl
   await expect(create.getByLabel(/暫時密碼/)).toHaveValue("");
   const requests: string[] = [];
   page.on("request", (request) => { if (/\/api\/(?:admin\/)?(?:menu|orders|schedules|payroll)/.test(request.url())) requests.push(request.url()); });
-  for (const name of ["薪資管理"]) {
-    const button = nav.getByRole("button", { name: name + " 開發中" });
-    await expect(button).toBeDisabled();
-    await button.evaluate((node: HTMLButtonElement) => node.click());
-  }
+  // An unbound ADMIN does not acquire payroll privileges from ADMIN alone.
+  await expect(nav.getByRole("link", { name: /薪資/ })).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: "薪資管理 開發中" })).toHaveCount(0);
   expect(requests).toEqual([]);
   await expect(page).toHaveURL("/admin/users");
   await nav.getByRole("link", { name: "店員管理", exact: true }).click();

@@ -1,3 +1,4 @@
+import { PayrollPage } from './features/payroll/pages';
 import { RecordsPage } from './features/pos/records-page';
 import { PosPage } from './features/pos/pages';
 import { SchedulesPage } from './features/schedules/pages';
@@ -26,6 +27,7 @@ export function App() {
       </Route>
       <Route element={<ProtectedLayout area="staff" />}><Route path="/staff-portal" element={<OwnStaffPage />} /><Route path="/staff-portal/schedules" element={<SchedulesPage />} /></Route>
       <Route element={<ProtectedLayout area="pos" />}><Route path="/pos" element={<PosPage />} /></Route>
+      <Route element={<ProtectedLayout area="payroll" />}><Route path="/payroll" element={<PayrollPage />} /></Route>
       <Route path="/staff/:id" element={<PublicStaffDetailPage />} />
       <Route path="/*" element={<DesignSite />} />
     </Routes>
