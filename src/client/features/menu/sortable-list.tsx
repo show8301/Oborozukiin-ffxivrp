@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import { useRef, useState } from 'react';
 import type { ReactNode, PointerEvent } from 'react';
 import { message } from '../api';
@@ -40,6 +41,6 @@ export function SortableList<T extends Row>({ rows,label,disabled,onDirty,onBusy
       catch (e) { setError('排序尚未確認儲存。版本衝突時請重新讀取；不會覆蓋他人變更。'+message(e)); }
       finally { locked.current = false; setBusy(false); onBusy(false); }
     }}>{busy ? '儲存中…' : '儲存排序'}</button><button disabled={disabled || busy} onClick={() => { setOrder(rows); onDirty(false); setError(''); setAnnouncement('已還原本機排序，沒有送出變更。'); }}>取消排序</button></div>}
-    {error && <p role="alert">{error}</p>}<p role="status" aria-live="polite">{announcement}</p>
+    {error && <Feedback kind="error">{error}</Feedback>}<p role="status" aria-live="polite">{announcement}</p>
   </div>;
 }

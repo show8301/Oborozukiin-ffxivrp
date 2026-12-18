@@ -19,3 +19,49 @@
 .design-site .staff-service-price small { font-size:.75rem; }
 .design-site .staff-service-unit { color:#554d44; font-size:.85rem; }
 .design-site .staff-service-empty { color:#6c6256; font-size:.9rem; }
+
+/* Keep the approved scroll; let real content determine its reading height. */
+.design-site .staff-profile .person-top {
+  background:none;
+  border:solid transparent;
+  border-width:64px 22px;
+  border-image-source:url('/design/staff-scroll-panel.webp');
+  border-image-slice:140 100 130 fill;
+  border-image-repeat:stretch;
+  padding:32px 50px;
+}
+.design-site .person-top > *, .design-site .person-copy { min-width:0; }
+.design-site .person-copy { overflow-wrap:anywhere; }
+.design-site .staff-profile .person-copy h2 { line-height:1.5; margin-bottom:14px; }
+.design-site .person-copy > p { line-height:1.9; }
+.design-site .person-copy > h3 { margin-top:24px; }
+.design-site .person-copy > p:empty { display:none; }
+.design-site .person-photo.photo-empty {
+  display:grid; place-items:center; width:100%; height:auto; min-height:88px;
+  aspect-ratio:auto; padding:20px; margin:0; color:#6c6256; font-size:.9rem;
+  background:#eee7d866; border:1px solid #b5a28b66;
+  -webkit-mask-image:none; mask-image:none;
+}
+.design-site .person-top:has(.photo-empty) { grid-template-columns:minmax(0,1fr); min-height:0; gap:24px; align-content:start; }
+.design-site .staff-service-list li { gap:8px 20px; align-items:start; }
+.design-site .staff-service-list .staff-service-name { flex:1 1 10rem; line-height:1.8; }
+.design-site .staff-service-price { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 6px; max-width:100%; line-height:1.8; text-align:right; }
+.design-site .staff-service-amount { white-space:nowrap; }
+.design-site .staff-service-unit { overflow-wrap:anywhere; }
+.design-site .featured-person { min-width:0; }
+.design-site .featured-person > div { min-width:0; overflow-wrap:anywhere; }
+.design-site .featured-person > .photo-empty { flex:0 0 150px; padding:24px 12px; color:#6c6256; font-size:.85rem; text-align:center; border:1px solid #b5a28b66; }
+.design-site .desktop-roster .ema span { white-space:normal; height:100px; max-width:68px; overflow:hidden; overflow-wrap:anywhere; }
+.design-site .desktop-roster .ema-long-name span { font-size:.75rem; line-height:1.25; letter-spacing:0; }
+@media(min-width:768px) and (max-width:1100px) {
+ .design-site .staff-profile .person-top { padding:21px 26px; }
+}
+@media(max-width:767px) {
+ .design-site .staff-profile .person-top { padding:41px 16px 56px; gap:24px; border-inline-width:22px; }
+ .design-site .staff-profile .person-top:has(.photo-empty) { padding-block:16px 26px; gap:20px; }
+ .design-site .person-photo.photo-empty { min-height:72px; padding:16px; }
+ .design-site .staff-service-list .staff-service-name { flex-basis:auto; }
+ .design-site .staff-service-price { margin-left:auto; }
+ .design-site .staff-profile .person-copy h2 { font-size:1.55rem; }
+ .design-site .featured-person > .photo-empty { flex-basis:88px; padding:20px 8px; }
+}

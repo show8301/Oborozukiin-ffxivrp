@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./app";
 import "./styles.css";
+import "./styles/feedback.css";
+import "./styles/portal-refinement.css";
 
 const root = document.getElementById("root");
 

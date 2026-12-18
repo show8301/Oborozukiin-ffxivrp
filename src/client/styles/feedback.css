@@ -1,0 +1,44 @@
+/* Shared status language, using the approved paper, plum and night palette. */
+:is(.design-site, .portal-designed) .ui-feedback:not(.sr-only) {
+  box-sizing: border-box;
+  width: 100%; min-width: 0; max-width: 100%;
+  margin-block: 16px; padding: 18px 20px;
+  color: #554d44; background: var(--feedback-surface, #f2ede3);
+  border: 1px solid #d9d2c6; border-inline-start: 3px solid var(--feedback-accent, #756856);
+  border-radius: 4px; overflow-wrap: anywhere;
+  text-align: start; font-size: .9rem; line-height: 1.7;
+  grid-column: 1 / -1;
+}
+:is(.design-site, .portal-designed) .ui-feedback--error {
+  --feedback-accent: #9a3344; --feedback-surface: #faeeec;
+}
+:is(.design-site, .portal-designed) .ui-feedback--success {
+  --feedback-accent: #57634c; --feedback-surface: #f0f2e9;
+}
+:is(.design-site, .portal-designed) .ui-feedback--loading,
+:is(.design-site, .portal-designed) .ui-feedback--info {
+  --feedback-accent: #713e4b;
+}
+:is(.design-site, .portal-designed) .ui-feedback-title {
+  display: block; color: var(--feedback-accent, #756856); font-size: .95rem; font-weight: 600;
+  letter-spacing: .02em;
+}
+:is(.design-site, .portal-designed) .ui-feedback-detail { margin-top: 5px; }
+:is(.design-site, .portal-designed) .ui-feedback-detail button {
+  margin: 8px 0 0 12px; min-height: 44px; max-width: 100%;
+  padding: 8px 14px; font: inherit; color: #713e4b;
+  background: #fffdf8; border: 1px solid #b7a398; border-radius: 4px;
+  cursor: pointer;
+}
+:is(.design-site, .portal-designed) .ui-feedback-detail button:hover:not(:disabled) {
+  background: #eee7dc; border-color: #713e4b;
+}
+:is(.design-site, .portal-designed) .ui-feedback--compact { padding: 12px 16px; margin-block: 10px; }
+.design-site .container > .ui-feedback { margin-block: 28px; }
+.design-site .photo-pair > .ui-feedback { align-self: start; }
+.portal-designed > .ui-feedback { width: calc(100% - 40px); margin: 24px auto; max-width: 1200px; }
+@media (max-width: 600px) {
+  :is(.design-site, .portal-designed) .ui-feedback { padding: 16px; }
+  :is(.design-site, .portal-designed) .ui-feedback--compact { padding: 12px; }
+  :is(.design-site, .portal-designed) .ui-feedback-detail button { display: block; margin: 10px 0 0; }
+}

@@ -1,3 +1,4 @@
+import { Feedback } from './feedback';
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { message } from "../../features/api";
@@ -23,6 +24,6 @@ export function ActionForm({ children, submit, label = "儲存", confirm, onBusy
     }
   }}>
     <fieldset disabled={busy}>{children}<button>{busy ? "處理中…" : label}</button></fieldset>
-    {error && <p role="alert">{error}</p>}{status && <p role="status">{status}</p>}
+    {error && <Feedback kind="error">{error}</Feedback>}{status && <Feedback kind="success">{status}</Feedback>}
   </form>;
 }

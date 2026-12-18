@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { IMAGE_TYPES } from "../../../shared/image-policy";
@@ -93,12 +94,12 @@ export function StaffImages({ profile, base, reload, onBusy, onDirty }: { profil
   }
   const galleryCount = profile.photoIds.length + pending.filter(item => !item.avatar).length;
   return <section className="staff-form"><h2>形象照與相簿</h2>
-    {error && <p role="alert">{error}</p>}{status && <p role="status">{status}</p>}
-    {processing && <p role="status">正在本機壓縮圖片…</p>}
+    {error && <Feedback kind="error">{error}</Feedback>}{status && <Feedback kind="success">{status}</Feedback>}
+    {processing && <Feedback kind="loading" title="正在本機壓縮圖片…" />}
     <p>選圖僅在本機預覽；按儲存圖片後才上傳。每張最多 1.5 MiB。</p>
-    {profile.avatarId && <div><img className="staff-avatar" src={imageUrl(profile.avatarId)} alt="目前的形象照" /><button disabled={busy || processing} onClick={() => void remove()}>撤下形象照</button></div>}
+    {profile.avatarId && <div><img className="staff-avatar" src={imageUrl(profile.avatarId)} alt="目前的形象照" /><button className="portal-danger" disabled={busy || processing} onClick={() => void remove()}>撤下形象照</button></div>}
     <label>選擇形象照<input type="file" accept={IMAGE_TYPES.join(",")} disabled={busy} onChange={(e) => select(e, true)} /></label>
-    <ul className="staff-grid">{profile.photoIds.map((id, index) => <li key={id}><img src={imageUrl(id)} alt={"相簿照片 " + (index + 1)} /><button disabled={busy || processing} onClick={() => void remove(id)}>撤下相簿照片 {index + 1}</button></li>)}</ul>
+    <ul className="staff-grid">{profile.photoIds.map((id, index) => <li key={id}><img src={imageUrl(id)} alt={"相簿照片 " + (index + 1)} /><button className="portal-danger" disabled={busy || processing} onClick={() => void remove(id)}>撤下相簿照片 {index + 1}</button></li>)}</ul>
     <label>新增相簿照片（{galleryCount}/5，含待存）<input type="file" accept={IMAGE_TYPES.join(",")} disabled={busy || galleryCount >= 5} onChange={(e) => select(e, false)} /></label>
     <ul className="staff-grid">{pending.map((item, index) => <li key={item.id}>
       <img className={item.avatar ? "staff-avatar" : undefined} src={item.url} alt={item.avatar ? "待儲存形象照" : "待儲存相簿照片 " + (index + 1)} />

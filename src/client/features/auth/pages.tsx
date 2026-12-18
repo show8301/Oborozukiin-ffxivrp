@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import { PASSWORD_HINT, PASSWORD_PATTERN } from "../../../shared/password-policy";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -39,12 +40,12 @@ export function LoginPage() {
   return (
     <div className="portal-shell portal-designed portal-login"><header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">館內工作專區</span></header>
     <main className="login-main"><section className="login-panel"><p className="portal-eyebrow">歡迎回館</p><h1>登入</h1><p className="login-description">使用館內帳號登入，繼續您的館務工作。</p>
-      {location.state?.expired === true && <p role="status">登入已失效，請重新登入。</p>}
-      {location.state?.changed === true && <p role="status">密碼已修改，請重新登入。</p>}
+      {location.state?.expired === true && <Feedback kind="info">登入已失效，請重新登入。</Feedback>}
+      {location.state?.changed === true && <Feedback kind="info">密碼已修改，請重新登入。</Feedback>}
       <form className="staff-form" onSubmit={login}>
         <label>帳號<input name="username" autoComplete="username" required maxLength={64} /></label>
         <label>密碼<input name="password" type="password" autoComplete="current-password" required maxLength={256} /></label>
-        {error && <p role="alert">{error}</p>}
+        {error && <Feedback kind="error">{error}</Feedback>}
         <button className="portal-primary" disabled={busy}>登入</button>
       </form><Link className="login-home" to="/">返回公開網站 →</Link>
     </section></main></div>
@@ -88,7 +89,7 @@ export function ChangePasswordPage() {
         <label>新密碼（{PASSWORD_HINT}）
           <input name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={32} pattern={PASSWORD_PATTERN} required />
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && <Feedback kind="error">{error}</Feedback>}
         <button className="portal-primary" disabled={busy}>儲存並重新登入</button>
       </form></div>
     </section>

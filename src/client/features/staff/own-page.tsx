@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import { ServiceFields,serviceForm } from './service-fields';
 import { useEffect, useRef, useState } from "react";
 import { StaffImages } from "./images";
@@ -64,9 +65,9 @@ export function OwnStaffPage() {
   return (
     <div className="own-profile-page">
       <header className="staff-page-heading"><p className="portal-eyebrow">本人專區 / 個人資料</p><h1>店員專區</h1><p>維護您的公開介紹、服務與相簿。</p></header>
-      {problem && <p role="alert">{problem}</p>}
-      {status && <p role="status">{status}</p>}
-      {!profile && !problem && <p role="status">載入中…</p>}
+      {problem && <Feedback kind="error">{problem}</Feedback>}
+      {status && <Feedback kind="success">{status}</Feedback>}
+      {!profile && !problem && <Feedback kind="loading" title="載入中…" />}
       {profile && (
         <>
           <section className="own-profile-panel"><h2>{profile.characterName} · {profile.nickname}</h2><p className="own-form-hint">個人資料與服務一起儲存；圖片請在下方另行儲存。</p>

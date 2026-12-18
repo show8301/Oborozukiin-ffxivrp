@@ -1,0 +1,44 @@
+.public-loading {
+  position:fixed; inset:0; z-index:200; overflow:hidden;
+  color:#713e4b; background:#eee7d8 url('/design/washi.webp') center/760px auto;
+  font-family:system-ui,sans-serif; opacity:1; transition:opacity 180ms ease-out;
+}
+.public-loading.is-leaving { opacity:0; }
+.public-loading-copy { position:absolute; top:clamp(72px,15vh,180px); left:50%; transform:translateX(-50%); width:min(86%,680px); text-align:center; }
+.public-loading-eyebrow { margin:0 0 24px; font-size:.85rem; letter-spacing:.18em; color:#706052; }
+.public-loading h2 { margin:0 0 28px; font:500 clamp(2.7rem,5vw,4.5rem)/1.5 "Songti TC","Noto Serif TC",serif; letter-spacing:.22em; }
+.public-loading-message { margin:0; font-size:.9rem; line-height:1.8; color:#554d44; letter-spacing:.08em; }
+.public-loading-umbrella { position:absolute; top:53%; left:50%; width:max(72vw,82vh); aspect-ratio:1; transform:translateX(-50%); pointer-events:none; }
+.public-loading-umbrella img { display:block; width:100%; height:100%; animation:wagasa-turn 24s linear infinite; }
+.public-loading-continue { position:absolute; right:clamp(20px,4vw,64px); bottom:24px; min-height:44px; padding:10px 16px; border:1px solid #bda99b; border-radius:3px; background:#fffaf2ed; color:#713e4b; font:inherit; font-size:.85rem; cursor:pointer; }
+.public-loading-continue:focus-visible { outline:3px solid #965268; outline-offset:4px; }
+.public-loading.is-page .public-loading-copy { top:30%; }
+.public-loading.is-page h2 { font-size:clamp(1.6rem,3vw,2.4rem); letter-spacing:.1em; margin-bottom:16px; }
+.public-loading.is-page .public-loading-eyebrow { display:none; }
+.public-loading.is-page .public-loading-umbrella { top:53%; width:clamp(180px,26vh,280px); }
+.public-loading.is-page .public-loading-umbrella img { animation-duration:16s; }
+.public-experience-content main:focus { outline:none; }
+/* Content stays present and clickable; reveal never waits for an entrance sequence. */
+.design-site .public-reveal.is-revealed { animation:paper-reveal 220ms ease-out both; }
+.public-experience-content.is-loading .public-reveal.is-revealed { animation-play-state:paused; }
+@keyframes wagasa-turn { to { transform:rotate(360deg); } }
+@keyframes paper-reveal { from { opacity:.72; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:600px) {
+ .public-loading-copy { top:14%; }
+ .public-loading h2 { font-size:2.8rem; }
+ .public-loading-eyebrow { font-size:.75rem; letter-spacing:.1em; }
+ .public-loading-message { font-size:.85rem; }
+ .public-loading.is-page .public-loading-copy { top:28%; }
+}
+@media(max-height:500px) {
+ .public-loading-copy { top:24px; }
+ .public-loading-eyebrow { margin-bottom:8px; }
+ .public-loading h2 { font-size:2rem; margin-bottom:12px; }
+ .public-loading.is-page .public-loading-copy { top:18%; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .public-loading, .public-loading.is-leaving { transition:none; }
+ .public-loading-umbrella img, .design-site .public-reveal.is-revealed { animation:none; }
+}
+.public-loading.is-reduced, .public-loading.is-reduced.is-leaving { transition:none; }
+.public-loading.is-reduced .public-loading-umbrella img { animation:none; }

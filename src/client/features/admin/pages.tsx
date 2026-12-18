@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import { POSITION_NAMES } from '../../../shared/payroll';
 import { ServiceFields,serviceForm } from '../staff/service-fields';
 import { SortableList } from '../menu/sortable-list';
@@ -50,11 +51,11 @@ export function AccountsPage() {
   const account = accounts?.find((row) => row.id === selected);
   return <div className="account-management">
     <header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 帳號</p><h1>帳號與權限管理</h1><p>管理登入權限與本人綁定，密碼重設請從各帳號編輯。</p></div><button className="portal-primary" disabled={!accounts||!staff||busy} onClick={()=>{setNotice('');setCreating(true);}}>新增帳號</button></header>
-    {error && <p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
-    {!accounts && !error && <p role="status">載入中…</p>}
+    {error && <Feedback kind="error">{error}</Feedback>}{notice&&<Feedback kind="success">{notice}</Feedback>}
+    {!accounts && !error && <Feedback kind="loading" title="載入中…" />}
     {accounts && staff && <>
       <section className="admin-panel" aria-labelledby="account-list-title"><div className="admin-panel-heading"><h2 id="account-list-title">帳號列表 <span className="staff-count">{accounts.length} 個</span></h2><p>登入帳號・系統角色・本人綁定</p></div>
-      {accounts.length === 0 && <p className="admin-empty">目前沒有帳號，請先新增。</p>}
+      {accounts.length === 0 && <Feedback kind="empty" title="目前沒有帳號">請從上方「新增帳號」建立登入資料。</Feedback>}
       <ul className="account-list">{accounts.map((row) => <li key={row.id}>
         <div className="account-identity"><h3>{row.username}</h3><p>本人：{staff.find((p) => p.id === row.staffId)?.nickname ?? "未綁定"}</p></div>
         <div className="account-roles">{row.roles.map(role=><span key={role}>{roles[role as keyof typeof roles]??role}</span>)}</div>
@@ -107,9 +108,9 @@ export function StaffManagementPage() {
   const profile = staff?.find((row) => row.id === selected);
   return <div className="staff-management">
     <header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 店員</p><h1>店員管理</h1><p>整理館內名單，維護每位店員的公開介紹與服務。</p></div><button className="portal-primary" disabled={busy || sortDirty || !!selected || creating} onClick={()=>setCreating(true)}>新增店員</button></header>
-    {error && <p role="alert">{error}</p>}{!staff && !error && <p role="status">載入中…</p>}
+    {error && <Feedback kind="error">{error}</Feedback>}{!staff && !error && <Feedback kind="loading" title="載入中…" />}
     <section className="staff-directory" aria-labelledby="staff-directory-title"><div className="staff-directory-heading"><div><h2 id="staff-directory-title">店員名單 {staff && <span className="staff-count">{staff.length} 位</span>}</h2><p>調整排列後，請儲存排序；編輯資料請點各列右側按鈕。</p></div><span className="staff-directory-label">職位・公開狀態・在職狀態</span></div>
-    {staff && staff.length === 0 && <p className="staff-empty">目前沒有店員資料，請先新增。</p>}
+    {staff && staff.length === 0 && <Feedback kind="empty" title="目前沒有店員資料">請從上方「新增店員」建立基本資料。</Feedback>}
     {staff&&<SortableList key={staff.map(p=>p.id+':'+p.version).join(',')} rows={staff.map(p=>({...p,name:p.nickname}))} label="店員排序" disabled={busy||!!selected||creating} onDirty={setSortDirty} onBusy={setBusy} save={async entries=>{await api('/admin/staff/order',jsonRequest('PATCH',{entries}));await load();setSortDirty(false);}}>{row=><div className="staff-list-content"><div className="staff-row-identity"><strong>{row.nickname}</strong><span>{row.characterName}</span></div><div className="staff-row-state"><span className="staff-position">{positions[row.position]}</span><span className={'staff-badge '+(row.isPublic?'is-public':'')}>{row.isPublic?'公開':'不公開'}</span><span className={'staff-badge '+(row.employmentStatus==='DEPARTED'?'is-departed':'')}>{row.employmentStatus==='ACTIVE'?'在職':'離職'}</span></div><button disabled={sortDirty||busy} aria-label={'編輯 '+row.nickname} onClick={()=>{setEditDirty(false);setImageDirty(false);setSelected(row.id);}}>編輯</button></div>}</SortableList>}
     </section>
     <aside className="staff-employment-note"><h2>離職與復職</h2><p>離職會立即停用關聯帳號及撤銷所有登入。復職先恢復在職，再至帳號管理沿用原帳號、設定暫時密碼並重新啟用。</p></aside>

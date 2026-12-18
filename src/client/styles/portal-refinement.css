@@ -1,0 +1,36 @@
+/* Visual consistency only; flow, control order and permission gates stay in each feature. */
+.portal-designed {
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --color-primary: #713e4b;
+  --color-primary-hover: #5a303d;
+  --color-danger-border: #d8b7bd;
+}
+.portal-designed button {
+  border-radius: var(--radius-control); line-height: 1.5;
+  transition: background-color 140ms, border-color 140ms, box-shadow 140ms;
+}
+.portal-designed button:active:not(:disabled) { box-shadow: inset 0 1px 3px #242b3926; }
+.portal-designed button:disabled { opacity: .65; cursor: not-allowed; box-shadow: none; }
+.portal-designed :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.portal-designed :is(.portal-header, .portal-sidebar) :focus-visible { outline-color: #f3b9cd; }
+.portal-designed button.portal-primary,
+.portal-designed .menu-order-actions > button:first-of-type,
+.portal-designed .staff-form > fieldset > button {
+  background: var(--color-primary); color: #fffaf3; border-color: var(--color-primary);
+}
+.portal-designed button.portal-primary:hover:not(:disabled),
+.portal-designed .menu-order-actions > button:first-of-type:hover:not(:disabled),
+.portal-designed .staff-form > fieldset > button:hover:not(:disabled) {
+  background: var(--color-primary-hover); color: #fffaf3; border-color: var(--color-primary-hover);
+}
+.portal-designed button.portal-danger { color: var(--color-danger); border-color: var(--color-danger-border); background: #fffdf8; }
+.portal-designed button.portal-danger:hover:not(:disabled) { color: #842738; border-color: #9a3344; background: #faeeec; }
+.portal-designed .portal-card { border-color: var(--color-border); border-radius: var(--radius-panel); }
+.portal-designed .payroll-page .portal-card { background: var(--color-panel); border-color: var(--color-border); border-radius: var(--radius-panel); padding: 26px; }
+.portal-designed .payroll-table :is(th,td),
+.portal-designed .payroll-entries li { border-color: var(--color-border); }
+.portal-designed .payroll-table th { background: #eee9df; font-size: .85rem; }
+.portal-designed :is(.staff-badge, .account-status, .account-roles span) { border-radius: 3px; line-height: 1.6; }
+@media (max-width: 760px) { .portal-designed .payroll-page .portal-card { padding: 20px 16px; } }
+@media (prefers-reduced-motion: reduce) { .portal-designed button { transition: none; } }

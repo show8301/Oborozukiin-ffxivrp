@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { MenuDialog } from '../../features/menu/menu-dialog';
@@ -28,7 +29,7 @@ export function SchedulePicker({ schedules,value,onChange,disabled=false,label='
       <div className="schedule-choice-filters"><label>月份<input type="month" value={month} disabled={disabled} onChange={event => setMonth(event.target.value)}/></label><label>搜尋日期／時間<input type="search" placeholder="例如 2026-12 或 20:00" value={search} disabled={disabled} onChange={event => setSearch(event.target.value)}/></label><button type="button" disabled={disabled || !month && !search} onClick={() => {setMonth('');setSearch('');}}>清除篩選</button></div>
       <p className="schedule-choice-count" role="status">已載入 {schedules.length} 場 · 符合 {matches.length} 場</p>
       <ul className="schedule-choice-list" aria-label="可選營業場次">{matches.map(schedule => <li key={schedule.id}><button type="button" data-schedule-id={schedule.id} disabled={disabled} aria-pressed={schedule.id === value} onClick={() => {onChange(schedule.id);setOpen(false);}}><span><strong>{schedule.businessDate}</strong><small>{time(schedule.startsAt)} ～ {time(schedule.endsAt)}</small></span><span className="schedule-choice-state">{schedule.id === value ? '目前選取' : '選擇'}{schedule.settlementId ? ' · 已結算' : ''}</span></button></li>)}</ul>
-      {!matches.length && <p className="schedule-choice-empty">{schedules.length ? '沒有符合的場次，請調整篩選條件。' : '目前沒有可選的場次。'}</p>}
+      {!matches.length && <Feedback kind="empty" title={schedules.length ? '沒有符合的場次' : '目前沒有可選的場次'} compact>{schedules.length ? '請調整月份或日期／時間篩選條件。' : '可關閉選單，稍後再查看。'}</Feedback>}
       {footer && <div className="schedule-choice-footer"><p>找不到較早的日期？可繼續載入後再篩選。</p>{footer}</div>}
     </MenuDialog>}
   </div>;

@@ -1,3 +1,4 @@
+import { Feedback } from '../../components/ui/feedback';
 import type { StaffRanking } from '../../../shared/rankings';
 import { api,message } from '../../features/api';
 import { DesignStaffPage,FeaturedStaff } from '../../features/staff/design-public';
@@ -6,6 +7,7 @@ import { PublicMenuPage } from "../../features/menu/pages";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import "./design-site.css";
+import { PublicExperience } from './public-experience';
 
 const asset = (name: string) => "/design/" + name + ".webp";
 const navigation = [
@@ -45,16 +47,16 @@ function RankingBoard({ entries, kind }: { entries: RankingEntry[]; kind: "guest
 function GuestRanking(){
  const [result,setResult]=useState<{month:string;entries:{rank:number;characterName:string;server:string;amount:number}[]}>(),[error,setError]=useState('');
  useEffect(()=>{const c=new AbortController();api<NonNullable<typeof result>>('/public/rankings',{signal:c.signal}).then(r=>{if(!c.signal.aborted)setResult(r);},e=>{if(!c.signal.aborted)setError(message(e));});return()=>c.abort();},[]);
- if(error)return <p role="alert">{error}</p>;
- if(!result)return <p role="status">載入本月消費榜中…</p>;
- return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({rank:r.rank,name:r.characterName,detail:r.server,value:r.amount.toLocaleString('zh-TW')}))} kind="guest"/>:<p>本月尚無可公開的有效消費。</p>}<p className="ranking-note">同額並列、名次跳號；第十名並列全列，僅計本月有效消費。資料最多快取五分鐘。</p></>;
+ if(error)return <Feedback kind="error" title="榜單暫時無法讀取">{error}</Feedback>;
+ if(!result)return <Feedback kind="loading" title="載入本月消費榜中…" />;
+ return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({rank:r.rank,name:r.characterName,detail:r.server,value:r.amount.toLocaleString('zh-TW')}))} kind="guest"/>:<Feedback kind="empty" title="本月尚無可公開的有效消費">有符合條件的消費紀錄後，會在此呈現排名。</Feedback>}<p className="ranking-note">同額並列、名次跳號；第十名並列全列，僅計本月有效消費。資料最多快取五分鐘。</p></>;
 }
 function StaffRankingBoard(){
  const [result,setResult]=useState<StaffRanking>(),[error,setError]=useState('');
  useEffect(()=>{const c=new AbortController();api<StaffRanking>('/public/rankings/staff',{signal:c.signal}).then(r=>{if(!c.signal.aborted)setResult(r);},e=>{if(!c.signal.aborted)setError(message(e));});return()=>c.abort();},[]);
- if(error)return <p role="alert">{error}</p>;
- if(!result)return <p role="status">載入本月店員熱門榜中…</p>;
- return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({id:r.staffId,rank:r.rank,name:r.nickname,detail:'',photo:r.imageId?'/api/media/'+r.imageId:undefined}))} kind="staff"/>:<p>本月尚無可公開的店員業績。</p>}<p className="ranking-note">依本月個人服務成交金額排名，僅顯示名次；同額並列，第十名並列全列。資料最多快取五分鐘。</p></>;
+ if(error)return <Feedback kind="error" title="榜單暫時無法讀取">{error}</Feedback>;
+ if(!result)return <Feedback kind="loading" title="載入本月店員熱門榜中…" />;
+ return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({id:r.staffId,rank:r.rank,name:r.nickname,detail:'',photo:r.imageId?'/api/media/'+r.imageId:undefined}))} kind="staff"/>:<Feedback kind="empty" title="本月尚無可公開的店員業績">有符合條件的業績後，會在此呈現排名。</Feedback>}<p className="ranking-note">依本月個人服務成交金額排名，僅顯示名次；同額並列，第十名並列全列。資料最多快取五分鐘。</p></>;
 }
 function Rankings() {
  const [kind,setKind]=useState<'guest'|'staff'>('guest');
@@ -66,15 +68,15 @@ export function DesignSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const title = navigation.find(([path]) => path === pathname)?.[1];
   const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="container"><DesignStaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
-  return <div className="design-site">
+  return <PublicExperience key={pathname}><div className="design-site">
     <header className="site-header"><div className="container header-inner"><Link to="/" aria-label="朧月館首頁"><img className="wordmark" src={asset("brand")} alt="朧月館" /></Link>
       <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>
       <nav id="site-nav" className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label="網站導覽">{navigation.map(([path, label]) =>
         <NavLink key={path} to={path} end onClick={() => setMenuOpen(false)}>{label}</NavLink>)}</nav>
     </div></header>
-    <main>{pathname !== "/" && <section className={"page-banner " + (pathname === "/menu" ? "tea-banner" : "")}><div className="container"><h1>{title ?? "找不到此頁"}</h1></div></section>}
+    <main tabIndex={-1}>{pathname !== "/" && <section className={"page-banner " + (pathname === "/menu" ? "tea-banner" : "")}><div className="container"><h1>{title ?? "找不到此頁"}</h1></div></section>}
       {pages[pathname] ?? <div className="container"><Link to="/">返回首頁</Link></div>}
     </main>
     <footer className="site-footer"><div className="container"><p>朧月館</p><p>測試環境・設計示意，人物、餐點與消費資料供版面預覽。</p><Link to="/staff-portal">店員專區</Link></div></footer>
-  </div>;
+  </div></PublicExperience>;
 }

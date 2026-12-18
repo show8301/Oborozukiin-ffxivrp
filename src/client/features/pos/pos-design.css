@@ -71,3 +71,19 @@
  .portal-pos .pos-item-grid button { padding:14px 10px; font-size:.85rem; min-height:100px; }
  .portal-pos .pos-check { padding:20px 16px; }
 }
+
+/* Compact the existing filters without hiding controls or changing their order. */
+@media(max-width:767px) {
+ .portal-pos .pos-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; margin-bottom:18px; }
+ .portal-pos .pos-heading > div { display:contents; }
+ .portal-pos .pos-heading .portal-eyebrow { grid-column:1 / -1; margin:0; }
+ .portal-pos .pos-heading h1 { grid-column:1; grid-row:2; font-size:1.4rem; margin:0; }
+ .portal-pos .pos-heading > div > p:last-child { grid-column:1 / -1; grid-row:3; font-size:.8rem; }
+ .portal-pos .pos-heading > button { grid-column:2; grid-row:2; min-width:0; width:auto; padding:10px 12px; margin:0; font-size:.85rem; }
+ .portal-pos .pos-list-filters { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 10px; padding:16px; margin-bottom:18px; align-items:end; }
+ .portal-pos .pos-list-filters > .schedule-choice { grid-column:1 / -1; }
+ .portal-pos .pos-list-filters > .pos-customer-filter { grid-column:1; gap:6px; min-width:0; }
+ .portal-pos .pos-list-filters > .pos-filter-search { grid-column:2; align-self:end; }
+ .portal-pos .pos-list-filters > :is(.pos-filter-other,.pos-filter-reload) { grid-column:auto; font-size:.8rem; padding-inline:10px; }
+ .portal-pos .pos-list-filters > .pos-filter-reload { min-width:0; }
+}

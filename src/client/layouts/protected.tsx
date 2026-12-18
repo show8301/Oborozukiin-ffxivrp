@@ -1,3 +1,4 @@
+import { Feedback } from '../components/ui/feedback';
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api, message, RequestError } from "../features/api";
@@ -68,8 +69,8 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     <header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : area === "payroll" ? "薪資管理" : "帳號安全"}</span>
       {session && <><span className="portal-username">{session.username}</span><button disabled={busy} onClick={() => void logout()}>登出</button></>}
     </header>
-    {problem && <p role="alert">{problem} <button onClick={() => setRevision((v) => v + 1)}>重試</button></p>}
-    {!session && !problem && <p role="status">驗證登入狀態中…</p>}
+    {problem && <Feedback kind="error">{problem} <button onClick={() => setRevision((v) => v + 1)}>重試</button></Feedback>}
+    {!session && !problem && <Feedback kind="loading" title="驗證登入狀態中…" />}
     {session && !permitted && !session.mustChangePassword && <main><h1>沒有操作權限</h1><p>此區域需要對應角色與本人綁定。</p><Link to="/">返回公開網站</Link></main>}
     {permitted && <SessionContext.Provider value={session}>
       <div className="portal-grid">
