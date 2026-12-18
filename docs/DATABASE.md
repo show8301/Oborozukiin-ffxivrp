@@ -1,5 +1,7 @@
 # D1 資料庫設計草案（非 migration）
 
+2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。
+
 ## 2026-12-18 0011 菜單圖片及店員榜（僅本機）
 
 `0011_menu_images_staff_rankings.sql`：menu_items.show_image INTEGER NOT NULL DEFAULT 1 CHECK IN(0,1)，獨立於 is_public／is_active，不改 media_objects／menu_image_slots；staff_ranking_cache(month PK,result_json,expires_at,revision) 與客人 ranking_cache 分離，各環境 D1 隔離。result_json 僅公開 DTO，沒有業績金額。重用 ranking_state，店員公開／在職／暱稱實際改變、形象照 slot 0 新增／刪除／更新 trigger 同交易提升 revision；成交／作廢沿用既有失效寫入。快取命中核對 revision，寫回 CAS 防止資格變更期間重新發布舊結果。

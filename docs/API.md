@@ -1,5 +1,7 @@
 # API 與權限草案
 
+2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。
+
 ## 2026-12-18 菜單圖片開關與店員榜：實際合約（僅本機）
 
 - 管理菜單 POST/PATCH item 新增 optional boolean `showImage`；建立省略預設 true、修改省略保留原值，管理 GET 回傳實際值及原 imageId。沿用 ADMIN、CSRF、version、圖片獨立儲存契約；關閉不發圖片上傳／刪除。公開 `/api/public/menu` 不新增必要欄位，關閉的品項 imageId=null，公開／上架／POS 資格不變。
