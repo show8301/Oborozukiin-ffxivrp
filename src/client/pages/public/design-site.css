@@ -748,11 +748,7 @@
 .design-site .list-value { font-family: Georgia,serif; font-size: 1.4rem; white-space: nowrap; }
 .design-site .list-value small { font-family: system-ui,sans-serif; font-size: .7rem; margin-left: 8px; }
 .design-site .ranking-note { margin-top: 24px; font-size: .85rem; color: #6b5d52; }
-@media (min-width: 1024px) {
-  .design-site .rank-honour.rank-1 { order: 2; }
-  .design-site .rank-honour:nth-child(2) { order: 1; }
-  .design-site .rank-honour:nth-child(3) { order: 3; }
-}
+/* Preserve API rank order on every viewport, including tied places. */
 @media (min-width: 768px) and (max-width: 1100px) {
   .design-site .person-top { padding: 85px 48px; }
   .design-site .person-photo { height: 320px; }
@@ -889,4 +885,17 @@
 .design-site .category-links a span { line-height: 1.4; transform: none; }
 @media(max-width:767px) {
   .design-site .category-links a { flex: 1 1 9rem; }
+}
+
+/* Monetary staff ranking uses the existing board, with no public revenue value. */
+.design-site .rank-honour h3,.design-site .ranking-list h3 { overflow-wrap:anywhere; min-width:0; }
+.design-site .rank-photo-empty { width:100px; height:116px; margin:14px auto 0; display:grid; place-items:center; background:#e9dfcf; color:#6b5d52; }
+.design-site .rank-list-photo { width:56px; height:56px; object-fit:cover; border-radius:50%; }
+.design-site .rank-list-empty { font-size:.75rem; color:#6b5d52; }
+.design-site .ranking-list li > div { min-width:0; }
+@media (max-width:767px) {
+  .design-site .rank-honour:has(.rank-photo-empty) { grid-template-columns:50px 68px minmax(0,1fr); padding:24px 20px; gap:0 10px; }
+  .design-site .rank-honour .rank-photo-empty { grid-column:2; grid-row:1 / span 3; width:68px; height:90px; margin:0; font-size:.75rem; }
+  .design-site .rank-honour:has(.rank-photo-empty) h3 { grid-column:3; font-size:1rem; }
+  .design-site .rank-honour:has(.rank-photo-empty) .rank-detail { grid-column:3; }
 }

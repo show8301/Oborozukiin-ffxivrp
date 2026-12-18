@@ -113,6 +113,15 @@ export async function getStaffImage(db: D1Database, bucket: R2Bucket, id: string
 
   const result = await bucket.get(asset.object_key);
   if (!result) throw new ApiError("NOT_FOUND");
+  // R2 I/O can overlap hiding/departure or avatar replacement. Do not publish a
+  // staff portrait based only on the pre-I/O public authorization snapshot.
+  if (asset.staff_id) {
+    const current = await staffMedia(db, id);
+    const canReadPrivate = actor && !actor.mustChangePassword &&
+      (actor.roles.includes("ADMIN") || (actor.roles.includes("STAFF") && actor.staffId === asset.staff_id));
+    if (!current || current.object_key !== asset.object_key || current.employment_status !== "ACTIVE" ||
+      (!current.is_public && !canReadPrivate)) throw new ApiError("NOT_FOUND");
+  }
   return new Response(result.body, { headers: { "Content-Type": "image/webp" } });
 }
 

@@ -1,3 +1,4 @@
+import type { StaffRanking } from '../../../shared/rankings';
 import { api,message } from '../../features/api';
 import { DesignStaffPage,FeaturedStaff } from '../../features/staff/design-public';
 import { NextBusinessDate } from '../../features/schedules/pages';
@@ -28,23 +29,17 @@ function About() {
     <section><h2>遊戲內地址</h2><div className="about-prose"><p>循著庭院的燈火，找到月色深處的紙門。正式伺服器、住宅區、區號與門牌將在開館資訊確認後補上，來訪前也可回到首頁查看下次營業消息。</p><p className="address-placeholder">地址待提供</p><p className="muted">環境圖片為設計示意，後續可替換為遊戲內實景。</p></div></section>
   </div>;
 }
-type RankingEntry = { rank: number; name: string; detail: string; value: string; photo?: string };
-const staffRankings: RankingEntry[] = [
-  { rank: 1, name: "角色示意 B", detail: "服務生", value: "98", photo: "staff-b" },
-  { rank: 2, name: "角色示意 A", detail: "經理", value: "86", photo: "staff-a" },
-  { rank: 3, name: "角色示意 C", detail: "指名人員", value: "72", photo: "staff-c" },
-  ...["角色示意 D", "角色示意 E", "角色示意 F", "角色示意 G", "角色示意 H", "角色示意 I", "角色示意 J"].map((name, i) => ({ rank: i + 4, name, detail: "店員資料示意", value: String(65 - i * 7) })),
-];
+type RankingEntry = { id?: string; rank: number; name: string; detail: string; value?: string; photo?: string };
 function RankingBoard({ entries, kind }: { entries: RankingEntry[]; kind: "guest" | "staff" }) {
-  const unit = kind === "guest" ? "Gil" : "人氣示意值";
+  const unit = "Gil";
   return <><ol className="ranking-featured" aria-label="前三名">
-    {entries.filter(row => row.rank <= 3).map(row => <li key={row.name} className={"rank-honour rank-" + row.rank}>
+    {entries.filter(row => row.rank <= 3).map(row => <li key={row.id ?? row.name+'＠'+row.detail} className={"rank-honour rank-" + row.rank}>
       <p className="rank-number"><span>第</span>{row.rank}<span>名</span></p>
-      {row.photo && <img src={asset(row.photo)} alt={row.name + " 的形象照"} />}
-      <h3>{row.name}</h3><p className="rank-detail">{row.detail}</p><p className="rank-value">{row.value}<small>{unit}</small></p>
+      {kind==='staff' && !row.photo && <div className="rank-photo-empty" aria-label="尚無形象照">朧月館</div>}{row.photo && <img src={row.photo} alt={row.name + " 的形象照"} />}
+      <h3>{row.name}</h3><p className="rank-detail">{row.detail}</p>{kind==='guest' && <p className="rank-value">{row.value}<small>{unit}</small></p>}
     </li>)}
   </ol><ol className="ranking-list" start={4} aria-label="第四至十名">
-    {entries.filter(row => row.rank >= 4).map(row => <li key={row.name} value={row.rank}><span className="list-rank">{String(row.rank).padStart(2, "0")}</span><div><h3>{row.name}</h3><p>{row.detail}</p></div><p className="list-value">{row.value}<small>{unit}</small></p></li>)}
+    {entries.filter(row => row.rank >= 4).map(row => <li key={row.id ?? row.name+'＠'+row.detail} value={row.rank}><span className="list-rank">{String(row.rank).padStart(2, "0")}</span><div><h3>{row.name}</h3><p>{row.detail}</p></div>{kind==='guest' ? <p className="list-value">{row.value}<small>{unit}</small></p> : row.photo ? <img className="rank-list-photo" src={row.photo} alt={row.name+" 的形象照"} loading="lazy"/> : <span className="rank-list-empty">尚無照片</span>}</li>)}
   </ol></>;
 }
 function GuestRanking(){
@@ -54,9 +49,16 @@ function GuestRanking(){
  if(!result)return <p role="status">載入本月消費榜中…</p>;
  return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({rank:r.rank,name:r.characterName,detail:r.server,value:r.amount.toLocaleString('zh-TW')}))} kind="guest"/>:<p>本月尚無可公開的有效消費。</p>}<p className="ranking-note">同額並列、名次跳號；第十名並列全列，僅計本月有效消費。資料最多快取五分鐘。</p></>;
 }
+function StaffRankingBoard(){
+ const [result,setResult]=useState<StaffRanking>(),[error,setError]=useState('');
+ useEffect(()=>{const c=new AbortController();api<StaffRanking>('/public/rankings/staff',{signal:c.signal}).then(r=>{if(!c.signal.aborted)setResult(r);},e=>{if(!c.signal.aborted)setError(message(e));});return()=>c.abort();},[]);
+ if(error)return <p role="alert">{error}</p>;
+ if(!result)return <p role="status">載入本月店員熱門榜中…</p>;
+ return <><h3>{result.month}（Asia/Taipei）</h3>{result.entries.length?<RankingBoard entries={result.entries.map(r=>({id:r.staffId,rank:r.rank,name:r.nickname,detail:'',photo:r.imageId?'/api/media/'+r.imageId:undefined}))} kind="staff"/>:<p>本月尚無可公開的店員業績。</p>}<p className="ranking-note">依本月個人服務成交金額排名，僅顯示名次；同額並列，第十名並列全列。資料最多快取五分鐘。</p></>;
+}
 function Rankings() {
  const [kind,setKind]=useState<'guest'|'staff'>('guest');
- return <div className="container ranking-content"><div className="ranking-intro"><p className="eyebrow">月下留名</p><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div><div className="ranking-tabs" role="group" aria-label="選擇排行榜"><button aria-pressed={kind==='guest'} onClick={()=>setKind('guest')}>客人消費榜</button><button aria-pressed={kind==='staff'} onClick={()=>setKind('staff')}>店員熱門榜</button></div><section aria-labelledby="ranking-title"><h2 id="ranking-title">{kind==='guest'?'客人消費榜':'店員熱門榜'}</h2>{kind==='guest'?<GuestRanking/>:<><RankingBoard entries={staffRankings} kind="staff"/><p className="ranking-note">人物與人氣值皆為設計示意；店員熱門榜統計規則仍待確認。</p></>}</section></div>;
+ return <div className="container ranking-content"><div className="ranking-intro"><p className="eyebrow">月下留名</p><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div><div className="ranking-tabs" role="group" aria-label="選擇排行榜"><button aria-pressed={kind==='guest'} onClick={()=>setKind('guest')}>客人消費榜</button><button aria-pressed={kind==='staff'} onClick={()=>setKind('staff')}>店員熱門榜</button></div><section aria-labelledby="ranking-title"><h2 id="ranking-title">{kind==='guest'?'客人消費榜':'店員熱門榜'}</h2>{kind==='guest'?<GuestRanking/>:<StaffRankingBoard/>}</section></div>;
 }
 
 export function DesignSite() {

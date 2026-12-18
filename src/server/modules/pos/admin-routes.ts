@@ -1,3 +1,4 @@
+import { staffRankings } from './staff-rankings';
 import { Hono } from 'hono';
 import type { ApiContext,AppEnv } from '../../http/api';
 import { ApiError,requireLocalPhaseTwo,sameOrigin } from '../../http/api';
@@ -20,4 +21,6 @@ export const adminCustomerRoutes=new Hono<AppEnv>();
 adminCustomerRoutes.use('*',requireLocalPhaseTwo,requireSession({role:'ADMIN'}));
 adminCustomerRoutes.get('/:id/history',async c=>c.json({data:await history(c.env.DB,idField(c.req.param('id')),offset(c))}));
 adminCustomerRoutes.patch('/:id',sameOrigin,async c=>{const b=await jsonObject(c.req.raw,['operationId','version','characterName','server','hideRanking']);const name=textField(b.characterName,'characterName',1,100).trim();if(!name)throw new ApiError('VALIDATION_FAILED','characterName');await changeCustomer(c.env.DB,c.get('actor'),idField(c.req.param('id')),idField(b.operationId),integer(b.version,'version',1),name,choice(b.server,'server',SERVERS),!!booleanField(b.hideRanking,'hideRanking'),c.get('requestId'));return c.body(null,204);});
-export const publicRankingRoutes=new Hono<AppEnv>().get('/',async c=>c.json({data:await rankings(c.env.DB)}));
+export const publicRankingRoutes=new Hono<AppEnv>()
+ .get('/staff',async c=>{if(new URL(c.req.url).search)throw new ApiError('VALIDATION_FAILED','query');return c.json({data:await staffRankings(c.env.DB)});})
+ .get('/',async c=>c.json({data:await rankings(c.env.DB)}));

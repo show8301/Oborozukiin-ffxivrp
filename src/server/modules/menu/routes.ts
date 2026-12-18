@@ -7,7 +7,7 @@ import { requireSession } from '../auth/session';
 import { managedMenu, publicMenu, saveCategory, saveItem, reorderMenu } from './service';
 const admin = requireSession({ role: 'ADMIN' });
 const categoryFields = ['name','sortOrder'];
-const itemFields = ['serviceCode','isAppointment','categoryId','name','description','unitLabel','price','sortOrder','isActive','isPublic','gameItemName','internalNote','isLimited','isRecommended'];
+const itemFields = ['showImage','serviceCode','isAppointment','categoryId','name','description','unitLabel','price','sortOrder','isActive','isPublic','gameItemName','internalNote','isLimited','isRecommended'];
 function name(value: unknown) {
   const text = textField(value,'name',1,100).trim();
   if (!text) throw new ApiError('VALIDATION_FAILED','name');
@@ -52,6 +52,7 @@ for (const method of ['post','patch'] as const) {
     const data = await saveItem(c.env.DB,c.get('actor'),id,{
       ...(body.serviceCode === undefined ? {} : {serviceCode:body.serviceCode===null?null:choice(body.serviceCode,'serviceCode',SERVICE_CODES)}),
       ...(body.isAppointment === undefined ? {} : {isAppointment: !!booleanField(body.isAppointment,'isAppointment')}),
+      ...(body.showImage === undefined ? {} : {showImage: !!booleanField(body.showImage,'showImage')}),
       categoryId: idField(body.categoryId,'categoryId'), name: name(body.name), description: textField(body.description,'description',0,4000),
       unitLabel: textField(body.unitLabel,'unitLabel',1,40).trim(),
       price: integer(body.price,'price'), sortOrder: integer(body.sortOrder,'sortOrder'),

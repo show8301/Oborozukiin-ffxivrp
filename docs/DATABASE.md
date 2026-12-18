@@ -1,5 +1,12 @@
 # D1 資料庫設計草案（非 migration）
 
+## 2026-12-18 0011 菜單圖片及店員榜（僅本機）
+
+`0011_menu_images_staff_rankings.sql`：menu_items.show_image INTEGER NOT NULL DEFAULT 1 CHECK IN(0,1)，獨立於 is_public／is_active，不改 media_objects／menu_image_slots；staff_ranking_cache(month PK,result_json,expires_at,revision) 與客人 ranking_cache 分離，各環境 D1 隔離。result_json 僅公開 DTO，沒有業績金額。重用 ranking_state，店員公開／在職／暱稱實際改變、形象照 slot 0 新增／刪除／更新 trigger 同交易提升 revision；成交／作廢沿用既有失效寫入。快取命中核對 revision，寫回 CAS 防止資格變更期間重新發布舊結果。
+
+彙總 appointment_sources 成交來源（MENU／PERSONAL、staff_id、amount），JOIN orders COMPLETED 與 completed_at 的台灣當月範圍，資格篩選先於 rank()。不讀菜單現價／名稱或薪資資料，不新增第二套業績帳。使用既有 orders_completed 與來源 order_id 複合主鍵／店員與形象照索引；無新增索引。新庫及 populated 0010 升級／原欄位保留／FK 已測，日常本機備份後套用，未遠端 migration。[實測與限制](BATCH6_MENU_RANKINGS_2026-12-18.md)。
+
+
 ## 2026-12-16 第五批本機進度
 
 第五批新增本機 `0010_attendance_payroll.sql`：相容職位、orders.minimum_charge、獨立實際出席、精確結算／來源快照、發放、原領取者債務及後場沖銷帳本。詳 [實際結構及相容性](BATCH5_PAYROLL_2026-12-16.md#實際資料模型與相容性)。下方候選薪資模型由本輪實作取代；未遠端 migration。

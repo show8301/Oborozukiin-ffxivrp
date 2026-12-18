@@ -3,7 +3,7 @@ export type CategoryRow = { id: string; name: string; sort_order: number; versio
 export type ItemRow = {
   id: string; category_id: string; name: string; description: string; price: number; unit_label: string; kind: MenuKind;
   service_code: import('../../../shared/services').ServiceCode | null; is_appointment: number; sort_order: number; is_public: number; is_active: number; game_item_name: string; internal_note: string;
-  is_limited: number; is_recommended: number; version: number; image_id: string | null;
+  show_image: number; is_limited: number; is_recommended: number; version: number; image_id: string | null;
 };
 const itemSelect = `SELECT i.*, s.media_id AS image_id FROM menu_items i LEFT JOIN menu_image_slots s ON s.menu_item_id=i.id`;
 export async function listCategories(db: D1Database) {
@@ -22,7 +22,7 @@ export function categoryDto(row: CategoryRow): MenuCategory {
 export function itemDto(row: ItemRow): MenuItem {
   return { id: row.id, categoryId: row.category_id, name: row.name, description: row.description, price: row.price,
     serviceCode: row.service_code, unitLabel: row.unit_label, isAppointment: !!row.is_appointment, kind: row.kind, unitMinutes: null, sortOrder: row.sort_order,
-    isPublic: !!row.is_public, isActive: !!row.is_active, gameItemName: row.game_item_name, internalNote: row.internal_note,
+    showImage: !!row.show_image, isPublic: !!row.is_public, isActive: !!row.is_active, gameItemName: row.game_item_name, internalNote: row.internal_note,
     isLimited: !!row.is_limited, isRecommended: !!row.is_recommended, version: row.version, imageId: row.image_id };
 }
 export function versionGuard(db: D1Database, table: 'menu_items' | 'menu_categories', id: string, version: number) {

@@ -133,3 +133,28 @@ it('returns this committed write snapshot when another administrator edits immed
   const latest = await readItem(cookie,row.id); expect(latest.name).toBe('另一位管理者'); expect(latest.version).toBe(row.version+2);
   await assertCode(await request(path+'/items/'+row.id,'PATCH',{ ...example(c.id),name:'重試不可覆蓋',version:result.version },cookie),409,'CONFLICT');
 });
+
+it('explicit image display saves independently, preserves slot/R2 and legacy updates; never affects POS eligibility',async()=>{
+  await seedUser('menu-toggle',['ADMIN']); const cookie=await signin('menu-toggle'),c=await category(cookie),row=await item(cookie,c.id);
+  expect(row.showImage).toBe(true);
+  expect((await upload(cookie,row.id,row.version)).status).toBe(201);
+  let current=await readItem(cookie,row.id); const media=current.imageId!;
+  const original=await env.DB.prepare('SELECT * FROM media_objects WHERE id=?').bind(media).first();
+  const publicItem=async()=>((await (await request('/api/public/menu')).json<{data:PublicMenu}>()).data.categories.flatMap(c=>c.items).find(i=>i.id===row.id)!);
+  expect((await publicItem()).imageId).toBe(media);
+  await assertCode(await request(path+'/items/'+row.id,'PATCH',{...example(c.id),version:current.version,showImage:'false'},cookie),400,'VALIDATION_FAILED');
+  const previous=current.version;
+  expect((await request(path+'/items/'+row.id,'PATCH',{...example(c.id),version:current.version,showImage:false},cookie)).status).toBe(200);
+  current=await readItem(cookie,row.id);expect(current).toMatchObject({showImage:false,imageId:media,isActive:true,isPublic:true,price:0});
+  expect((await publicItem()).imageId).toBeNull();
+  expect((await request('/api/media/'+media)).status).toBe(200);
+  expect((await env.DB.prepare('SELECT * FROM media_objects WHERE id=?').bind(media).first())).toEqual(original);
+  await assertCode(await request(path+'/items/'+row.id,'PATCH',{...example(c.id),version:previous,showImage:true},cookie),409,'CONFLICT');
+  // Older clients that omit the new field must preserve a saved false.
+  expect((await request(path+'/items/'+row.id,'PATCH',{...example(c.id),version:current.version},cookie)).status).toBe(200);
+  current=await readItem(cookie,row.id);expect(current.showImage).toBe(false);
+  const catalog=await (await request('/api/pos/catalog','GET',undefined,cookie)).json<{data:{items:{id:string;price:number}[]}}>();
+  expect(catalog.data.items.find(i=>i.id===row.id)?.price).toBe(0);
+  expect((await request(path+'/items/'+row.id,'PATCH',{...example(c.id),version:current.version,showImage:true},cookie)).status).toBe(200);
+  expect((await publicItem()).imageId).toBe(media);
+});

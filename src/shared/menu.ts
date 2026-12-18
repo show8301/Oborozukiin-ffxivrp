@@ -7,7 +7,7 @@ export type PublicMenuItem = {
   isLimited: boolean; isRecommended: boolean;
 };
 export type MenuItem = PublicMenuItem & {
-  sortOrder: number; isPublic: boolean; gameItemName: string; internalNote: string; version: number;
+  showImage: boolean; sortOrder: number; isPublic: boolean; gameItemName: string; internalNote: string; version: number;
 };
 export type PublicMenu = { categories: { id: string; name: string; items: PublicMenuItem[] }[] };
 export type ManagedMenu = { categories: MenuCategory[]; items: MenuItem[] };

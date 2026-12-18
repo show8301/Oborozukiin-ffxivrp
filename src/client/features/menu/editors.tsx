@@ -67,7 +67,7 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
         const row = await api<MenuItem>('/admin/menu/items' + (current.version ? '/' + current.id : ''),jsonRequest(current.version ? 'PATCH' : 'POST',{
           ...(current.version ? { version: current.version } : { id: current.id }),
           categoryId: field(form,'categoryId'), name: field(form,'name'),description: field(form,'description'),unitLabel: field(form,'unitLabel'),price: number(form,'price'),sortOrder: number(form,'sortOrder'),
-          serviceCode: field(form,'serviceCode') || null,isAppointment: form.has('isAppointment'),isActive: form.has('isActive'),isPublic: form.has('isPublic'),gameItemName: field(form,'gameItemName'),internalNote: field(form,'internalNote'),isLimited: form.has('isLimited'),isRecommended: form.has('isRecommended'),
+          showImage: form.has('showImage'),serviceCode: field(form,'serviceCode') || null,isAppointment: form.has('isAppointment'),isActive: form.has('isActive'),isPublic: form.has('isPublic'),gameItemName: field(form,'gameItemName'),internalNote: field(form,'internalNote'),isLimited: form.has('isLimited'),isRecommended: form.has('isRecommended'),
         }));
         current.version = row.version; textSaved = true;
         if (pending.current) {
@@ -91,6 +91,7 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
         <label>單價（Gil）<input name="price" type="number" required min={0} max={Number.MAX_SAFE_INTEGER} step={1} defaultValue={item?.price ?? 0} /></label>
         <label>計價單位<input name="unitLabel" required maxLength={40}  defaultValue={item?.unitLabel ?? '份'} /></label>
         <input name="sortOrder" type="hidden" value={item?.sortOrder ?? 0} />
+        <label className="checkbox-field"><input name="showImage" type="checkbox" defaultChecked={item?.showImage ?? true} />公開菜單顯示圖片</label>
         <label className="checkbox-field"><input name="isAppointment" type="checkbox" defaultChecked={item?.isAppointment} />指定店員服務（POS 必選可提供店員）</label>
         <label>服務資格對應<select name="serviceCode" defaultValue={item?.serviceCode??''}><option value="">未對應（指名品項不可點）</option>{SERVICE_CODES.map(c=><option key={c} value={c}>{serviceNames[c]}</option>)}</select></label>
         </div></section><section className="menu-editor-section"><h3>供應與公開狀態</h3><div className="menu-editor-fields">

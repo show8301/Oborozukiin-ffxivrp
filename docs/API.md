@@ -1,5 +1,15 @@
 # API 與權限草案
 
+## 2026-12-18 菜單圖片開關與店員榜：實際合約（僅本機）
+
+- 管理菜單 POST/PATCH item 新增 optional boolean `showImage`；建立省略預設 true、修改省略保留原值，管理 GET 回傳實際值及原 imageId。沿用 ADMIN、CSRF、version、圖片獨立儲存契約；關閉不發圖片上傳／刪除。公開 `/api/public/menu` 不新增必要欄位，關閉的品項 imageId=null，公開／上架／POS 資格不變。
+- `GET /api/public/rankings/staff` → `{data:{month,entries:[{staffId,nickname,imageId,rank}]}}`；只當月台灣結帳月份，不接受 query（400 VALIDATION_FAILED）。僅公開在職、正個人服務成交金額，rank() 前十及第十名全部並列；回應與快取不含金額／薪資／帳號欄位。POST 等已知不支援 method 為 405＋Allow: GET, HEAD。客人榜 URL／金額與規則不變。
+- HTTP no-store，D1 300 秒：榜別分表、month key、環境各 DB。成交／作廢及店員資格／暱稱／形象照變更提升 revision，同 statement 核對快取，冷寫回 CAS；持續競爭 409 CONFLICT，不回舊榜。兩榜頁面均無重新讀取／重試按鈕、無輪詢。
+- 店員媒體讀取在 R2 I/O 後再查公開／在職及現行插槽，阻擋途中隱藏／離職／替換的匿名照片；原 ADMIN／本人私圖規則保留。
+
+[操作、測試與負載](BATCH6_MENU_RANKINGS_2026-12-18.md)。下方「熱門榜示意／未定」屬歷史，不代表最新規則。0011 未上雲。
+
+
 ## 2026-12-16 第五批本機進度
 
 第五批新增實際 `/api/payroll` 合約及 POS optional minimumCharge，詳 [API 與權限](BATCH5_PAYROLL_2026-12-16.md#實際-api)。舊 future endpoints／公式未定 placeholder 為歷史，本輪不提供匯出或部分發薪。僅本機，尚未發布。
