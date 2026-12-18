@@ -44,6 +44,7 @@ export function PublicExperience({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Set<symbol>>(() => new Set());
   const [started, setStarted] = useState(false), [visible, setVisible] = useState(true);
   const [bypassed, setBypassed] = useState(false), [revealed, setRevealed] = useState(false);
+  const [minimumElapsed, setMinimumElapsed] = useState(false);
   const content = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const register = useCallback((token: symbol) => {
@@ -74,12 +75,20 @@ export function PublicExperience({ children }: { children: ReactNode }) {
   const busy = !started || pending.size > 0;
   const shown = !bypassed && (busy || visible);
   useEffect(() => {
+    if (!shown || reduced) { setMinimumElapsed(true); return; }
+    setMinimumElapsed(false);
+    // Count from presentation, alongside real loading, rather than after it.
+    const timer = window.setTimeout(() => setMinimumElapsed(true), initial && !revealed ? 1800 : 800);
+    return () => window.clearTimeout(timer);
+  }, [shown, reduced, initial, revealed]);
+  useEffect(() => {
     if (busy) { setVisible(true); return; }
+    if (!minimumElapsed) return;
     const finish = () => { setVisible(false); setRevealed(true); };
     if (reduced) { finish(); return; }
     const timer = window.setTimeout(finish, 180);
     return () => window.clearTimeout(timer);
-  }, [busy, reduced]);
+  }, [busy, reduced, minimumElapsed]);
   useLayoutEffect(() => {
     if (!shown) return;
     const overflow = document.body.style.overflow;
@@ -113,6 +122,6 @@ export function PublicExperience({ children }: { children: ReactNode }) {
   }, [reduced]);
   return <PublicPendingContext.Provider value={register}>
     <div ref={content} inert={shown} aria-hidden={shown || undefined} className={'public-experience-content'+(shown?' is-loading':'')}>{children}</div>
-    {shown && <PublicLoadingScreen initial={initial && !revealed} leaving={!busy} reduced={reduced} onContinue={() => { setBypassed(true); setRevealed(true); }} />}
+    {shown && <PublicLoadingScreen initial={initial && !revealed} leaving={!busy && minimumElapsed} reduced={reduced} onContinue={() => { setBypassed(true); setRevealed(true); }} />}
   </PublicPendingContext.Provider>;
 }
