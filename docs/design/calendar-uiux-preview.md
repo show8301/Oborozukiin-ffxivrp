@@ -38,3 +38,10 @@
 ## 本輪 Staging 發布
 
 本機基準 `040fa8d`，本輪僅提交四份 UI 程式／樣式、三案 UI 測試及本文件；保留其他對話的工作樹修改。本機帳號 STAFF 綁定是本機資料，不納入發布，不改遠端帳號。依最新 AGENTS，沿用已通過的局部預覽與三案測試，不重跑本機全套 CI；由既有 dev 自動 Cloudflare Builds 執行 ci:check 與 Staging 部署。未授權 main／Production，無 migration。
+
+### Staging 工程抽查結果
+
+- UI 功能提交 `c8e86ce` 已推送 dev。Cloudflare Builds [a6af3faa](https://dash.cloudflare.com/e67ccc61225ef1da4ab08ee258e099ac/workers/services/view/oborozuki-staging/production/builds/a6af3faa-28ff-479f-a1c2-b474dceb1e1d) 的 `npm ci && npm run ci:check` 及 `deploy:staging` 成功；Worker `17f5dd30-1eba-4c1e-915c-53ae98ca29c4`，2026-12-19 15:59（台灣時間）。
+- 實際 Staging 入口載入新版 `index-BzLxN9GC.js`／`index-DNbVuBJe.css`。沿用既有驗收帳號及登入，查看管理／本人月曆與日期 dialog，管理端有營業切換，本人端只有本人意願；未來場次本人控制可用。桌面及 390px 手機日期清單／dialog 無整頁橫向溢出，Escape 可關閉。
+- 新增帳號 dialog 的密碼分區、重新產生、真實剪貼簿複製成功，關閉視窗；沒有建立帳號，沒有提交出勤、切換營業或其他業務寫入，沒有產生待清理的業務測試資料。既有出勤回覆仍可顯示。
+- 成功建立後鎖定、衝突回饋、連點鎖定及歷史資料等本輪使用前述三案本機合成測試，不在 Staging 重複建立帳號／回覆驗證。未新增遠端帳號綁定或 migration，未測雲端 CPU、真機／原生 Safari，未發布 main／Production。等待使用者 Staging 人工驗收。
