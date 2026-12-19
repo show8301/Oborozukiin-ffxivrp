@@ -106,7 +106,7 @@ test("creates staff/account, requires password change, updates self, resets, dis
       uploads.push({ type: request.headers()["content-type"] });
     }
   });
-  await worker.getByLabel("選擇形象照", { exact: true }).setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: png });
+  await worker.getByLabel("選擇形象照", { exact: true }).setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: png });await worker.getByRole('button',{name:'完成圖片編輯',exact:true}).click();
   await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
   expect(uploads).toHaveLength(0);
   await worker.getByRole("button", {name:"儲存圖片",exact:true}).click();
@@ -116,7 +116,7 @@ test("creates staff/account, requires password change, updates self, resets, dis
   // A broken encoder must not silently upload the original source.
   await worker.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await worker.getByLabel("選擇形象照", { exact: true }).setInputFiles({ name: "synthetic.png", mimeType: "image/png", buffer: png });
-  await expect(worker.getByRole("alert")).toContainText("瀏覽器無法處理圖片");
+  await expect(worker.getByRole("alert")).toContainText("無法建立圖片預覽");
   expect(uploads).toHaveLength(1);
   await worker.reload();
   const assetUrl = await worker.getByAltText("目前的形象照").getAttribute("src");
@@ -222,7 +222,7 @@ test("keeps selection local, discards stale encodes, caps pending photos and ret
   await avatar.setInputFiles(file);
   await expect.poll(()=>worker.evaluate(()=>!!(window as Window & {releaseImage?:()=>void}).releaseImage)).toBe(true);
   await expect(worker.getByRole("button",{name:"儲存圖片",exact:true})).toBeDisabled();
-  await avatar.setInputFiles({...file,name:"newer.png"});
+  await avatar.setInputFiles({...file,name:"newer.png"});await worker.getByRole('button',{name:'完成圖片編輯',exact:true}).click();
   await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
   await worker.evaluate(()=>(window as Window & {releaseImage?:()=>void}).releaseImage?.());
   await expect(worker.getByAltText("待儲存形象照")).toHaveCount(1);
@@ -231,7 +231,7 @@ test("keeps selection local, discards stale encodes, caps pending photos and ret
   expect(await worker.evaluate(()=>(window as Window & {imageURLs?:Set<string>}).imageURLs?.size)).toBe(0);
   const photo=worker.getByLabel(/^新增相簿照片/);
   for(let i=0;i<5;i++){
-    await photo.setInputFiles({...file,name:`pending-${i}.png`});
+    await photo.setInputFiles({...file,name:`pending-${i}.png`});await worker.getByRole('button',{name:'完成圖片編輯',exact:true}).click();
     await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(i+1);
   }
   await expect(photo).toBeDisabled();expect(uploads).toHaveLength(0);
@@ -244,7 +244,7 @@ test("keeps selection local, discards stale encodes, caps pending photos and ret
     else await route.continue();
   });
   for(let i=0;i<2;i++){
-    await photo.setInputFiles(file);await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(i+1);
+    await photo.setInputFiles(file);await worker.getByRole('button',{name:'完成圖片編輯',exact:true}).click();await expect(worker.getByAltText(/^待儲存相簿照片/)).toHaveCount(i+1);
   }
   await worker.getByRole("button",{name:"儲存圖片",exact:true}).click();
   await expect(worker.getByRole("alert")).toContainText("已儲存 1 張");
@@ -260,7 +260,7 @@ test("keeps selection local, discards stale encodes, caps pending photos and ret
   await worker.route("**/api/staff-portal/avatar",async route=>{
     if(lost){lost=false;await route.fetch();await route.abort("failed");}else await route.continue();
   });
-  await avatar.setInputFiles(file);await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
+  await avatar.setInputFiles(file);await worker.getByRole('button',{name:'完成圖片編輯',exact:true}).click();await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
   await worker.getByRole("button",{name:"儲存圖片",exact:true}).click();
   await expect(worker.getByRole("alert")).toContainText("待確認或儲存");
   const before=await (await worker.request.get("/api/staff-portal/profile")).json() as {data:{avatarId:string}};
@@ -269,7 +269,7 @@ test("keeps selection local, discards stale encodes, caps pending photos and ret
   const after=await (await worker.request.get("/api/staff-portal/profile")).json() as {data:{avatarId:string}};
   expect(after.data.avatarId).toBe(before.data.avatarId);
   expect(uploads[3]?.key).toBe(uploads[4]?.key);
-  await avatar.setInputFiles(file);await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
+  await avatar.setInputFiles(file);await worker.getByRole('button',{name:'完成圖片編輯',exact:true}).click();await expect(worker.getByAltText("待儲存形象照")).toBeVisible();
   const count=uploads.length;
   await worker.goto("/about");
   expect(uploads).toHaveLength(count);

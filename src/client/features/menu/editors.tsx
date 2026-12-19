@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { MenuCategory, MenuItem } from '../../../shared/menu';
 import { IMAGE_TYPES } from '../../../shared/image-policy';
 import { api, jsonRequest, message } from '../api';
-import { prepareImage, ImagePreparationError } from '../staff/prepare-image';
+import { ImagePreparationError } from '../staff/prepare-image';
+import { useImageEditor } from "../media/use-image-editor";
 const field = (data: FormData,name: string) => String(data.get(name) ?? '');
 const number = (data: FormData,name: string) => Number(field(data,name));
 const mediaUrl = (id: string) => '/api/media/' + id;
@@ -31,6 +32,7 @@ export function CategoryEditor({ category,saved,onBusy }: { category?: MenuCateg
 
 type Pending = { blob: Blob; url: string; key: string };
 export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; categories: MenuCategory[]; onBusy: (value: boolean) => void; saved: (id: string) => Promise<void> }) {
+  const { edit, editor } = useImageEditor();
   const identity = useRef({ id: item?.id ?? crypto.randomUUID(), version: item?.version });
   const pending = useRef<Pending | null>(null);
   const processing = useRef<AbortController | null>(null);
@@ -48,14 +50,14 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
     processing.current?.abort(); const c = new AbortController(); processing.current = c;
     setPreparing(true); setError(''); setStatus('');
     try {
-      const blob = await prepareImage(file,undefined,{ signal: c.signal });
-      if (c.signal.aborted || !mounted.current) return;
-      discard(); const next = { blob,url: URL.createObjectURL(blob),key: crypto.randomUUID() };
+      const blob = await edit(file,c.signal);
+      if (!blob || c.signal.aborted || !mounted.current) return;
+      const next = { blob,url: URL.createObjectURL(blob),key: crypto.randomUUID() }; discard();
       pending.current = next; setPreview(next); setRemove(false); setStatus('圖片已在本機處理，尚未上傳。');
     } catch (e) { if (!c.signal.aborted && mounted.current) setError(e instanceof ImagePreparationError ? e.message : message(e)); }
     finally { if (processing.current === c && mounted.current) { processing.current = null; setPreparing(false); } }
   }
-  return <section className="portal-card"><h2>{item ? '編輯商品：' + item.name : '新增商品／服務'}</h2>
+  return <section className="portal-card">{editor}<h2>{item ? '編輯商品：' + item.name : '新增商品／服務'}</h2>
     <form className="staff-form" onSubmit={async e => {
       e.preventDefault(); if (locked.current || preparing) return;
       const form = new FormData(e.currentTarget);

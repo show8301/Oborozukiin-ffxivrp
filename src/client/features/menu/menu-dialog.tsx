@@ -42,7 +42,10 @@ export function MenuDialog({ title,busy,close,children,hasUnsavedChanges,classNa
       if (!first) { event.preventDefault(); node.focus(); }
       else if (event.shiftKey && (document.activeElement === first || document.activeElement === node)) { event.preventDefault(); last!.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    }} onCancel={e => { e.preventDefault(); requestClose(); }}
+    }} onCancel={e => {
+      // React also bubbles cancel to a parent dialog; Escape closes only this layer.
+      e.stopPropagation(); e.preventDefault(); requestClose();
+    }}
     onChangeCapture={() => { if(hasUnsavedChanges===undefined)dirty.current = true; }} onInputCapture={() => { if(hasUnsavedChanges===undefined)dirty.current = true; }}>
     <header className="menu-dialog-header"><h2 id={titleId}>{title}</h2><button type="button" disabled={busy} onClick={requestClose}>取消／關閉</button></header>
     <div className="menu-dialog-body">{children}</div>

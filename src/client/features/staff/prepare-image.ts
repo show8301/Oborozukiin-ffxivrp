@@ -3,6 +3,7 @@ import {
   IMAGE_EDGE, WEBP_QUALITIES, IMAGE_MAX_SIZES, IMAGE_SCALE_STEP,
 } from "../../../shared/image-policy";
 import { sourceImageDimensions, SourceImageError } from "../../../shared/source-image";
+import { validEdit, rotatedBounds, type ImageEdit } from "../media/geometry";
 import { validateWebp } from "../../../shared/webp";
 
 export class ImagePreparationError extends Error {}
@@ -35,26 +36,18 @@ async function removeCanvasMetadata(blob: Blob) {
 }
 
 export async function prepareImage(file: File, longEdge = IMAGE_EDGE,
-  options: { signal?: AbortSignal; onAttempt?: (attempt: EncodeAttempt) => void } = {}): Promise<Blob> {
+  options: { signal?: AbortSignal; onAttempt?: (attempt: EncodeAttempt) => void; edit?: ImageEdit } = {}): Promise<Blob> {
   const { signal, onAttempt } = options;
   const check = () => signal?.throwIfAborted();
   check();
-  const type = IMAGE_TYPES.find(type => type === file.type);
-  if (!type || file.size === 0 || file.size > SOURCE_IMAGE_BYTES || longEdge !== IMAGE_EDGE) {
-    throw new ImagePreparationError("請選擇 20 MB 以下的 JPEG、PNG 或 WebP 圖片。");
-  }
-  try {
-    sourceImageDimensions(new Uint8Array(await file.arrayBuffer()), type);
-  } catch (error) {
-    throw new ImagePreparationError(error instanceof SourceImageError && error.code === "PAYLOAD_TOO_LARGE"
-      ? "圖片超過 24 MP 或單邊 8192 px。" : "圖片檔案格式異常，請更換圖片。");
-  }
-  check();
-  let image: ImageBitmap;
-  try { image = await createImageBitmap(file, { imageOrientation: "from-image" }); }
-  catch { throw new ImagePreparationError("無法解碼圖片，請更換圖片或瀏覽器。"); }
+  if (longEdge !== IMAGE_EDGE) throw new ImagePreparationError("圖片長邊設定不符規格。");
+  const image = await decodeSourceImage(file, signal);
   const canvas = document.createElement("canvas");
   let fallback = false;
+  const edit = options.edit;
+  const basisWidth = edit?.basisWidth ?? image.width, basisHeight = edit?.basisHeight ?? image.height;
+  const sourceScale = Math.min(image.width / basisWidth, image.height / basisHeight);
+  const width = edit ? edit.width * sourceScale : image.width, height = edit ? edit.height * sourceScale : image.height;
   try {
     check();
     if (!image.width || !image.height || Math.max(image.width, image.height) > SOURCE_IMAGE_EDGE || image.width * image.height > SOURCE_IMAGE_PIXELS) {
@@ -62,12 +55,20 @@ export async function prepareImage(file: File, longEdge = IMAGE_EDGE,
     }
     const context = canvas.getContext("2d");
     if (!context) throw new ImagePreparationError("瀏覽器無法處理圖片，請更換瀏覽器後再試。");
-    let edge = Math.min(longEdge, Math.max(image.width, image.height));
+    let edge = Math.min(longEdge, Math.max(width, height));
     for (let step = 0; step < IMAGE_MAX_SIZES; step++) {
-      const ratio = Math.min(1, edge / Math.max(image.width, image.height));
-      canvas.width = Math.max(1, Math.round(image.width * ratio));
-      canvas.height = Math.max(1, Math.round(image.height * ratio));
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const ratio = Math.min(1, edge / Math.max(width, height));
+      canvas.width = Math.max(1, (edit ? Math.floor : Math.round)(width * ratio));
+      canvas.height = Math.max(1, (edit ? Math.floor : Math.round)(height * ratio));
+      if (edit) {
+        if (!validEdit(basisWidth, basisHeight, edit)) throw new ImagePreparationError('裁切框超出有效圖片範圍，請縮小或移動裁切框。');
+        const a = edit.angle * Math.PI / 180;
+        const bounds = rotatedBounds(basisWidth, basisHeight, edit.angle);
+        context.setTransform(canvas.width / edit.width, 0, 0, canvas.height / edit.height, 0, 0);
+        context.translate(bounds.width / 2 - edit.left, bounds.height / 2 - edit.top);
+        context.rotate(a); context.translate(-basisWidth / 2, -basisHeight / 2);
+        context.drawImage(image, 0, 0, basisWidth, basisHeight); context.setTransform(1,0,0,1,0,0);
+      } else context.drawImage(image, 0, 0, canvas.width, canvas.height);
       for (const quality of WEBP_QUALITIES) {
         check();
         let encoded: Blob | null = null;
@@ -101,4 +102,26 @@ export async function prepareImage(file: File, longEdge = IMAGE_EDGE,
     }
     throw new ImagePreparationError("圖片在壓縮與縮尺寸後仍超過 1.5 MiB，請更換圖片。");
   } finally { image.close(); canvas.width = 0; canvas.height = 0; }
+}
+
+export async function decodeSourceImage(file: File, signal?: AbortSignal): Promise<ImageBitmap> {
+  signal?.throwIfAborted();
+  const type = IMAGE_TYPES.find(type => type === file.type);
+  if (!type || file.size === 0 || file.size > SOURCE_IMAGE_BYTES) {
+    throw new ImagePreparationError("請選擇 20 MB 以下的 JPEG、PNG 或 WebP 圖片。");
+  }
+  try {
+    sourceImageDimensions(new Uint8Array(await file.arrayBuffer()), type);
+  } catch (error) {
+    throw new ImagePreparationError(error instanceof SourceImageError && error.code === "PAYLOAD_TOO_LARGE"
+      ? "圖片超過 24 MP 或單邊 8192 px。" : "圖片檔案格式異常，請更換圖片。");
+  }
+  signal?.throwIfAborted();
+  let image: ImageBitmap;
+  try { image = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch { throw new ImagePreparationError("無法解碼圖片，請更換圖片或瀏覽器。"); }
+  if (signal?.aborted || !image.width || !image.height || Math.max(image.width, image.height) > SOURCE_IMAGE_EDGE || image.width * image.height > SOURCE_IMAGE_PIXELS) {
+    image.close(); signal?.throwIfAborted(); throw new ImagePreparationError('圖片超過 24 MP 或單邊 8192 px。');
+  }
+  return image;
 }

@@ -5,11 +5,14 @@ import { IMAGE_TYPES } from "../../../shared/image-policy";
 import { api, message } from "../api";
 import { imageUrl } from "./public-pages";
 import type { Profile } from "./public-pages";
-import { ImagePreparationError, prepareImage } from "./prepare-image";
+import { ImagePreparationError } from "./prepare-image";
+
+import { useImageEditor } from "../media/use-image-editor";
 
 type PendingImage = { id: string; avatar: boolean; blob: Blob; url: string };
 
 export function StaffImages({ profile, base, reload, onBusy, onDirty }: { profile: Profile; base: string; reload: () => Promise<void>; onBusy?:(busy:boolean)=>void; onDirty?:(dirty:boolean)=>void }) {
+  const { edit, editor } = useImageEditor();
   const locked = useRef(false);
   const mounted = useRef(true);
   const preparing = useRef<AbortController | undefined>(undefined);
@@ -43,13 +46,13 @@ export function StaffImages({ profile, base, reload, onBusy, onDirty }: { profil
     setProcessing(true); onDirty?.(true); setError(""); setStatus("");
     void (async () => {
       try {
-        const blob = await prepareImage(file, undefined, { signal: controller.signal });
-        if (controller.signal.aborted || !mounted.current) return;
+        const blob = await edit(file, controller.signal);
+        if (!blob || controller.signal.aborted || !mounted.current) return;
         if (!avatar && currentProfile.current.photoIds.length + queue.current.filter(item => !item.avatar).length >= 5) {
           throw new ImagePreparationError("相簿含待儲存照片最多五張。");
         }
-        if (avatar) for (const item of queue.current.filter(item => item.avatar)) discard(item.id);
         const item = { id: crypto.randomUUID(), avatar, blob, url: URL.createObjectURL(blob) };
+        if (avatar) for (const old of queue.current.filter(item => item.avatar)) discard(old.id);
         update([...queue.current, item]);
         setStatus("圖片已在本機處理，尚未上傳。請按儲存圖片。");
       } catch (error) {
@@ -93,10 +96,10 @@ export function StaffImages({ profile, base, reload, onBusy, onDirty }: { profil
     finally { locked.current = false; if (mounted.current) setBusy(false); onBusy?.(false); }
   }
   const galleryCount = profile.photoIds.length + pending.filter(item => !item.avatar).length;
-  return <section className="staff-form"><h2>形象照與相簿</h2>
+  return <section className="staff-form">{editor}<h2>形象照與相簿</h2>
     {error && <Feedback kind="error">{error}</Feedback>}{status && <Feedback kind="success">{status}</Feedback>}
     {processing && <Feedback kind="loading" title="正在本機壓縮圖片…" />}
-    <p>選圖僅在本機預覽；按儲存圖片後才上傳。每張最多 1.5 MiB。</p>
+    <p>選圖僅在本機預覽；按儲存圖片後才上傳。</p>
     {profile.avatarId && <div><img className="staff-avatar" src={imageUrl(profile.avatarId)} alt="目前的形象照" /><button className="portal-danger" disabled={busy || processing} onClick={() => void remove()}>撤下形象照</button></div>}
     <label>選擇形象照<input type="file" accept={IMAGE_TYPES.join(",")} disabled={busy} onChange={(e) => select(e, true)} /></label>
     <ul className="staff-grid">{profile.photoIds.map((id, index) => <li key={id}><img src={imageUrl(id)} alt={"相簿照片 " + (index + 1)} /><button className="portal-danger" disabled={busy || processing} onClick={() => void remove(id)}>撤下相簿照片 {index + 1}</button></li>)}</ul>

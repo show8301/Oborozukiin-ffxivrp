@@ -9,7 +9,7 @@ test('image switch saves explicitly without media writes; real staff rankings, t
  expect((await page.request.post('/api/admin/menu/items',{headers,data:{id:menuId,categoryId:'00000000-0000-4000-8000-000000000002',name,price:17,unitLabel:'杯',isAppointment:false,isActive:true,isPublic:true,sortOrder:0,description:'合成圖片顯示',gameItemName:'',internalNote:'',isLimited:false,isRecommended:false}})).status()).toBe(201);
  await page.goto('/admin/menu?item='+menuId);let d=page.getByRole('dialog');await expect(d.getByLabel('公開菜單顯示圖片',{exact:true})).toBeChecked();
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=100;c.height=80;c.getContext('2d')!.fillRect(0,0,100,80);return c.toDataURL().split(',')[1]!;});
- await d.getByLabel('選擇商品圖片',{exact:true}).setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await expect(d.getByAltText('待儲存商品圖片')).toBeVisible();await d.getByRole('button',{name:'儲存商品',exact:true}).click();await expect(d).toHaveCount(0);
+ await d.getByLabel('選擇商品圖片',{exact:true}).setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.getByRole('button',{name:'完成圖片編輯',exact:true}).click();await expect(d.getByAltText('待儲存商品圖片')).toBeVisible();await d.getByRole('button',{name:'儲存商品',exact:true}).click();await expect(d).toHaveCount(0);
  const readItem=async()=>((await(await page.request.get('/api/admin/menu')).json()).data as ManagedMenu).items.find(i=>i.id===menuId) as MenuItem;
  const old=await readItem();expect(old.imageId).toBeTruthy();
  let mediaWrites=0,itemWrites=0;page.on('request',r=>{if(r.url().includes('/api/admin/menu/items')&&r.method()!=='GET'){if(r.url().endsWith('/image'))mediaWrites++;else itemWrites++;}});

@@ -53,7 +53,7 @@ test('native encoder stays lazy; saved WebP is accepted by backend and reloads',
     return (await new Promise<Blob | null>(resolve => canvas.toBlob(resolve,'image/webp')))?.type === 'image/webp';
   });
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('選擇商品圖片', { exact: true }).setInputFiles(file);
+  await dialog.getByLabel('選擇商品圖片', { exact: true }).setInputFiles(file);await page.getByRole('button',{name:'完成圖片編輯',exact:true}).click();
   await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
   expect(codecs).toBe(native ? 0 : 1);
   await dialog.getByRole('button', { name: '儲存商品', exact: true }).click();
@@ -79,7 +79,7 @@ test('unsupported Canvas uses local WASM; explicit save, cancel and failure pres
   });
   const { id,file } = await openItem(page, baseURL!);
   const dialog = page.getByRole('dialog'), select = dialog.getByLabel('選擇商品圖片', { exact: true });
-  await select.setInputFiles(file);
+  await select.setInputFiles(file);await page.getByRole('button',{name:'完成圖片編輯',exact:true}).click();
   await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
   expect(writes).toBe(0); expect(codecOrigins).toEqual([baseURL]);
   await dialog.getByRole('button', { name: '儲存商品', exact: true }).click();
@@ -90,12 +90,12 @@ test('unsupported Canvas uses local WASM; explicit save, cancel and failure pres
   expect(media.status()).toBe(200); expect(media.headers()['content-type']).toBe('image/webp');
   expect((await media.body()).subarray(8,12).toString()).toBe('WEBP');
   await page.goto('/admin/menu?item=' + id);
-  await select.setInputFiles(file); await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
+  await select.setInputFiles(file);await page.getByRole('button',{name:'完成圖片編輯',exact:true}).click(); await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
   page.once('dialog', d => d.accept());
   await dialog.getByRole('button', { name: '取消／關閉', exact: true }).click();
   expect(writes).toBe(1); expect((await read()).imageId).toBe(old.imageId);
   await page.goto('/admin/menu?item=' + id);
-  await select.setInputFiles(file); await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
+  await select.setInputFiles(file);await page.getByRole('button',{name:'完成圖片編輯',exact:true}).click(); await expect(dialog.getByAltText('待儲存商品圖片')).toBeVisible();
   await page.route('**/api/admin/menu/items/*/image', route => route.fulfill({ status: 503,
     json: { error: { code: 'SERVICE_UNAVAILABLE', message: '合成上傳失敗' } } }));
   await dialog.getByRole('button', { name: '儲存商品', exact: true }).click();
@@ -114,7 +114,8 @@ test('unsupported Canvas uses local WASM; explicit save, cancel and failure pres
 
 test('fallback codec download failure keeps the editor input and does not upload', async ({ page, baseURL }) => {
   await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.toBlob = function(callback) { callback(null); };
+    const native=HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function(callback,type,quality) { if(type==='image/webp')callback(null);else native.call(this,callback,type,quality); };
   });
   let writes = 0;
   page.on('request', request => { if (request.url().endsWith('/image') && request.method() !== 'GET') writes++; });
@@ -122,8 +123,9 @@ test('fallback codec download failure keeps the editor input and does not upload
   await page.route('**/*.wasm', route => route.abort());
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('簡介', { exact: true }).fill('合成未儲存文字');
-  await dialog.getByLabel('選擇商品圖片', { exact: true }).setInputFiles(file);
-  await expect(dialog.getByRole('alert')).toContainText('圖片壓縮失敗');
+  await dialog.getByLabel('選擇商品圖片', { exact: true }).setInputFiles(file);await page.getByRole('button',{name:'完成圖片編輯',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'編輯圖片',exact:true}).getByRole('alert')).toContainText('圖片壓縮失敗');
+  await page.getByRole('button',{name:'取消圖片編輯',exact:true}).click();
   await expect(dialog.getByLabel('簡介', { exact: true })).toHaveValue('合成未儲存文字');
   expect(writes).toBe(0);
 });
