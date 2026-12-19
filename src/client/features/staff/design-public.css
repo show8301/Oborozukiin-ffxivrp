@@ -65,3 +65,5 @@
  .design-site .staff-profile .person-copy h2 { font-size:1.55rem; }
  .design-site .featured-person > .photo-empty { flex-basis:88px; padding:20px 8px; }
 }
+
+.design-site .person-keywords > span { color:var(--plum); font-weight:600; }

@@ -8,6 +8,7 @@ import type { Availability,BusinessTime,Schedule,ScheduleEvent,ScheduleList } fr
 import type { CalendarMonth,CalendarDay } from '../../../shared/calendar';
 import { MenuDialog } from '../menu/menu-dialog';
 import './schedules.css';
+import { publicBusinessTime } from './public-business-time';
 const positionNames:Record<string,string> = POSITION_NAMES;
 const weekdays=['日','一','二','三','四','五','六'];
 function weekday(date:string){return weekdays[new Date(date+'T00:00:00Z').getUTCDay()];}
@@ -16,7 +17,8 @@ export function NextBusinessDate() {
   useEffect(()=>{const controller=new AbortController();void api<BusinessTime|null>('/public/next-business-date',{signal:controller.signal}).then(value=>{setData(value);setState('ready');}).catch(()=>{if(!controller.signal.aborted)setState('error');});return()=>controller.abort();},[]);
   if(state==='loading')return <Feedback kind="loading" title="營業日期讀取中…" compact />;
   if(state==='error')return <Feedback kind="error" title="暫時無法讀取營業日期" compact>請稍後重整。</Feedback>;
-  return <p>{data?`${taipeiTime(data.startsAt)} ～ ${taipeiTime(data.endsAt)}（台灣時間）`:'營業日期籌備中'}</p>;
+  const [date,hours] = data?publicBusinessTime(data.startsAt,data.endsAt).split(' '):[];
+  return <p className="next-business-date">{data?<><span>{date}</span>{' '}<span>{hours}</span></>:'營業日期籌備中'}</p>;
 }
 function eventDescription(event:ScheduleEvent,staff:ScheduleList['staff']) {
   const detail=event.detail;
