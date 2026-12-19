@@ -2,7 +2,7 @@
 
 ## 圖片編輯接續任務（MEDIA-01～MEDIA-03）
 
-狀態：共用圖片編輯已於本機實作及聚焦驗證，本輪已授權與 UIUX 一起提交 dev／Staging，CI 及定向驗證見 [發布紀錄](IMAGE_EDITOR_STAGING.md)，實體 Safari 與觸控仍待驗。選型、測試範圍與記憶體限制見 [MEDIA 本機交付](MEDIA.md#本機交付與驗證)。使用者回報公開頁 UIUX 已上 Staging 並人工驗收，本任務須保留其成果；此回報不代表圖片編輯已驗收，也不等於授權合 main。
+狀態：共用圖片編輯已於本機實作及聚焦驗證，已與 UIUX 一起提交 dev／Staging，雲端 CI、自動部署及定向工程驗證通過，待人工驗收，詳見 [發布紀錄](IMAGE_EDITOR_STAGING.md)，實體 Safari 與觸控仍待驗。選型、測試範圍與記憶體限制見 [MEDIA 本機交付](MEDIA.md#本機交付與驗證)。使用者回報公開頁 UIUX 已上 Staging 並人工驗收，本任務須保留其成果；此回報不代表圖片編輯已驗收，也不等於授權合 main。
 
 1. 從店員／相簿 `features/staff/images.tsx`、菜單 `features/menu/editors.tsx` 及共用 `prepare-image.ts` 追查現有入口與測試，保留既有工作樹。先用最小原型驗證候選套件可同時支援 −180°～180° 任意旋轉、可拖四邊／四角的自由比例裁切與縮放，核對 React 19、授權、依賴與載入成本；套件選擇仍屬工程評估。
 2. 建立共用本機編輯器與依原圖參數輸出的處理介面，沿用 WebP／Safari fallback，避免有損中間檔與超大旋轉畫布；整合本人／管理者的三類選圖入口。重用既有 pending、取消、重試、預覽及儲存流程，不改後端權限／API／資料與圖片政策。
