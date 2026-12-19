@@ -56,7 +56,6 @@ export function ItemEditor({ item,categories,saved,onBusy }: { item?: MenuItem; 
     finally { if (processing.current === c && mounted.current) { processing.current = null; setPreparing(false); } }
   }
   return <section className="portal-card"><h2>{item ? '編輯商品：' + item.name : '新增商品／服務'}</h2>
-    {item?.serviceCode?.startsWith('RP_') && <p>指名服務：同級別全員同價，依設定單位計價，約 20 分鐘僅為 RP 說明。本頁不執行計時或結帳。</p>}
     <form className="staff-form" onSubmit={async e => {
       e.preventDefault(); if (locked.current || preparing) return;
       const form = new FormData(e.currentTarget);

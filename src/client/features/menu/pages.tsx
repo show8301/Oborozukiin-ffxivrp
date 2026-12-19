@@ -30,7 +30,6 @@ export function PublicMenuItemCard({item}:{item:PublicMenuItem}){
         <div className="menu-item-copy"><h3>{item.name} {item.isLimited && <small className="menu-label">限定</small>} {item.isRecommended && <small className="menu-label">推薦</small>}</h3>
           <p className="price"><span className="menu-price-amount">{item.price.toLocaleString()} <small>Gil</small></span><span className="menu-price-unit">{'／' + item.unitLabel}</span></p>
           {!item.isActive && <p className="menu-label">暫停供應</p>}<p>{item.description}</p>
-          {item.serviceCode?.startsWith('RP_') && <p>RP 約 20 分鐘僅為說明，依菜單設定單位計價。</p>}
         </div>
       </article>);
 }

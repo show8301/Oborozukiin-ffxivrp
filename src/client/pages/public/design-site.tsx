@@ -77,6 +77,6 @@ export function DesignSite() {
     <main tabIndex={-1}>{pathname !== "/" && <section className={"page-banner " + (pathname === "/menu" ? "tea-banner" : "")}><div className="container"><h1>{title ?? "找不到此頁"}</h1></div></section>}
       {pages[pathname] ?? <div className="container"><Link to="/">返回首頁</Link></div>}
     </main>
-    <footer className="site-footer"><div className="container"><p>朧月館</p><p>測試環境・設計示意，人物、餐點與消費資料供版面預覽。</p><Link to="/staff-portal">店員專區</Link></div></footer>
+    <footer className="site-footer"><div className="container"><p>朧月館</p><Link to="/staff-portal">店員專區</Link></div></footer>
   </div></PublicExperience>;
 }
