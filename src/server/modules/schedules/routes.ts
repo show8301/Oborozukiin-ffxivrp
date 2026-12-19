@@ -1,10 +1,10 @@
+import { calendarMonth,calendarChange,nextBusiness } from './calendar';
 import { Hono } from 'hono';
 import { ApiError, requireLocalPhaseTwo, sameOrigin } from '../../http/api';
 import type { AppEnv } from '../../http/api';
-import { choice,idField,integer,jsonObject,textField } from '../../http/validation';
+import { booleanField,choice,idField,integer,jsonObject,textField } from '../../http/validation';
 import { requireSession } from '../auth/session';
 import { AVAILABILITIES } from '../../../shared/schedules';
-import type { BusinessTime } from '../../../shared/schedules';
 import { changeSchedule,createCandidates,listSchedules,scheduleEvents } from './service';
 function offset(value: string|undefined) { if (value === undefined) return 0; if (!/^\d{1,7}$/.test(value)) throw new ApiError('VALIDATION_FAILED','offset'); return Number(value); }
 function timestamp(value: unknown,name: string) {
@@ -13,8 +13,7 @@ function timestamp(value: unknown,name: string) {
   return number;
 }
 export const publicScheduleRoutes = new Hono<AppEnv>().get('/',async c => {
-  const data = await c.env.DB.prepare(`SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt FROM business_dates WHERE status='CONFIRMED' AND starts_at>? ORDER BY starts_at,id LIMIT 1`).bind(Date.now()).first<BusinessTime>();
-  return c.json({data});
+  return c.json({data:await nextBusiness(c.env.DB)});
 });
 function routes(admin: boolean) {
   const router = new Hono<AppEnv>();
@@ -23,6 +22,14 @@ function routes(admin: boolean) {
     const history = c.req.query('view');
     if (history && !['upcoming','history'].includes(history)) throw new ApiError('VALIDATION_FAILED','view');
     return c.json({data:await listSchedules(c.env.DB,history==='history',offset(c.req.query('offset')))});
+  });
+  router.get('/calendar',requireLocalPhaseTwo,auth,async c=>c.json({data:await calendarMonth(c.env.DB,c.req.query('month')??'')}));
+  router.put('/calendar/:id',requireLocalPhaseTwo,sameOrigin,auth,async c=>{
+    const b=await jsonObject(c.req.raw,['operationId','version','willing',...(admin?['open','staffId']:[])]);
+    const change='open' in b ? {open:!!booleanField(b.open,'open')} : {willing:!!booleanField(b.willing,'willing'),staffId:admin?idField(b.staffId,'staffId'):c.get('actor').staffId!};
+    if('open' in b&&('willing' in b||'staffId' in b))throw new ApiError('VALIDATION_FAILED');
+    await calendarChange(c.env.DB,c.get('actor'),idField(c.req.param('id')),integer(b.version,'version'),idField(b.operationId),change,admin,c.get('requestId'));
+    return c.body(null,204);
   });
   if (admin) {
     router.post('/',requireLocalPhaseTwo,sameOrigin,auth,async c => {

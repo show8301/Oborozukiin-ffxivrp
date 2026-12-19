@@ -1,5 +1,10 @@
 # D1 資料庫設計草案（非 migration）
 
+## 0012 月曆相容升級（2026-12-19）
+
+新增 calendar_policy(id=1,effective_date)、business_dates.calendar_date（nullable、partial UNIQUE）與 business_date 索引。原日期／MAYBE／備註／快照不回填。固定日期 UUID 首次修改／開單／出席確認落地，讀月份不建場；新日期單場、既有多場保留。trigger 防止已有訂單或薪資日期轉店休、重開重疊及新同日多場；操作沿用 schedule_operations／events、版本及 guarded batch。詳見 [交付](CALENDAR_AUTH_2026-12-19.md)。
+
+
 ## 2026-12-19 初始化與清理（本機）
 
 無新 migration，沿用 0001～0011。受控 initializer 將 auth_bootstrap／staff_profiles／users／user_roles／audit_events 放在單一 D1 batch，首次密碼 must_change_password=1；並發／重試不重建或覆寫。人物副店長、不公開及三角色依使用者核准，不改其他人員職位。清理沿用 media_objects 狀態、到期與插槽引用，不刪帳號／成交／薪資快照。[本機與未驗證項目](PRODUCTION_READINESS_2026-12-19.md)。

@@ -1,3 +1,4 @@
+import { CreateAccountForm } from './temporary-password';
 import { Feedback } from '../../components/ui/feedback';
 import { POSITION_NAMES } from '../../../shared/payroll';
 import { ServiceFields,serviceForm } from '../staff/service-fields';
@@ -65,15 +66,11 @@ export function AccountsPage() {
       <aside className="admin-help"><h2>帳號安全與綁定</h2><p>暫時密碼請以私訊交付本人；首次及重設後須改密碼。已綁定帳號不可解除或換綁。</p></aside>
       {creating&&<MenuDialog title="新增帳號" busy={busy} close={()=>setCreating(false)} className="account-create-dialog">
         <p className="admin-form-hint">設定登入資料與系統角色；可在建立時首次綁定本人。</p>
-        <ActionForm onBusy={setBusy} label="建立帳號" submit={async (data) => {
-          await api("/admin/users", jsonRequest("POST", { username: field(data, "username"), password: field(data, "password"),
-            roles: data.getAll("roles"), staffId: field(data, "staffId") || null }));
-          await load();setCreating(false);setNotice('帳號已建立；請將暫時密碼交付本人。');
-        }}>
+        <CreateAccountForm onBusy={setBusy} onCreated={load}>
           <label>帳號<input name="username" autoComplete="off" required minLength={3} maxLength={64} pattern="[A-Za-z0-9_.\-]+" /></label>
-          <Password /><RoleFields />
+          <RoleFields />
           <label>首次綁定本人<select name="staffId"><option value="">未綁定</option>{staff.filter((p) => p.employmentStatus === "ACTIVE" && !accounts.some((a) => a.staffId === p.id)).map((p) => <option key={p.id} value={p.id}>{p.characterName} · {p.nickname}</option>)}</select></label>
-        </ActionForm>
+        </CreateAccountForm>
       </MenuDialog>}
       {account && <MenuDialog title={'編輯帳號：'+account.username} busy={busy} close={()=>setSelected(undefined)} hasUnsavedChanges={editDirty||passwordDirty} className="account-edit-dialog" initialFocus="input[name=roles]"><fieldset className="account-editor" disabled={busy} key={account.id}>
         <section onChangeCapture={()=>setEditDirty(true)} onInputCapture={()=>setEditDirty(true)}><h3>權限與本人資料</h3><p className="admin-form-hint">停用帳號會撤銷所有登入；已綁定的店員無法換綁。</p>

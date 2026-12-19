@@ -1,5 +1,12 @@
 # API 與權限草案
 
+## 暫時密碼／月曆 API（2026-12-19）
+
+`GET /api/{admin|staff-portal}/schedules/calendar?month=YYYY-MM` 回傳 CalendarMonth（days、schedules、replies、必要 staff）；無寫入。ADMIN／已綁定在職 STAFF 分別授權。
+`PUT /api/{admin|staff-portal}/schedules/calendar/:id` 帶 operationId、version 及 willing；ADMIN 可指定 staffId，或改用 open 切換營業／店休。版本 0 為虛擬日期；開始後本人拒絕、店休不可回覆、訂單／薪資日期不可關閉；409 後重讀。舊場次 API 保留。
+新增帳號 POST 合約不變，暫時密碼由瀏覽器產生；無讀回 API。詳見 [交付](CALENDAR_AUTH_2026-12-19.md)。
+
+
 ## 2026-12-19 正式啟用相容更新
 
 既有 API 路由／DTO 不變。正式 AUTH gate 綁定 HTTPS 根網域及獨立 Production flags／PBKDF2 5,000，圖片寫入可獨立關閉；未啟用仍 503，啟用後原 Session／角色／本人／Origin 規則不變。沒有公開初始化、備份或手動清理 API。Worker 回應補安全標頭，圖片／內部 API 仍 no-store。[本機證據](PRODUCTION_READINESS_2026-12-19.md)。

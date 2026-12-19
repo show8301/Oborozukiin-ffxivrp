@@ -36,7 +36,7 @@ export async function runBatch(db: D1Database, statements: D1PreparedStatement[]
     if (message.includes("staff_image_slots.slot") && message.includes("NOT NULL")) {
       throw new ApiError("PHOTO_LIMIT_REACHED");
     }
-    if (message.includes("media_conflict")) throw new ApiError("CONFLICT");
+    if (message.includes("CALENDAR_CONFLICT") || message.includes("SCHEDULE_OVERLAP") || message.includes("media_conflict")) throw new ApiError("CONFLICT");
     if (message.includes("UNIQUE constraint failed")) throw new ApiError("CONFLICT");
     throw error;
   }

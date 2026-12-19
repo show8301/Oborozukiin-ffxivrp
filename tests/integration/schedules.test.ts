@@ -4,7 +4,9 @@ import { migrate,seedUser,signin,request,assertCode } from './phase-two-fixture'
 import type { ScheduleList } from '../../src/shared/schedules';
 let admin:string,staff:string,staffId:string,other:string;
 beforeAll(async()=>{
-  await migrate();staffId=crypto.randomUUID();const now=Date.now();
+  await migrate();
+  // This suite verifies the legacy API; calendar defaults have their own isolated suite.
+  await env.DB.prepare("UPDATE calendar_policy SET effective_date='2099-01-01'").run();staffId=crypto.randomUUID();const now=Date.now();
   await env.DB.prepare("INSERT INTO staff_profiles(id,character_name,nickname,position,created_at,updated_at) VALUES(?,'合成櫃檯','合成櫃檯','FRONT_DESK',?,?)").bind(staffId,now,now).run();
   await seedUser('schedule-admin',['ADMIN']);await seedUser('schedule-staff',['STAFF'],staffId);await seedUser('schedule-pos',['POS_OPERATOR']);
   admin=await signin('schedule-admin');staff=await signin('schedule-staff');other=await signin('schedule-pos');

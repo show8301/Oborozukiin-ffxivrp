@@ -1,3 +1,4 @@
+import { defaultPosSchedules,materialize,resolveSchedule } from '../schedules/calendar';
 import { voidAdjustments } from '../payroll/service';
 import { canProvide } from '../../../shared/services';
 import type { PersonalService, ExtraService } from '../../../shared/services';
@@ -5,7 +6,6 @@ import type { Actor } from '../../http/api';
 import { ApiError } from '../../http/api';
 import { audit,guardedWrite } from '../../db/writes';
 import { managedMenu } from '../menu/service';
-import { readSchedule } from '../schedules/repository';
 import { digest } from '../auth/password';
 import type { CheckoutCheck, Customer, LineInput, OrderLine, PosCatalog, OrderList, OrderSummary } from '../../../shared/pos';
 import { lineKey,safeTotal } from '../../../shared/pos';
@@ -18,7 +18,8 @@ export async function catalog(db:D1Database,includeSchedules=true):Promise<Servi
     db.prepare("SELECT id,staff_id AS staffId,name,price,version,unit_label AS unitLabel FROM personal_services WHERE deleted_at IS NULL ORDER BY created_at,id"),
     ...(includeSchedules?[db.prepare("SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt  ,status,EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id) AS payroll_closed FROM business_dates WHERE status='CONFIRMED' OR EXISTS(SELECT 1 FROM orders WHERE schedule_id=business_dates.id) ORDER BY starts_at DESC,id")]:[]),
   ])]);
-  const rows=(results[2]?.results??[]) as (PosCatalog['schedules'][number]&{status:string;payroll_closed:number})[],orderSchedules=rows.map(({id,businessDate,startsAt,endsAt})=>({id,businessDate,startsAt,endsAt})),schedules=orderSchedules.filter((_,i)=>rows[i]!.status==='CONFIRMED'&&!rows[i]!.payroll_closed),now=Date.now();
+  const virtual=includeSchedules?await defaultPosSchedules(db):[];
+  const rows=[...(results[2]?.results??[]),...virtual.map(s=>({...s,payroll_closed:0}))] as (PosCatalog['schedules'][number]&{status:string;payroll_closed:number})[],orderSchedules=rows.map(({id,businessDate,startsAt,endsAt})=>({id,businessDate,startsAt,endsAt})),schedules=orderSchedules.filter((_,i)=>rows[i]!.status==='CONFIRMED'&&!rows[i]!.payroll_closed),now=Date.now();
   const services=results[1]!.results as (PersonalService&{staffId:string;version:number})[];
   const staff=(results[0]!.results as {id:string;nickname:string;position:string;version:number;rp_levels_json:string;offerings_json:string}[]).map(r=>({id:r.id,nickname:r.nickname,position:r.position,version:r.version,rpLevels:JSON.parse(r.rp_levels_json) as string[],offerings:JSON.parse(r.offerings_json) as ExtraService[],personalServices:services.filter(s=>s.staffId===r.id).map(({id,name,price,unitLabel,version})=>({id,name,price,unitLabel,version}))}));
   const serviceCategoryId=menu.categories.find(c=>c.id==='00000000-0000-4000-8000-000000000001')?.id??menu.items.find(i=>i.serviceCode?.startsWith('RP_'))?.categoryId??menu.items.find(i=>i.isAppointment)?.categoryId??null;
@@ -43,9 +44,11 @@ export async function createCustomer(db:D1Database,actor:Actor,key:string,id:str
 export async function createOrder(db:D1Database,actor:Actor,key:string,id:string,customerId:string,scheduleId:string,requestId:string){
   const payload=JSON.stringify({open:{id,customerId,scheduleId}});if(await replay(db,actor,key,payload))return;
   const customer=await db.prepare(`SELECT ${customerColumns} FROM customers WHERE id=?`).bind(customerId).first<Customer>();
-  const schedule=await readSchedule(db,scheduleId);if(!customer||!schedule)throw new ApiError('NOT_FOUND');
-  const now=Date.now();
+  const schedule=await resolveSchedule(db,scheduleId);if(!customer||!schedule)throw new ApiError('NOT_FOUND');
+  const now=Date.now(),current=(await defaultPosSchedules(db)).find(s=>s.startsAt<=now&&s.endsAt>now);
   await commit(db,actor,key,payload,id,[
+    ...(current?[materialize(db,actor,current)]:[]),
+    materialize(db,actor,schedule),
     guard(db,"EXISTS(SELECT 1 FROM customers WHERE id=? AND version=?)",[customer.id,customer.version]),
     guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>? AND NOT EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id))",[scheduleId,now,now,scheduleId]),
     db.prepare('INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,customerId,scheduleId,JSON.stringify({businessDate:schedule.businessDate,startsAt:schedule.startsAt,endsAt:schedule.endsAt}),JSON.stringify({characterName:customer.characterName,server:customer.server}),actor.id,now,now),
@@ -130,7 +133,10 @@ export async function createDraft(db:D1Database,actor:Actor,key:string,id:string
  const payload=JSON.stringify({draft:{id,characterName,server,scheduleId,inputs,note,minimumCharge}});if(await replay(db,actor,key,payload))return;
  const c=await catalog(db),schedule=c.schedules.find(s=>s.id===scheduleId);if(!schedule)throw new ApiError('CONFLICT','scheduleId');
  const lines=cartLines(c,inputs),amount=totalWithCharge(lines,minimumCharge),now=Date.now(),nameKey=characterName.normalize('NFKC').toLocaleLowerCase('en-US'),candidate=crypto.randomUUID();
+ const current=c.schedules.find(s=>s.id===c.currentScheduleId);
  await commit(db,actor,key,payload,id,[
+  ...(current?[materialize(db,actor,{...current,status:'CONFIRMED',version:0,responseDeadline:current.startsAt})]:[]),
+  materialize(db,actor,{...schedule,status:'CONFIRMED',version:0,responseDeadline:schedule.startsAt}),
   guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>? AND NOT EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id))",[scheduleId,now,now,scheduleId]),
   ...sourceGuards(db,c,lines),
   guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN staff_profiles p ON p.id=e.value WHERE p.id IS NULL OR p.employment_status<>'ACTIVE')`,[JSON.stringify(lines.filter(l=>l.staffId).map(l=>l.staffId))]),

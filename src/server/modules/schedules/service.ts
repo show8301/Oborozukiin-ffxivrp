@@ -46,6 +46,7 @@ export async function changeSchedule(db: D1Database,actor: Actor,id: string,vers
   const now = Date.now();
   const states = decision ? change.status === 'CONFIRMED' ? ['PENDING'] : ['PENDING','CONFIRMED'] : admin ? ['PENDING','CONFIRMED'] : ['PENDING'];
   const statements = [scheduleGuard(db,id,version,states)];
+  if(!admin&&!decision)statements.push(db.prepare("INSERT INTO media_conflict_guard SELECT EXISTS(SELECT 1 FROM business_dates WHERE id=? AND starts_at>unixepoch('subsec')*1000)").bind(id));
   const action = decision ? change.status : admin ? 'REPLY_BY_ADMIN' : 'REPLY_BY_SELF';
   // Snapshot before/after inside the same transaction; no private notes in public DTOs or logs.
   const beforeSql = decision ? 'NULL' : `(SELECT json_object('availability',availability,'note',note) FROM staff_availabilities WHERE business_date_id=? AND staff_id=?)`;
