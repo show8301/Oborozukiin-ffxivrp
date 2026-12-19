@@ -9,6 +9,8 @@ import type { CalendarMonth,CalendarDay } from '../../../shared/calendar';
 import { MenuDialog } from '../menu/menu-dialog';
 import './schedules.css';
 const positionNames:Record<string,string> = POSITION_NAMES;
+const weekdays=['日','一','二','三','四','五','六'];
+function weekday(date:string){return weekdays[new Date(date+'T00:00:00Z').getUTCDay()];}
 export function NextBusinessDate() {
   const [data,setData] = useState<BusinessTime|null>(null),[state,setState] = useState('loading');
   useEffect(()=>{const controller=new AbortController();void api<BusinessTime|null>('/public/next-business-date',{signal:controller.signal}).then(value=>{setData(value);setState('ready');}).catch(()=>{if(!controller.signal.aborted)setState('error');});return()=>controller.abort();},[]);
@@ -37,41 +39,59 @@ function RepliesTable({schedule,data}:{schedule:Schedule;data:ScheduleList}) {
   return <div className="schedule-table-wrap"><table><caption>所有店員回覆</caption><thead><tr><th>店員</th><th>職位</th><th>回覆</th><th>備註</th></tr></thead><tbody>{data.staff.map(staff=>{const reply=replies.find(r=>r.staffId===staff.id);return <tr key={staff.id}><th scope="row">{staff.nickname}{staff.employmentStatus==='DEPARTED'?'（已離職）':''}</th><td>{positionNames[staff.position]??staff.position}</td><td>{reply?availabilityNames[reply.availability]:'未回覆'}</td><td className="schedule-note">{reply?.note||'—'}</td></tr>;})}</tbody></table></div>;
 }
 
+function ReplyDetails({schedule,data}:{schedule:Schedule;data:ScheduleList}) {
+ const [expanded,setExpanded]=useState(false);
+ return <div className="calendar-history"><button type="button" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?'▾':'▸'} 所有回覆與歷史備註</button>{expanded&&<RepliesTable schedule={schedule} data={data}/>}</div>;
+}
+
 export function SchedulesPage({admin=false}:{admin?:boolean}) {
  const session=useSession(),base=admin?'/admin/schedules':'/staff-portal/schedules';
  const [month,setMonth]=useState(()=>businessDay(Date.now()).slice(0,7)),[data,setData]=useState<CalendarMonth|null>(null),[selected,setSelected]=useState<string|null>(null),[staffId,setStaffId]=useState(''),[busy,setBusy]=useState(false),[problem,setProblem]=useState(''),[notice,setNotice]=useState('');
  const lock=useRef(false),retry=useRef<{payload:string;id:string}|null>(null);
- useEffect(()=>{const controller=new AbortController();setData(null);setProblem('');setSelected(null);void api<CalendarMonth>(`${base}/calendar?month=${month}`,{signal:controller.signal}).then(setData).catch(e=>{if(!controller.signal.aborted)setProblem(message(e));});return()=>controller.abort();},[base,month]);
+ useEffect(()=>{const controller=new AbortController();setData(null);setProblem('');setSelected(null);setNotice('');void api<CalendarMonth>(`${base}/calendar?month=${month}`,{signal:controller.signal}).then(setData).catch(e=>{if(!controller.signal.aborted)setProblem(message(e));});return()=>controller.abort();},[base,month]);
  async function load(){setData(await api<CalendarMonth>(`${base}/calendar?month=${month}`));}
  async function change(schedule:Schedule,value:{open:boolean}|{willing:boolean;staffId?:string}) {
   if(lock.current)return;lock.current=true;setBusy(true);setProblem('');setNotice('');
   const body={version:schedule.version,...value},payload=JSON.stringify({id:schedule.id,...body});
   const operationId=retry.current?.payload===payload?retry.current.id:crypto.randomUUID();retry.current={payload,id:operationId};
-  try{await api(`${base}/calendar/${schedule.id}`,jsonRequest('PUT',{...body,operationId}));retry.current=null;await load();setNotice('已儲存並重新讀取。');}
+  try{await api(`${base}/calendar/${schedule.id}`,jsonRequest('PUT',{...body,operationId}));retry.current=null;await load();setNotice('已儲存，月曆與名單已更新。');}
   catch(e){setProblem(message(e)+'；尚未確認儲存，請重新讀取後確認，或以原內容重試。');}
   finally{lock.current=false;setBusy(false);}
  }
  function move(delta:number){const d=new Date(month+'-15T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);setMonth(d.toISOString().slice(0,7));setNotice('');}
  const day=data?.days.find(d=>d.date===selected),target=admin?staffId:session?.staffId;
  function dayLabel(d:CalendarDay){return !d.schedules.length?'無場次':d.schedules.some(s=>s.status!=='CANCELLED')?'✓ 營業':'✕ 店休';}
- return <div className="schedule-management"><header className={admin?'admin-page-heading':'staff-page-heading'}><div><p className="portal-eyebrow">{admin?'館務管理 / 營業規劃':'本人專區 / 出勤回覆'}</p><h1>{admin?'月曆營業規劃':'月曆出勤回覆'}</h1><p>台灣時間 21:00～翌日 00:00。此處為出勤意願，薪資依另外確認的實際出席。</p></div></header>
- <div className="schedule-toolbar"><button disabled={busy||month==='2000-01'} onClick={()=>move(-1)}>上個月</button><label>月份<input type="month" min="2000-01" max="2099-12" value={month} disabled={busy} onChange={e=>{if(/^20\d\d-(0[1-9]|1[0-2])$/.test(e.target.value))setMonth(e.target.value);}}/></label><button disabled={busy||month==='2099-12'} onClick={()=>move(1)}>下個月</button><button disabled={busy} onClick={()=>void load().catch(e=>setProblem(message(e)))}>重新讀取</button></div>
+ const today=businessDay(Date.now());
+ return <div className="schedule-management"><header className={admin?'admin-page-heading':'staff-page-heading'}><div><p className="portal-eyebrow">{admin?'館務管理 / 營業規劃':'本人專區 / 出勤回覆'}</p><h1>{admin?'月曆營業規劃':'月曆出勤回覆'}</h1><p>{admin?'安排營業日期，查看店員出勤意願。':'選擇日期，勾選或取消本人願意出勤，即時儲存。'}</p></div></header>
+ <section className="calendar-panel" aria-label="月份與日期">
+ <div className="schedule-toolbar calendar-toolbar"><div className="calendar-month"><p className="portal-eyebrow">營業月曆 · 台灣時間</p><h2>{month.slice(0,4)} 年 {Number(month.slice(5))} 月</h2></div><div className="calendar-month-controls"><button aria-label="上個月" disabled={busy||month==='2000-01'} onClick={()=>move(-1)}>‹</button><label><span className="calendar-month-label">月份</span><input type="month" min="2000-01" max="2099-12" value={month} disabled={busy} onChange={e=>{if(/^20\d\d-(0[1-9]|1[0-2])$/.test(e.target.value))setMonth(e.target.value);}}/></label><button aria-label="下個月" disabled={busy||month==='2099-12'} onClick={()=>move(1)}>›</button></div><button disabled={busy} onClick={()=>void load().catch(e=>setProblem(message(e)))}>重新讀取</button></div>
+ <div className="calendar-guide"><p>21:00～翌日 00:00 <span>· 歸屬開始日</span></p><p><span className="calendar-key">✓ 營業</span><span className="calendar-key is-closed">休 店休</span><span>點日期查看{admin?'名單與管理操作':'名單及本人回覆'}</span></p></div>
  {problem&&<Feedback kind="error">{problem}</Feedback>}{notice&&<Feedback kind="success">{notice}</Feedback>}{!data&&!problem&&<Feedback kind="loading" title="月曆讀取中…"/>}
- {data&&<><div className="business-calendar-week" aria-hidden="true">{['日','一','二','三','四','五','六'].map(d=><span key={d}>{d}</span>)}</div><div className="business-calendar">{Array.from({length:new Date(month+'-01T00:00:00Z').getUTCDay()},(_,i)=><div key={'blank'+i}/>)}{data.days.map(d=>{
+ {data&&<><div className="business-calendar-week" aria-hidden="true">{weekdays.map(d=><span key={d}>週{d}</span>)}</div><div className="business-calendar">{Array.from({length:new Date(month+'-01T00:00:00Z').getUTCDay()},(_,i)=><div className="calendar-blank" key={'blank'+i}/>)}{data.days.map(d=>{
+  const open=d.schedules.some(s=>s.status!=='CANCELLED');
   const own=data.replies.some(r=>d.schedules.some(s=>s.id===r.scheduleId&&s.status!=='CANCELLED')&&r.staffId===session?.staffId&&r.availability==='YES');
-  return <button key={d.date} className={d.schedules.some(s=>s.status!=='CANCELLED')?'is-open':'is-closed'} onClick={()=>{setSelected(d.date);setStaffId(data.staff.find(s=>s.employmentStatus==='ACTIVE')?.id??'');}}><strong>{Number(d.date.slice(-2))}</strong><span>{dayLabel(d)}</span><span>願意出勤 {d.willing} 人</span>{!admin&&<span>{own?'本人：願意':'本人：未勾選'}</span>}{d.legacy&&<small>既有場次</small>}</button>;
+  const locked=!d.schedules.some(s=>s.status!=='CANCELLED'&&Date.now()<s.startsAt);
+  return <button key={d.date} aria-current={d.date===today?'date':undefined} aria-pressed={selected===d.date} aria-haspopup="dialog" className={'calendar-day '+(open?'is-open':'is-closed')+(d.date===today?' is-today':'')+(selected===d.date?' is-selected':'')} onClick={()=>{setNotice('');setSelected(d.date);setStaffId(data.staff.find(s=>s.employmentStatus==='ACTIVE')?.id??'');}}><span className="calendar-day-number"><strong>{Number(d.date.slice(-2))}</strong><span className="calendar-weekday">週{weekday(d.date)}</span>{d.date===today&&<small>今天</small>}</span><span className="calendar-day-state">{dayLabel(d)}</span><span className="calendar-willing">願意出勤 <b>{d.willing}</b> 人 <span aria-hidden="true">↗</span></span>{!admin&&<span className={'calendar-own '+(own?'is-willing':'')}>{own?'☑ 已勾選':open?'□ 未勾選':'— 店休保留回覆'}{locked&&<small>{!open?'暫停回覆':'已截止'}</small>}</span>}{d.legacy&&<small className="calendar-legacy">既有場次</small>}</button>;
  })}</div></>}
- {day&&data&&<MenuDialog title={day.date+' 營業／出勤'} busy={busy} hasUnsavedChanges={false} close={()=>setSelected(null)}>
- <p>{dayLabel(day)} · 願意出勤 {day.willing} 人（只計在職、YES，非薪資出席名單）</p>
- {!day.schedules.length&&<p>此日期無既有場次；不以新預設補建歷史或重疊場次。</p>}
- {day.legacy&&<p>以下保留既有場次及回覆，不合併或重設歷史。MAYBE 不計為願意出勤。</p>}
- {admin&&<label>代填店員<select value={staffId} disabled={busy} onChange={e=>setStaffId(e.target.value)}>{data.staff.filter(s=>s.employmentStatus==='ACTIVE').map(s=><option key={s.id} value={s.id}>{s.nickname}</option>)}</select></label>}
- {day.schedules.map(s=>{const own=data.replies.find(r=>r.scheduleId===s.id&&r.staffId===target);return <section className="schedule-card" key={s.id}><h2>{taipeiTime(s.startsAt)} ～ {taipeiTime(s.endsAt)}</h2><p>{statusNames[s.status]}</p>
- {admin&&<button disabled={busy} onClick={()=>void change(s,{open:s.status==='CANCELLED'})}>{s.status==='CANCELLED'?'改為營業':'改為店休'}</button>}
- <label className="checkbox-field"><input type="checkbox" checked={own?.availability==='YES'} disabled={busy||!target||s.status==='CANCELLED'||!admin&&Date.now()>=s.startsAt} onChange={e=>void change(s,{willing:e.target.checked,...(admin?{staffId}:{})})}/>{admin?'代填：願意出勤':'本人願意出勤'}</label>
- {!admin&&Date.now()>=s.startsAt&&<p>場次已開始，僅管理者可調整。</p>}{own?.availability==='MAYBE'&&<p>歷史回覆：不確定（不計人數）</p>}
- <RepliesTable schedule={s} data={data}/>{admin&&s.version>0&&<Events id={s.id} staff={data.staff}/>}</section>;})}
- {problem&&<Feedback kind="error">{problem}</Feedback>}
+ <p className="calendar-footnote">{admin?'出勤意願僅供安排人力；薪資使用另外確認的「實際出席」。':'營業開始前可自行修改；開始後請聯絡管理者代填。出勤意願不等於薪資的「實際出席」。'}</p></section>
+ {day&&data&&<MenuDialog title={day.date+'（週'+weekday(day.date)+'）'} className="calendar-detail-dialog" initialFocus=".menu-dialog-header button" busy={busy} hasUnsavedChanges={false} close={()=>setSelected(null)}>
+ <div className="calendar-detail-summary"><span className="calendar-key">{dayLabel(day)}</span><p>願意出勤 <strong>{day.willing}</strong> 人<small>僅計在職店員，非薪資實際出席</small></p></div>
+ {!day.schedules.length&&<Feedback kind="info" title="此日期沒有場次">歷史或重疊日期不補建預設場次。</Feedback>}
+ {day.legacy&&<Feedback kind="info" title="既有場次資料">逐場保留原時間、回覆與備註；歷史「不確定」不計入願意出勤。</Feedback>}
+ {day.schedules.map(s=>{const own=data.replies.find(r=>r.scheduleId===s.id&&r.staffId===target),closed=s.status==='CANCELLED',started=Date.now()>=s.startsAt;
+ const willing=data.staff.filter(person=>person.employmentStatus==='ACTIVE'&&data.replies.some(r=>r.scheduleId===s.id&&r.staffId===person.id&&r.availability==='YES'));
+ return <section className="schedule-card calendar-session" key={s.id}>
+ <header className="calendar-session-heading"><div><h3>{day.legacy?'場次時間':'營業時間'}</h3><p>{taipeiTime(s.startsAt)} ～ {taipeiTime(s.endsAt)}</p></div><span className="calendar-key">{closed?'休 店休':s.status==='PENDING'?'既有候選':'✓ 營業'}</span></header>
+ {admin&&<section className="calendar-action-section"><div><h3>營業狀態</h3><p>{closed?'原有回覆已保留，恢復營業後還原。':'有訂單、實際出席或薪資紀錄時，系統會阻擋轉店休。'}</p></div><button className={closed?'':'portal-danger'} disabled={busy} onClick={()=>void change(s,{open:closed})}>{closed?'改為營業':'改為店休'}</button></section>}
+ <section className="calendar-reply-section" aria-busy={busy} aria-label={admin?'管理者代填':'本人出勤意願'}><h3>{admin?'管理者代填':'我的出勤意願'}</h3>
+ {admin&&<label className="calendar-staff-select">代填店員<select value={staffId} disabled={busy} onChange={e=>setStaffId(e.target.value)}>{data.staff.filter(person=>person.employmentStatus==='ACTIVE').map(person=><option key={person.id} value={person.id}>{person.nickname}</option>)}</select></label>}
+ <label className={'checkbox-field calendar-reply-control '+(closed||!admin&&started?'is-locked':'')}><input type="checkbox" checked={own?.availability==='YES'} disabled={busy||!target||closed||!admin&&started} onChange={e=>void change(s,{willing:e.target.checked,...(admin?{staffId}:{})})}/><span>{admin?'代填：願意出勤':'本人願意出勤'}<small>{busy?'儲存中，請稍候…':closed?'店休暫停修改，原回覆保留。':!target?'沒有可回覆的店員綁定。':!admin&&started?'場次已開始，僅管理者可調整。':'勾選／取消即儲存，不需額外送出。'}</small></span></label>
+ {own?.availability==='MAYBE'&&<p>歷史回覆：不確定（不計人數）</p>}
+ </section>
+ <section className="calendar-roster"><h3>願意出勤名單 <span>{closed?0:willing.length} 人</span></h3>{closed?<p>店休不計人數；原有回覆可於下方查看。</p>:willing.length?<ul>{willing.map(person=><li key={person.id}><strong>{person.nickname}</strong><span>{positionNames[person.position]??person.position}</span></li>)}</ul>:<p>尚無在職店員勾選願意出勤。</p>}</section>
+ <ReplyDetails schedule={s} data={data}/>
+ {admin&&s.version>0&&<div className="calendar-events"><Events id={s.id} staff={data.staff}/></div>}</section>;})}
+ {busy&&<Feedback kind="loading" title="正在儲存變更…"/>}{notice&&<Feedback kind="success">{notice}</Feedback>}{problem&&<Feedback kind="error">{problem}</Feedback>}
  </MenuDialog>}
  </div>;
 }

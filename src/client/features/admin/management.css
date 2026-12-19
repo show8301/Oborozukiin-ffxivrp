@@ -105,3 +105,14 @@
 .portal-designed .schedule-management .schedule-admin-actions > div:last-child button {
  color:var(--color-danger); border-color:#d8b7bd;
 }
+
+.portal-admin .temporary-password-panel {padding:22px;background:#f2ece1;border:1px solid #cbbda8;border-radius:5px;min-width:0;}
+.temporary-password-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.temporary-password-heading h3 {margin:0;font-size:1.05rem;}
+.temporary-password-heading > span {font-size:.75rem;color:#713e4b;background:#fffaf3;border:1px solid #d6c1bd;padding:4px 8px;border-radius:3px;}
+.temporary-password-panel > p {font-size:.85rem;line-height:1.8;color:var(--color-muted);margin:12px 0 18px;}
+.portal-admin .temporary-password-panel input {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.2rem;letter-spacing:.08em;width:100%;min-width:0;background:#fffdf8;}
+.temporary-password-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+.portal-admin .temporary-password-actions button:first-child {background:#713e4b;color:#fffaf3;border-color:#713e4b;}
+.temporary-password-panel > .temporary-password-help {font-size:.75rem;margin:16px 0 0;}
+@media(max-width:760px){.portal-admin .temporary-password-panel{padding:18px 14px;}.portal-admin .temporary-password-panel input{font-size:1.05rem;letter-spacing:.05em;}.temporary-password-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}

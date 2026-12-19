@@ -35,3 +35,113 @@
 .schedule-admin-actions button {width:100%;height:100%;}
 
 .business-calendar-week,.business-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}.business-calendar-week{text-align:center;margin-bottom:.5rem}.business-calendar>button{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;min-height:8rem;padding:.65rem;overflow-wrap:anywhere;text-align:left}.business-calendar>button.is-open{border-color:var(--color-primary,#9b7052);background:#f6f0e8;color:#38291e}.business-calendar>button.is-closed{background:#e9e7e3;color:#555}.business-calendar>button strong{font-size:1.2rem}.business-calendar>button span{font-size:.85rem}.business-calendar>button:focus-visible{outline:3px solid #705132;outline-offset:2px}@media(max-width:640px){.business-calendar,.business-calendar-week{gap:.2rem}.business-calendar>button{padding:.3rem;min-height:7rem}.business-calendar>button span{font-size:.7rem}.business-calendar>button strong{font-size:1rem}}
+
+/* Monthly planning: generous desktop dates, readable daily rows on phones. */
+.portal-designed .calendar-panel {padding:24px;background:var(--color-panel,#fffdf8);border:1px solid var(--color-border,#d8cfbd);border-radius:6px;}
+.portal-designed .schedule-management .calendar-toolbar {align-items:center;margin:0 0 20px;gap:20px;}
+.calendar-month {margin-right:auto;}
+.calendar-month h2 {margin:4px 0 0;font-size:1.55rem;}
+.calendar-month .portal-eyebrow {margin:0;font-size:.75rem;}
+.calendar-month-controls {display:flex;align-items:center;gap:8px;min-width:0;}
+.portal-designed .calendar-month-controls button {min-width:44px;padding:8px;font-size:1.45rem;}
+.portal-designed .calendar-month-controls input {max-width:175px;min-width:0;}
+.calendar-guide {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-bottom:20px;color:var(--color-muted);font-size:.8rem;}
+.calendar-guide p {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;}
+.calendar-key {display:inline-block;padding:4px 9px;border:1px solid #c9b9a7;border-radius:3px;background:#f1eadf;color:#573e38;font-size:.8rem;white-space:nowrap;}
+.calendar-key.is-closed {background:#eeeae6;border-color:#d5cfc7;color:#605c57;}
+.business-calendar-week {font-size:.8rem;color:var(--color-muted);padding:8px 0;}
+.portal-designed .business-calendar {gap:7px;}
+.portal-designed .business-calendar > .calendar-day {position:relative;min-height:146px;padding:12px 10px;border:1px solid #d8cbbd;border-radius:4px;gap:9px;box-shadow:none;}
+.portal-designed .business-calendar > .calendar-day.is-open {background:#fbf8f1;color:#39332f;}
+.portal-designed .business-calendar > .calendar-day.is-closed {background:#efede8;color:#625d57;border-color:#ded9d0;}
+.portal-designed .business-calendar > .calendar-day:hover {border-color:#8b6770;background:#f2e8e6;}
+.portal-designed .business-calendar > .calendar-day.is-today {box-shadow:inset 0 3px #713e4b;}
+.portal-designed .business-calendar > .calendar-day.is-selected {outline:2px solid #713e4b;outline-offset:1px;}
+.calendar-day .calendar-day-number {display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;}
+.calendar-day-number strong {line-height:1;font-variant-numeric:tabular-nums;}
+.calendar-day-number small {background:#713e4b;color:#fffaf3;padding:2px 5px;border-radius:2px;font-size:.65rem;}
+.calendar-day .calendar-weekday {display:none;}
+.calendar-day .calendar-day-state {font-size:.75rem;}
+.calendar-day .calendar-willing {font-size:.75rem;line-height:1.5;}
+.calendar-willing b {font-size:1rem;color:#713e4b;}
+.calendar-day .calendar-own {margin-top:auto;font-size:.72rem;display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.calendar-own small {font-size:.65rem;}
+.calendar-own.is-willing {font-weight:600;color:#713e4b;}
+.calendar-legacy {font-size:.7rem;}
+.calendar-footnote {font-size:.8rem;color:var(--color-muted);line-height:1.8;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--color-border);}
+.portal-designed .calendar-detail-dialog {width:min(840px,92vw);max-width:92vw;}
+.calendar-detail-summary {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;}
+.calendar-detail-summary p {margin:0;font-size:.95rem;}
+.calendar-detail-summary strong {font-size:1.6rem;color:#713e4b;}
+.calendar-detail-summary small {display:block;color:var(--color-muted);font-size:.75rem;margin-top:4px;}
+.portal-designed .schedule-management .calendar-session {padding:0;border:0;margin:0 0 28px;}
+.calendar-session h3 {margin:0;font-size:1rem;}
+.calendar-session-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--color-border);padding:20px 0;}
+.calendar-session-heading p {font-size:.85rem;margin:8px 0 0;line-height:1.8;}
+.calendar-action-section {display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px;background:#f0ece4;border-radius:4px;}
+.calendar-action-section p {font-size:.8rem;color:var(--color-muted);line-height:1.8;margin:8px 0 0;max-width:36em;}
+.calendar-action-section button {flex-shrink:0;}
+.calendar-reply-section {margin:24px 0;padding:20px;border:1px solid var(--color-border);border-radius:4px;}
+.calendar-reply-section h3 {margin-bottom:16px;}
+.calendar-staff-select {font-size:.85rem;max-width:360px;margin-bottom:16px;}
+.portal-designed .calendar-session .calendar-reply-control {display:flex;flex-direction:row;align-items:center;gap:12px;padding:14px;background:#f5f0e8;border:1px solid #cdbca9;border-radius:4px;min-height:64px;cursor:pointer;}
+.portal-designed .calendar-reply-control input[type=checkbox] {width:22px;height:22px;flex:0 0 22px;accent-color:#713e4b;margin:0;}
+.calendar-reply-control span {font-weight:600;}
+.calendar-reply-control small {display:block;font-weight:400;line-height:1.7;color:var(--color-muted);margin-top:4px;font-size:.8rem;}
+.calendar-reply-control.is-locked {cursor:not-allowed;background:#eeece8;}
+.calendar-roster h3 span {font-weight:400;font-size:.85rem;color:var(--color-muted);margin-left:8px;}
+.calendar-roster > p {font-size:.85rem;color:var(--color-muted);}
+.calendar-roster ul {list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;}
+.calendar-roster li {display:flex;flex-direction:column;gap:4px;padding:12px;background:#f4efe5;border-left:2px solid #a68873;overflow-wrap:anywhere;font-size:.9rem;}
+.calendar-roster li span {font-size:.75rem;color:var(--color-muted);}
+.calendar-history {margin-top:20px;border-top:1px solid var(--color-border);}
+.portal-designed .calendar-history > button {background:transparent;border:0;width:100%;text-align:left;padding:14px 0;min-height:44px;box-sizing:border-box;cursor:pointer;font-size:.85rem;}
+.calendar-events {display:flex;justify-content:flex-end;border-top:1px solid var(--color-border);padding-top:14px;}
+.calendar-detail-dialog .ui-feedback {margin:16px 0;}
+@media(max-width:1100px) and (min-width:761px) {
+ .portal-designed .calendar-panel {padding:16px;}
+ .portal-designed .business-calendar {gap:4px;}
+ .portal-designed .business-calendar > .calendar-day {padding:10px 6px;}
+}
+@media(max-width:760px) {
+ .portal-designed .calendar-panel {padding:18px 14px;}
+ .portal-designed .schedule-management .calendar-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 8px;}
+ .calendar-month {grid-column:1 / -1;}
+ .calendar-month h2 {font-size:1.4rem;}
+ .calendar-month-controls {gap:4px;}
+ .portal-designed .calendar-month-controls input {max-width:148px;width:100%;font-size:.85rem;padding:8px;}
+ .portal-designed .calendar-month-controls button {min-width:36px;}
+ .portal-designed .schedule-management .calendar-toolbar > button:last-child {margin:0;font-size:.8rem;padding:8px;}
+ .calendar-guide {gap:12px;}
+ .business-calendar-week,.calendar-blank {display:none;}
+ .portal-designed .business-calendar {display:flex;flex-direction:column;gap:8px;}
+ .portal-designed .business-calendar > .calendar-day {display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:84px;padding:12px;}
+ .calendar-day .calendar-day-number {grid-row:1 / span 3;flex-direction:column;gap:6px;}
+ .calendar-day .calendar-weekday {display:inline;font-size:.7rem;}
+ .calendar-day .calendar-day-state {grid-column:2;font-size:.85rem;}
+ .calendar-day .calendar-willing {grid-column:3;grid-row:1 / span 3;font-size:.75rem;}
+ .calendar-day .calendar-own,.calendar-day .calendar-legacy {grid-column:2;margin:0;}
+ .portal-designed .calendar-detail-dialog {width:96vw;max-width:96vw;max-height:94dvh;}
+ .calendar-detail-summary {align-items:flex-start;}
+ .calendar-detail-summary small {max-width:14em;line-height:1.7;}
+ .calendar-session-heading {display:block;}
+ .calendar-session-heading .calendar-key {margin-top:12px;}
+ .calendar-action-section {align-items:flex-start;gap:12px;padding:16px;flex-direction:column;}
+ .calendar-action-section button {align-self:flex-end;}
+ .calendar-reply-section {padding:16px;}
+ .calendar-roster ul {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:370px) {
+ .portal-designed .calendar-month-controls input {max-width:112px;}
+ .portal-designed .calendar-month-controls button {min-width:32px;}
+ .portal-designed .business-calendar > .calendar-day {grid-template-columns:48px minmax(0,1fr) auto;padding:10px;}
+ .calendar-guide p > span {font-size:.72rem;}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .calendar-detail-dialog .calendar-detail-summary {animation:calendar-appear 140ms ease-out;}
+ @keyframes calendar-appear {from{opacity:.6}to{opacity:1}}
+}
+.portal-designed .calendar-month-label {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.portal-designed .schedule-management .schedule-card.calendar-session {padding:0;margin:0 0 28px;border:0;}
+@media(max-width:760px){.portal-designed .calendar-month-controls button{min-width:44px;}.portal-designed .calendar-month-controls input{max-width:140px;}}
+@media(max-width:370px){.portal-designed .schedule-management .calendar-toolbar{grid-template-columns:minmax(0,1fr);}.calendar-month-controls{justify-content:space-between;}.portal-designed .calendar-month-controls input{max-width:152px;}.portal-designed .schedule-management .calendar-toolbar>button:last-child{justify-self:end;}}
