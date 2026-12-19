@@ -1,5 +1,10 @@
 # 朧月館｜系統需求規格書 SRS
 
+## 2026-12-19 正式啟用補充決策 [C]
+
+使用者核准 Production PBKDF2-HMAC-SHA256 5,000 次、Safari 瀏覽器端 WebP fallback、受控 show8301 初始化（ADMIN／POS_OPERATOR／STAFF、本人名稱及暱稱「真的很爆開」、在職副店長、不公開、首次強制改密碼）、圖片七日清理託管排程及安全標頭。取消新增備份功能；既有帳務／薪資資料不新增自動清理。現有 Staging 功能與雲端 CPU 餘裕採使用者人工確認完成。此決策未授權部署／遠端 migration／建立正式帳號，實作狀態見 [本機交付](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。
 
 版本 1.0-draft · 2026-12-09

@@ -50,11 +50,20 @@ async function prepareConfig() {
       pattern: environment === "staging" ? "dev.oborozuki-in.net" : "oborozuki-in.net",
       custom_domain: true,
     }],
+    triggers: { crons: ['17 * * * *'] },
     ...(environment === "staging" ? { vars: {
+      DEPLOYMENT_ENV: 'staging',
+      MEDIA_CLEANUP_ENABLED: 'enabled',
       STAGING_AUTH_TRIAL: "enabled",
       STAGING_MEDIA_TRIAL: "enabled",
       STAGING_PBKDF2_ITERATIONS: "5000",
-    } } : {}),
+    } } : { vars: {
+      DEPLOYMENT_ENV: 'production',
+      PRODUCTION_AUTH_ENABLED: 'enabled',
+      PRODUCTION_MEDIA_ENABLED: 'enabled',
+      PRODUCTION_PBKDF2_ITERATIONS: '5000',
+      MEDIA_CLEANUP_ENABLED: 'enabled',
+    } }),
     assets: {
       directory: "../client",
       binding: "STATIC_CONTENT",

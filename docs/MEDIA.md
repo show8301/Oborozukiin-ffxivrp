@@ -1,5 +1,14 @@
 # 階段 2 R2 圖片
 
+## 2026-12-19 Safari fallback 與託管清理（最新）
+
+本機已實作：Canvas 原生輸出非 WebP／空值／拋錯時，延遲載入 @jsquash/webp 1.5.0 的非 SIMD、單執行緒 encoder，在瀏覽器 Web Worker 編碼；不加入 Cloudflare Worker 或圖片外部服務。跨選圖 WASM 工作排隊，閒置 30 秒釋放 Worker，取消會中止正在處理的 Worker。原品質／縮尺寸／來源上限／metadata 去除／成品檢查均保留，按儲存才上傳。此為編碼相容處理，不是完整解碼安全模型變更。
+
+Hosted 設定生成 DEPLOYMENT_ENV＋MEDIA_CLEANUP_ENABLED 和每小時 UTC 第 17 分鐘 Cron。每批沿用最多 25 筆、到期與引用重驗、R2 刪除及 D1 PURGED；失敗延後五分鐘、下一個排程重試。已發布替換／刪除圖最少保留七日，未發布孤兒沿用到期規則；排程延遲／積壓會晚於七日，不保證精準七日刪除。只清圖片物件，不刪帳務／薪資／稽核。未新增備份或 R2 一律按建立年齡刪除規則。
+
+Chromium／WebKit 本機 E2E 通過，原生 Safari／iOS 的實體裝置與峰值記憶體、雲端 Cron 尚未驗證。使用者已人工確認現有雲端 CPU 餘裕，歷史 CPU 待驗敘述不當成本輪阻擋。詳見 [交付](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 ## 2026-12-12 Staging 人工試用授權（最新）
 
 已開放 Staging 圖片寫入，支援的 Chromium 一般登入下實測小圖與 1,442,264-byte 大圖替換／讀取通過；`STAGING_MEDIA_TRIAL` 可單獨關閉圖片 mutation，後端驗證及圖片規格未改。CPU、Safari／實體手機及自然清理仍待驗，hosted Cron 尚未配置；人工驗收圖片保留。[本輪交付](STAGING_TRIAL_2026-12-12.md)

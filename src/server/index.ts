@@ -10,11 +10,15 @@ import { accountRoutes, authRoutes } from "./modules/auth/routes";
 import { healthRoutes } from "./modules/health/routes";
 import { adminMediaRoutes, mediaRoutes, ownMediaRoutes, menuMediaRoutes } from "./modules/media/routes";
 import { cleanupMedia } from "./modules/media/service";
+import { hostedCleanupConfigured } from './http/production';
+import type { ProductionSettings } from './http/production';
+import { securityHeaders } from './http/security-headers';
 import { adminStaffRoutes, ownStaffRoutes, publicStaffRoutes } from "./modules/staff/routes";
 
 import { adminMenuRoutes, publicMenuRoutes } from "./modules/menu/routes";
 
 export const app = new Hono<AppEnv>();
+app.use('*', securityHeaders);
 app.use("/api/*", apiHeaders);
 app.route("/api/health", healthRoutes);
 app.route("/api/payroll", payrollRoutes);
@@ -72,8 +76,8 @@ app.onError((error, context) => {
 export default {
   fetch: app.fetch,
   async scheduled(_event: ScheduledController, env: WorkerEnv) {
-    if (env.LOCAL_PHASE_TWO !== "enabled") return;
+    if (env.LOCAL_PHASE_TWO !== "enabled" && !hostedCleanupConfigured(env as ProductionSettings)) return;
     const result = await cleanupMedia(env.DB, env.ASSETS_BUCKET);
-    console.info("Local media cleanup", result);
+    console.info("Media cleanup", result);
   },
 };

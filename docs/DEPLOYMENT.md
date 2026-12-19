@@ -1,5 +1,18 @@
 # Cloudflare 部署草案
 
+## 2026-12-19 Production 啟用準備（僅本機，未發布）
+
+正式 PBKDF2 5,000、登入／圖片獨立 flags、七日清理排程及安全標頭已具本機程式；本輪不推送／部署／遠端 migration／建立正式帳號，不新增備份功能。show8301 初始化不會隨部署自動執行。
+
+正式配置由 cloudflare-config 生成：DEPLOYMENT_ENV=production、PRODUCTION_AUTH_ENABLED=enabled、PRODUCTION_MEDIA_ENABLED=enabled、PRODUCTION_PBKDF2_ITERATIONS=5000、MEDIA_CLEANUP_ENABLED=enabled；Staging 保留 trial flags 並加其 DEPLOYMENT_ENV 和清理 flags。兩環境生成 hourly Cron（17 * * * *），綁定仍隔離。將來發布將啟用這些設定，必須先授權及完成 0003～0011 的正式相容升級，不可只先推 main。
+
+受控初始化：npm run admin:production -- --production --apply --confirm oborozuki-production。初始密碼須以隱藏輸入經 stdin 傳入，CLOUDFLARE_API_TOKEN 由受控環境取得；禁止命令參數／明文 SQL／文件寫密碼或 hash。CLI GET 核對正式 D1 名稱／UUID 及 Worker DB／KDF flags，再透過 Wrangler 遠端 D1 binding 執行原子 batch。正式路徑本輪未呼叫／尚未雲端驗證，需發布授權時驗證連線權限與目標；現有回復／緊急停用的本機工具不因此自動變成正式工具。
+
+Worker 回滾不會回滾 D1／R2。已有新資料時優先相容修復；關閉 auth/media/cleanup 各自 flags 需另行設定發布，不可退回不識別 PBKDF2／服務來源／薪資 schema 的舊版本。取消新增常態備份功能，不變更原生 Time Travel；正式發布前是否做一次性安全匯出由該輪發布授權明定。
+
+[本機測試、入口及未驗證範圍](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 ## 2026-12-13 dev 自動部署對齊
 
 本輪將已手動部署的 Canvas／WebP、AUTH 查詢優化、文字定位修正及 Staging 5,000 次人工試用設定納入 dev。沿用既有 Workers Builds：`dev` → `oborozuki-staging`，`npm ci && npm run ci:check` → `npm run deploy:staging`，無 migration 或帳號初始化命令；保留驗收帳號與使用者資料。main／Production 不在本輪範圍。

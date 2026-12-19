@@ -21,7 +21,9 @@ try {
     DB.prepare("INSERT INTO user_roles (user_id, role_code) VALUES (?, 'ADMIN')").bind(id),
   ]);
 } finally { await proxy.dispose(); }
-const child = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
+const port = process.env.OBOROZUKI_PREVIEW_PORT ?? '4173';
+if (!/^\d{4,5}$/.test(port) || Number(port) > 65535) throw new Error('Invalid local preview port');
+const child = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", port, "--strictPort"], {
   stdio: "inherit", env: { ...process.env, OBOROZUKI_TEST_STATE: state },
 });
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));

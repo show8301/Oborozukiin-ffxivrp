@@ -54,6 +54,7 @@ export async function prepareImage(file: File, longEdge = IMAGE_EDGE,
   try { image = await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch { throw new ImagePreparationError("無法解碼圖片，請更換圖片或瀏覽器。"); }
   const canvas = document.createElement("canvas");
+  let fallback = false;
   try {
     check();
     if (!image.width || !image.height || Math.max(image.width, image.height) > SOURCE_IMAGE_EDGE || image.width * image.height > SOURCE_IMAGE_PIXELS) {
@@ -69,12 +70,24 @@ export async function prepareImage(file: File, longEdge = IMAGE_EDGE,
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       for (const quality of WEBP_QUALITIES) {
         check();
-        const encoded = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
-        check();
-        if (!encoded || encoded.type !== "image/webp" || encoded.size === 0) {
-          throw new ImagePreparationError("瀏覽器不支援 WebP 圖片壓縮，請更換瀏覽器後再試。");
+        let encoded: Blob | null = null;
+        if (!fallback) {
+          try { encoded = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality)); }
+          catch { /* Try the local WASM encoder below. */ }
+          fallback = !encoded || encoded.type !== 'image/webp' || encoded.size === 0;
         }
-        const blob = await removeCanvasMetadata(encoded);
+        check();
+        if (fallback) {
+          try {
+            const { encodeWebpFallback } = await import('./webp-fallback');
+            check();
+            encoded = await encodeWebpFallback(canvas, quality, signal);
+          } catch {
+            check();
+            throw new ImagePreparationError('圖片壓縮失敗，請重新選圖或稍後再試；原圖片不會被替換。');
+          }
+        }
+        const blob = await removeCanvasMetadata(encoded!);
         onAttempt?.({ width: canvas.width, height: canvas.height, quality, bytes: blob.size });
         if (blob.size <= OUTPUT_IMAGE_BYTES) {
           try { validateWebp(new Uint8Array(await blob.arrayBuffer())); }

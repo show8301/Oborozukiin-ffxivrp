@@ -1,5 +1,10 @@
 # 技術架構草案
 
+## 2026-12-19 正式啟用相容修正
+
+維持每環境一個 Cloudflare Worker／原 D1／私有 R2。Safari fallback 是同源靜態 WASM＋瀏覽器 Web Worker，不是新增託管服務；按需載入、不送外部編碼。原 scheduled handler 增託管環境 flag 及 hourly Cron，靜態／Worker 分別加一致安全標頭，受控 CLI 使用 binding 的原子 batch。未新增備份架構。[實作及負載](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 ## 2026-12-18 菜單圖片與店員榜（僅本機）
 
 重用 menu 管理／公開 DTO、pos 成交來源與 ranking_state／D1 CAS 快取；新增店員榜公開 DTO／查詢，無業績流水副本或薪資耦合。雙榜分表按月與環境隔離，資格與形象照變更同交易失效，店員圖片在 R2 I/O 後重查公開授權。無新服務／套件／付費或安全參數變更。[實作、請求與 D1 負載](BATCH6_MENU_RANKINGS_2026-12-18.md)。

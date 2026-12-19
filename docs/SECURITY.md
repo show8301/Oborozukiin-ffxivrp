@@ -1,5 +1,16 @@
 # 安全設計草案與上線閘門
 
+## 2026-12-19 已確認正式啟用決策（最新）
+
+[C] 使用者接受 Production PBKDF2-HMAC-SHA256 5,000 次（隨機 16-byte salt、32-byte digest、版本化格式）；此強度低於 OWASP 建議，線上限流不等同離線強度。舊 Argon／PBKDF2 reader、同成本未知帳號、24h Session、撤銷、RBAC／本人檢查均保留。Production gate 精確限定 HTTPS 根網域、DEPLOYMENT_ENV=production、AUTH enabled 及 iterations=5000；圖片獨立開關。不得將本機或 Staging trial 配置當正式設定。
+
+受控 CLI 另需 production apply／confirm、驗證帳號／D1／Worker 綁定及正式 KDF，再透過 D1 batch 原子初始化帳號、本人、三角色與稽核。秘密僅從 stdin／受控環境取得，不寫檔或日誌；WRANGLER_WRITE_LOGS=false，失敗輸出統一訊息；無 HTTP 初始化入口，不放進 build/deploy hook。正式帳號尚未建立。
+
+靜態資源 public/_headers 與 Worker middleware 同一 CSP、DENY、nosniff、no-referrer。CSP 僅允許同源程式／WASM／Worker，保留現有 Cloudflare Insights 網域；wasm-unsafe-eval 供 fallback，未允許 JS unsafe-eval；style unsafe-inline 為既有 React 樣式所需。本機 Vite HMR 不套 hosted CSP，正式建置預覽有套。
+
+既有雲端 CPU 由使用者人工確認完成；本輪新程式未部署，遠端實際行為未驗證。未新增備份功能；內建 D1 Time Travel 不變，已永久清除的 R2 圖片本系統無副本可還原。詳見 [交付](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 ## 2026-12-12 Staging 人工試用授權（最新）
 
 已實作並部署：一般瀏覽器以正常 Session 使用 Staging 後台及圖片；`STAGING_AUTH_TRIAL`＋精確 `STAGING_PBKDF2_ITERATIONS=5000` 與圖片寫入開關分開判斷，限既有測試網域；Production 不開放。5k 本機向量及 HTTP lifecycle、關閘／權限測試已通過，Staging 最小操作通過但 CPU 未測，不視為 T08／T10 完整通過。保留人工驗收帳號並強制首次改密碼。[交付與回復](STAGING_TRIAL_2026-12-12.md)

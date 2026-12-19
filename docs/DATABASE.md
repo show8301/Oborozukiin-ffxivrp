@@ -1,5 +1,10 @@
 # D1 資料庫設計草案（非 migration）
 
+## 2026-12-19 初始化與清理（本機）
+
+無新 migration，沿用 0001～0011。受控 initializer 將 auth_bootstrap／staff_profiles／users／user_roles／audit_events 放在單一 D1 batch，首次密碼 must_change_password=1；並發／重試不重建或覆寫。人物副店長、不公開及三角色依使用者核准，不改其他人員職位。清理沿用 media_objects 狀態、到期與插槽引用，不刪帳號／成交／薪資快照。[本機與未驗證項目](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。
 
 ## 2026-12-18 0011 菜單圖片及店員榜（僅本機）

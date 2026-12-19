@@ -1,5 +1,12 @@
 # 朧月館 Oborozuki
 
+## 2026-12-19 Production 啟用準備（僅本機）
+
+已依使用者決策實作正式網域限定登入／圖片開關、PBKDF2 5,000、受控初始管理者 CLI、瀏覽器 WebP fallback、圖片到期清理 Cron 與安全標頭。尚未部署、遠端 migration 或建立正式帳號；未新增備份功能。操作與測試見 [本輪交付](docs/PRODUCTION_READINESS_2026-12-19.md)。最新菜單圖片／店員榜 Staging 人工驗收及現有雲端 CPU 餘裕採使用者人工確認完成，不再沿用下方歷史待驗收敘述。
+
+後續使用者已授權僅 dev／Staging 發布，進度見 [Staging 發布紀錄](docs/PRODUCTION_READINESS_STAGING_2026-12-19.md)；不包含 main／Production 或正式帳號建立。
+
+
 2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](docs/BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。
 
 ## 2026-12-18 菜單圖片開關與店員熱門榜（僅本機）

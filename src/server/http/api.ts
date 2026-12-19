@@ -1,5 +1,7 @@
 import type { Context, MiddlewareHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
+import { isProductionRequest } from './production';
+import type { ProductionSettings } from './production';
 
 export type Role = "STAFF" | "POS_OPERATOR" | "ADMIN";
 export type Actor = {
@@ -106,14 +108,16 @@ export function isStagingTrial(context: ApiContext) {
 }
 
 export const requireMediaTrial: MiddlewareHandler<AppEnv> = async (context, next) => {
-  const env = context.env as StagingTrialSettings;
+  const env = context.env as StagingTrialSettings & ProductionSettings;
   if (!(isLocalPhaseTwo(context) || isStagingValidation(context) ||
-    isStagingTrial(context) && env.STAGING_MEDIA_TRIAL === "enabled")) throw new ApiError("SERVICE_UNAVAILABLE");
+    isStagingTrial(context) && env.STAGING_MEDIA_TRIAL === "enabled" ||
+    isProductionRequest(context.req.url, env) && env.PRODUCTION_MEDIA_ENABLED === 'enabled')) throw new ApiError("SERVICE_UNAVAILABLE");
   await next();
 };
 
 export function isPhaseTwoAllowed(context: ApiContext) {
-  return isLocalPhaseTwo(context) || isStagingValidation(context) || isStagingTrial(context);
+  return isLocalPhaseTwo(context) || isStagingValidation(context) || isStagingTrial(context) ||
+    isProductionRequest(context.req.url, context.env as ProductionSettings);
 }
 
 export const requireLocalPhaseTwo: MiddlewareHandler<AppEnv> = async (context, next) => {

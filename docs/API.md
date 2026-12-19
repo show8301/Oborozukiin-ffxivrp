@@ -1,5 +1,10 @@
 # API 與權限草案
 
+## 2026-12-19 正式啟用相容更新
+
+既有 API 路由／DTO 不變。正式 AUTH gate 綁定 HTTPS 根網域及獨立 Production flags／PBKDF2 5,000，圖片寫入可獨立關閉；未啟用仍 503，啟用後原 Session／角色／本人／Origin 規則不變。沒有公開初始化、備份或手動清理 API。Worker 回應補安全標頭，圖片／內部 API 仍 no-store。[本機證據](PRODUCTION_READINESS_2026-12-19.md)。
+
+
 2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。
 
 ## 2026-12-18 菜單圖片開關與店員榜：實際合約（僅本機）

@@ -7,9 +7,11 @@ import { passwordTestIterations } from "./password";
 import { ROLES } from "./repository";
 import { changePassword, createAccount, listAccounts, login, logout, resetPassword, updateAccount } from "./service";
 import { clearSession, publicActor, requireSession, setSession } from "./session";
+import { isProductionRequest } from '../../http/production';
+import type { ProductionSettings } from '../../http/production';
 
 function candidate(context: ApiContext) {
-  if (isStagingTrial(context)) return 5000;
+  if (isStagingTrial(context) || isProductionRequest(context.req.url, context.env as ProductionSettings)) return 5000;
   const value = (context.env as WorkerEnv & { KDF_TEST_ITERATIONS?: string }).KDF_TEST_ITERATIONS;
   if (!isPhaseTwoAllowed(context)) throw new ApiError("SERVICE_UNAVAILABLE");
   try { return passwordTestIterations(value); }
