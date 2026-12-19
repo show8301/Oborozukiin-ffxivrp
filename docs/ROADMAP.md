@@ -8,7 +8,7 @@
 
 本輪已完成本機程式及隔離測試，詳見 [交付](PRODUCTION_READINESS_2026-12-19.md)。無新 migration，既有 0001～0011 不改；正式仍需先核對並套用缺少版本，另行授權。程式生成 hosted config 已含正式 flags 及 hourly Cron，未套用雲端。不得直接推送 main／dev；下一步為本機人工操作、原生 Safari／實體裝置補驗及另行授權的發布。遠端初始化／Cron／安全標頭實際生效仍未驗證，不以本機結果代替。AGENTS 及其他對話既有變更保留。
 
-後續使用者已授權僅 dev／Staging 發布，進度見 [Staging 發布紀錄](PRODUCTION_READINESS_STAGING_2026-12-19.md)；不包含 main／Production 或正式帳號建立。
+後續本輪功能已由 dev 自動部署 Staging，Safari 圖片待使用者人工驗收，實際抽查與限制見 [Staging 發布紀錄](PRODUCTION_READINESS_STAGING_2026-12-19.md)；不包含 main／Production 或正式帳號建立。
 
 
 2026-12-18 發布更新：使用者已核准本輪 dev／Staging 發布；功能 `fb668d8`、D1 備份驗讀／0011 升級、圖片開關與店員榜／排序抽查及合成產物清理完成，既有資料保留。[入口與發布紀錄](BATCH6_STAGING_RELEASE_2026-12-18.md)。尚待 Staging 人工驗收，雲端 CPU 未驗證，Production 不變；下方「僅本機／尚未授權發布」為本輪發布前紀錄。

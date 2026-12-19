@@ -1,5 +1,7 @@
 # Production 啟用準備：本機交付
 
+後續功能已獲授權合入 dev 並發布 Staging，詳見 [Staging 發布紀錄](PRODUCTION_READINESS_STAGING_2026-12-19.md)。下方為本機完成時紀錄；main／Production 與正式帳號仍未操作。
+
 2026-12-19；起點 dev `10de61c`。本輪未提交、推送、部署、遠端 migration 或建立正式帳號，保留其他對話的工作樹與日常本機／雲端資料。未修改 AGENTS；無新 migration，未新增備份功能、資源或付費服務。
 
 ## 完成內容
