@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest';
-import { describeRecordEvent } from '../../src/client/features/pos/record-events';
+import { describeRecordEvent } from '../../src/client/features/pos/record-event-details';
 
 describe('historic record presentation',()=>{
   it('reads the real order event envelope without inventing an updated total',()=>{
