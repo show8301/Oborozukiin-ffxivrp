@@ -73,8 +73,8 @@
 .design-site .staff-profile { min-width:0; }
 .design-site .staff-profile .person-top {
   grid-template-columns:minmax(0,.88fr) minmax(0,1fr);
-  /* Keep corner petals out of the stretchable paper edges on long profiles. */
-  border-image-slice:220 100 260 fill;
+  /* Petals belong to the fixed corners, never the vertically stretched edges. */
+  border-image-slice:320 240 300 fill;
   padding:32px clamp(24px,3.3vw,48px) 38px;
   gap:36px;
   align-items:start;
@@ -119,3 +119,22 @@
 }
 .design-site .staff-profile .person-top:has(.photo-empty) { grid-template-columns:minmax(0,1fr); min-height:0; gap:24px; }
 .design-site .staff-scroll-stage { overflow-anchor:none; }
+
+/* Let long introductions use the paper below the portrait instead of leaving an empty column. */
+.design-site .staff-profile .person-top { display:flow-root; min-height:0; container:staff-paper / inline-size; }
+.design-site .staff-profile .person-portrait {
+  float:left; width:calc((100% - 36px) * .468); margin:12px 36px 24px 0;
+}
+.design-site .staff-profile .person-copy { overflow-wrap:anywhere; }
+.design-site .staff-profile .staff-scroll-services { clear:both; padding-top:24px; }
+.design-site .staff-profile .person-top:has(.photo-empty) .person-portrait { float:none; width:100%; margin:0 0 24px; }
+@media(min-width:768px) and (max-width:1100px) {
+  .design-site .staff-profile .person-portrait { width:calc((100% - 24px) * .468); margin-right:24px; }
+}
+@media(max-width:767px) {
+  .design-site .staff-profile .person-portrait { float:none; width:100%; margin:0 0 28px; }
+  .design-site .staff-profile .staff-scroll-services { padding-top:16px; }
+}
+@container staff-paper (max-width:34rem) {
+  .design-site .staff-profile .person-portrait:not(:has(.photo-empty)) { float:none; width:min(100%,340px); margin:0 auto 28px; }
+}
