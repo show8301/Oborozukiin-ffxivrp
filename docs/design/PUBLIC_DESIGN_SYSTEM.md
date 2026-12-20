@@ -10,6 +10,10 @@
 - Chromium 實際查看桌面 1440／1470px 與手機 320／390px 的代表頁面，包含長文續排、筆刷分類／錨點、商品長名稱與價格單位、榜單前三位／並列列表／空資料、繪馬長姓名、手機展卷與收合回焦、鍵盤 Enter 操作導覽及選人入口；抽查整頁無橫向溢出。未逐頁逐寬度跑完整矩陣。
 - CSS 差異空白檢查通過。純樣式修改未重跑完整 CI／型別／E2E；Safari、實機觸控、瀏覽器文字放大及本輪 reduced-motion 專項未驗證。使用者已確認此加大版，授權合入 dev 並推送以觸發 Staging；不等待雲端組建或再做驗收，不操作 main／Production。
 
+### Staging 組建補正
+
+`49a4c82` 的 Cloudflare 組建 `587a8842` 已通過 client／Worker／tools 三份 strict TypeScript 檢查，實際失敗於 `staff-rankings.test.ts` 的 JSON 子字串斷言：公開店員 UUID 偶然包含 `300`，被誤認為營收外洩。改以完整公開 payload 精確比對，覆蓋每筆資料的允許欄位及值；以包含 `200`／`300` 的固定 UUID 重現原失敗並防止再發。未修改正式網站、排行榜計算、API 或資料規則。補驗該檔 5 案、ESLint、Worker strict TypeScript 與差異空白檢查通過；不重跑完整本機 CI，沿既有 dev 推送重新觸發雲端 CI／Staging，不操作 main／Production。
+
 2026-12-09。視覺方向已選定，以下為首輪候選規格，適用 PUB-01、PUB-03 與 SCH-03。桌面與手機以同一份首頁內容，重組從月夜庭院走入和紙室內的閱讀順序。[選定視覺稿](homepage/moon-garden.png)
 
 ## 色彩與材質

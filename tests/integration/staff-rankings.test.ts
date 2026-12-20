@@ -15,7 +15,7 @@ beforeEach(async()=>{
  await env.DB.prepare("INSERT INTO business_dates(id,business_date,starts_at,ends_at,response_deadline,status,created_by,created_at,updated_at) VALUES(?,'2032-11-30',1,2,0,'CONFIRMED',?,0,0)").bind(schedule,actor).run();
  await env.DB.prepare("INSERT INTO customers(id,character_name,name_key,server,created_at,updated_at) VALUES(?,'合成榜客',?,'澳丁',0,0)").bind(customer,customer).run();
 });
-async function staff(publicFlag=true){const key=id();await env.DB.prepare("INSERT INTO staff_profiles(id,character_name,nickname,position,is_public,rp_levels_json,created_at,updated_at) VALUES(?,'合成角色','合成同名店員','SERVER',?,'[\"LIGHT\"]',0,0)").bind(key,Number(publicFlag)).run();return key;}
+async function staff(publicFlag=true,key=id()){await env.DB.prepare("INSERT INTO staff_profiles(id,character_name,nickname,position,is_public,rp_levels_json,created_at,updated_at) VALUES(?,'合成角色','合成同名店員','SERVER',?,'[\"LIGHT\"]',0,0)").bind(key,Number(publicFlag)).run();return key;}
 async function sale(staffIds:string[],amounts:number[],completed=start,status='COMPLETED',personal=false){
  const order=id();await env.DB.prepare("INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,status,cart_json,total,created_by,created_at,updated_at,completed_at) VALUES(?,?,?,'{}','{}',?,'[]',?,?,0,0,?)").bind(order,customer,schedule,status,amounts.reduce((a,b)=>a+b,0),actor,completed).run();
  for(let i=0;i<staffIds.length;i++){
@@ -26,14 +26,18 @@ async function sale(staffIds:string[],amounts:number[],completed=start,status='C
  return order;
 }
 it('Taiwan checkout month, late/cross-order/multi-staff frozen MENU/PERSONAL revenue; no public/minimum/salary income',async()=>{
- const a=await staff(),b=await staff();await sale([a,b],[100,200]);await sale([a],[200],start+1,'COMPLETED',true);
+ // Public identifiers may legitimately contain the same digits as private revenue totals.
+ const a=await staff(true,'00000200-0000-4000-8000-000000000001'),b=await staff(true,'00000300-0000-4000-8000-000000000002');await sale([a,b],[100,200]);await sale([a],[200],start+1,'COMPLETED',true);
  await sale([b],[9999],start-1);await sale([b],[9999],Date.parse('2033-01-01T00:00:00+08:00'));
  await sale([b],[9999],start,'VOIDED');await sale([b],[9999],start,'OPEN');
  await sale([],[]);await env.DB.prepare('UPDATE orders SET total=total+9999,minimum_charge=9999').run();
  await env.DB.prepare('UPDATE menu_items SET price=1,is_active=0 WHERE id=?').bind(menu).run();await env.DB.prepare('UPDATE personal_services SET price=0,deleted_at=1').run();
- const result=await staffRankings(env.DB,now);expect(result.entries.map(e=>[e.staffId,e.rank])).toEqual([[a,1],[b,2]]);
- expect(Object.keys(result).sort()).toEqual(['entries','month']);expect(Object.keys(result.entries[0]!).sort()).toEqual(['imageId','nickname','rank','staffId']);
- expect(JSON.stringify(result)).not.toMatch(/amount|salary|price|revenue|account|200|300/);
+ const result=await staffRankings(env.DB,now);
+ // Exact equality rejects private fields on every entry without matching digits inside IDs.
+ expect(result).toEqual({month:'2032-12',entries:[
+  {staffId:a,nickname:'合成同名店員',imageId:null,rank:1},
+  {staffId:b,nickname:'合成同名店員',imageId:null,rank:2},
+ ]});
  const response=await request('/api/public/rankings/staff');expect(response.status).toBe(200);expect(response.headers.get('Cache-Control')).toBe('no-store');
  expect((await request('/api/public/rankings/staff?month=2032-12')).status).toBe(400);
  const method=await request('/api/public/rankings/staff','POST',{});expect(method.status).toBe(405);expect(method.headers.get('Allow')).toBe('GET, HEAD');
