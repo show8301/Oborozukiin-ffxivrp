@@ -2,12 +2,16 @@
   --night:#242b39;
   --font-public-body:"The Peak","Iansui","Noto Serif TC",serif;
   --font-public-heading:var(--font-public-body);
+  --text-public-body:1.125rem;
+  --text-public-detail:1rem;
+  --text-public-small:.875rem;
   --paper:#eee7d8;
   --plum:#713e4b;
   --sakura:#cba0aa;
   background:var(--paper) url('/design/washi.webp') center/760px auto;
   color:var(--night);
   min-height:100vh;
+  font-size:var(--text-public-body);
   font-family:var(--font-public-body)
 }
 .design-site *{
@@ -70,7 +74,7 @@
   gap:34px;
   margin:0;
   padding:0;
-  font-size:1.15rem
+  font-size:1.25rem
 }
 .design-site .site-nav a{
   text-decoration:none;
@@ -116,7 +120,7 @@
   border-left:1px solid #b5a28b
 }
 .design-site .visit-strip h2{
-  font-size:1.15rem;
+  font-size:1.25rem;
   margin-bottom:6px
 }
 .design-site .visit-strip p{
@@ -181,7 +185,7 @@
 }
 .design-site .muted{
   color:#6b5d52;
-  font-size:.92rem
+  font-size:1.025rem
 }
 .design-site .staff-layout{
   display:grid;
@@ -209,7 +213,7 @@
   bottom:12px;
   background:#242131c9;
   color:#fff4e5;
-  font-size:.75rem;
+  font-size:var(--text-public-small);
   padding:3px 6px
 }
 .design-site .person-role{
@@ -269,7 +273,7 @@
   background:var(--plum);
   color:#fff4e5;
   padding:2px 4px;
-  font-size:.65rem
+  font-size:var(--text-public-small)
 }
 .design-site .mobile-picker{
   display:none
@@ -318,7 +322,7 @@
 .design-site .menu-label{
   background:var(--plum);
   color:var(--paper);
-  font-size:.7rem;
+  font-size:var(--text-public-small);
   padding:3px 8px
 }
 .design-site .ranking-content{
@@ -349,7 +353,7 @@
 }
 .design-site td span{
   display:block;
-  font-size:.85rem;
+  font-size:var(--text-public-detail);
   color:#6b5d52
 }
 .design-site .site-footer{
@@ -362,7 +366,7 @@
   font-size:1.5rem
 }
 .design-site .site-footer .footer-address,.design-site .site-footer .footer-holiday,.design-site .site-footer a{
-  font-size:.8rem;
+  font-size:var(--text-public-small);
   color:#d2c7b8
 }
 .design-site .site-footer a{
@@ -438,7 +442,7 @@
     font-size:3.4rem
   }
   .design-site .home-hero p{
-    font-size:1.05rem;
+    font-size:1.175rem;
     letter-spacing:.05em;
     margin-bottom:0
   }
@@ -507,7 +511,7 @@
     color:#452630;
     font-family:var(--font-public-heading);
     font-weight:700;
-    font-size:1.15rem
+    font-size:1.25rem
   }
   .design-site .roll-toggle::before{
     content:"";
@@ -561,7 +565,7 @@
     transition:transform 520ms
   }
   .design-site .roster-groups h3{
-    font-size:1rem;
+    font-size:var(--text-public-body);
     margin:10px 0 6px
   }
   .design-site .name-plaque{
@@ -588,10 +592,10 @@
     gap:18px
   }
   .design-site .menu-item h3{
-    font-size:1.1rem
+    font-size:1.2rem
   }
   .design-site .menu-item p{
-    font-size:.95rem
+    font-size:1.075rem
   }
   .design-site .menu-item .price{
     font-size:1.2rem
@@ -601,13 +605,13 @@
   }
   .design-site th,.design-site td{
     padding:14px 6px;
-    font-size:.85rem
+    font-size:var(--text-public-detail)
   }
   .design-site td:first-child{
     font-size:1.2rem
   }
   .design-site td span{
-    font-size:.72rem
+    font-size:var(--text-public-small)
   }
 }
 @media(prefers-reduced-motion:reduce){
@@ -619,7 +623,7 @@
 /* Static review edition: moonlight, paper and quiet personal encounters. */
 .design-site .eyebrow {
   color: var(--plum);
-  font-size: .85rem;
+  font-size: var(--text-public-detail);
   letter-spacing: .18em;
   margin-bottom: 10px;
 }
@@ -631,7 +635,7 @@
   border-block: 1px solid #b5a28b;
 }
 .design-site .home-announcements h3 { margin-top: 8px; }
-.design-site .announcement-label { color: var(--plum); font-size: .85rem; }
+.design-site .announcement-label { color: var(--plum); font-size: var(--text-public-detail); }
 .design-site .home-staff {
   display: flex;
   align-items: center;
@@ -666,11 +670,11 @@
   align-items: center;
 }
 .design-site .person-top h2 { font-size: 1.9rem; }
-.design-site .person-top h3 { font-size: 1.1rem; }
+.design-site .person-top h3 { font-size: 1.2rem; }
 .design-site .person-photo { height: 390px; }
 .design-site .desktop-roster { padding-left: 24px; }
 .design-site .desktop-roster .roster-groups section { margin-bottom: 16px; }
-.design-site .desktop-roster .roster-groups h3 { font-size: 1.1rem; margin-block: 10px; }
+.design-site .desktop-roster .roster-groups h3 { font-size: 1.2rem; margin-block: 10px; }
 .design-site .ema {
   display: inline-flex;
   width: 108px;
@@ -686,7 +690,7 @@
   writing-mode: vertical-rl;
   text-orientation: upright;
   font-family:var(--font-public-heading);
-  font-size: 1.03rem;
+  font-size: var(--text-public-body);
   font-weight: 600;
   letter-spacing: .04em;
   line-height: 1.4;
@@ -704,7 +708,7 @@
   background: url('/design/menu-paper-clear-left.webp') center/100% 100% no-repeat;
 }
 .design-site .menu-item img { aspect-ratio: 1; }
-.design-site .menu-item p:not(.price) { font-size: .9rem; color: #554d44; margin-top: 10px; }
+.design-site .menu-item p:not(.price) { font-size: var(--text-public-detail); color: #554d44; margin-top: 10px; }
 .design-site .menu-item h3 { font-size: 1.35rem; line-height: 1.7; }
 .design-site .menu-label { display: inline-block; vertical-align: middle; }
 .design-site .ranking-intro { text-align: center; margin-bottom: 30px; }
@@ -732,20 +736,20 @@
 .design-site .rank-honour.rank-1 { margin-top: 0; }
 .design-site .rank-honour:not(.rank-1) { margin-top: 26px; }
 .design-site .rank-number { font-family:var(--font-public-body); font-size: 3.5rem; color: var(--plum); line-height: 1.3; }
-.design-site .rank-number span { font-family:var(--font-public-body); font-size: .85rem; margin: 8px; }
+.design-site .rank-number span { font-family:var(--font-public-body); font-size: var(--text-public-detail); margin: 8px; }
 .design-site .rank-honour img { width: 100px; height: 116px; object-fit: cover; object-position: top; margin-top: 14px; }
 .design-site .rank-honour h3 { color: var(--night); font-size: 1.5rem; margin-block: 18px 4px; }
-.design-site .rank-detail { color: #6b5d52; font-size: .85rem; }
+.design-site .rank-detail { color: #6b5d52; font-size: var(--text-public-detail); }
 .design-site .rank-value { font-family:var(--font-public-body); font-size: 2rem; color: var(--plum); margin-top: 18px; }
-.design-site .rank-value small { display: block; font-family:var(--font-public-body); font-size: .75rem; letter-spacing: .06em; }
+.design-site .rank-value small { display: block; font-family:var(--font-public-body); font-size: var(--text-public-small); letter-spacing: .06em; }
 .design-site .ranking-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid #b5a28b; }
 .design-site .ranking-list li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; padding: 22px 28px; gap: 24px; border-bottom: 1px solid #b5a28b; }
 .design-site .list-rank { font-family:var(--font-public-body); color: var(--plum); font-size: 1.6rem; }
 .design-site .ranking-list h3 { margin: 0; font-size: 1.2rem; color: var(--night); }
-.design-site .ranking-list li > div p { color: #6b5d52; font-size: .8rem; margin-top: 4px; }
+.design-site .ranking-list li > div p { color: #6b5d52; font-size: var(--text-public-small); margin-top: 4px; }
 .design-site .list-value { font-family:var(--font-public-body); font-size: 1.4rem; white-space: nowrap; }
-.design-site .list-value small { font-family:var(--font-public-body); font-size: .7rem; margin-left: 8px; }
-.design-site .ranking-note { margin-top: 24px; font-size: .85rem; color: #6b5d52; }
+.design-site .list-value small { font-family:var(--font-public-body); font-size: var(--text-public-small); margin-left: 8px; }
+.design-site .ranking-note { margin-top: 24px; font-size: var(--text-public-detail); color: #6b5d52; }
 /* Preserve API rank order on every viewport, including tied places. */
 @media (min-width: 768px) and (max-width: 1100px) {
   .design-site .person-top { padding: 85px 48px; }
@@ -759,25 +763,25 @@
   .design-site .featured-person { gap: 18px; align-items: start; }
   .design-site .featured-person img { width: 132px; height: 176px; }
   .design-site .featured-person h2 { font-size: 1.35rem; }
-  .design-site .featured-person p:last-child { font-size: .9rem; }
+  .design-site .featured-person p:last-child { font-size: var(--text-public-detail); }
   .design-site .paper-button { text-align: center; }
   .design-site .person-top { padding: 105px 38px 120px; gap: 32px; min-height: 0; }
   .design-site .person-photo { height: auto; aspect-ratio: .85; }
   .design-site .person-top h2 { font-size: 1.7rem; }
   .design-site .menu-item { grid-template-columns: 36% minmax(0,1fr); padding: 26px 20px; gap: 16px; min-height: 200px; }
-  .design-site .menu-item h3 { font-size: 1.15rem; }
+  .design-site .menu-item h3 { font-size: 1.25rem; }
   .design-site .menu-grid { gap: 20px; }
   .design-site .ranking-intro h2 { font-size: 1.9rem; }
-  .design-site .ranking-intro > p:last-child { font-size: .9rem; }
+  .design-site .ranking-intro > p:last-child { font-size: var(--text-public-detail); }
   .design-site .ranking-tabs { margin-bottom: 30px; }
-  .design-site .ranking-tabs button { flex: 1; padding: 14px 10px; font-size: 1.1rem; }
+  .design-site .ranking-tabs button { flex: 1; padding: 14px 10px; font-size: 1.2rem; }
   .design-site .ranking-title-row { display: block; }
   .design-site .ranking-title-row h2 { margin-bottom: 6px; }
   .design-site .ranking-featured { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
   .design-site .rank-honour { margin-top: 0; padding: 24px; display: grid; grid-template-columns: 70px 1fr; gap: 0 12px; align-items: center; text-align: left; }
   .design-site .rank-honour:not(.rank-1) { margin-top: 0; }
   .design-site .rank-number { grid-column: 1; grid-row: 1 / span 3; font-size: 3rem; display: flex; flex-direction: column; align-items: center; }
-  .design-site .rank-number span { font-size: .65rem; margin: 0; }
+  .design-site .rank-number span { font-size: var(--text-public-small); margin: 0; }
   .design-site .rank-honour h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: 1.3rem; }
   .design-site .rank-detail { grid-column: 2; grid-row: 2; }
   .design-site .rank-value { grid-column: 2; grid-row: 3; font-size: 1.55rem; margin-top: 6px; }
@@ -789,9 +793,9 @@
   .design-site .rank-honour:has(img) .rank-value { font-size: 1.3rem; }
   .design-site .rank-honour:has(img) .rank-value small { display: block; margin-left: 0; }
   .design-site .ranking-list li { grid-template-columns: 34px 1fr auto; gap: 12px; padding: 18px 4px; }
-  .design-site .ranking-list h3 { font-size: 1rem; }
+  .design-site .ranking-list h3 { font-size: var(--text-public-body); }
   .design-site .list-rank { font-size: 1.3rem; }
-  .design-site .list-value { font-size: 1.1rem; text-align: right; }
+  .design-site .list-value { font-size: 1.2rem; text-align: right; }
   .design-site .list-value small { display: block; margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -830,6 +834,8 @@
   .design-site .category-links a { min-width: 120px; padding-inline: 26px; }
 }
 @media(max-width:359px) {
+  .design-site .header-inner { column-gap:12px; }
+  .design-site .wordmark { width:160px; }
   .design-site .featured-person { gap: 12px; }
   .design-site .featured-person img { width: 112px; height: 156px; }
   .design-site .person-top { padding-inline: 30px; }
@@ -856,10 +862,10 @@
 .design-site .service-group dl { margin: 0; }
 .design-site .service-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; padding-block: 22px; border-bottom: 1px solid #b5a28b80; align-items: baseline; }
 .design-site .service-row dt { font-weight: 600; }
-.design-site .service-row dt small { display: block; margin-top: 8px; font-size: .8rem; font-weight: 400; color: #554d44; }
+.design-site .service-row dt small { display: block; margin-top: 8px; font-size: var(--text-public-small); font-weight: 400; color: #554d44; }
 .design-site .service-row dd { margin: 0; text-align: right; white-space: nowrap; }
 .design-site .service-row dd > span { color: var(--plum); font-family:var(--font-public-body); font-size: 1.5rem; }
-.design-site .service-row dd small { font-family:var(--font-public-body); font-size: .8rem; }
+.design-site .service-row dd small { font-family:var(--font-public-body); font-size: var(--text-public-small); }
 .design-site .service-row dd > small { display: block; color: #554d44; margin-top: 4px; }
 @media(max-width:767px) {
   .design-site .category-links { gap: 6px; }
@@ -889,11 +895,11 @@
 .design-site .rank-honour h3,.design-site .ranking-list h3 { overflow-wrap:anywhere; min-width:0; }
 .design-site .rank-photo-empty { width:100px; height:116px; margin:14px auto 0; display:grid; place-items:center; background:#e9dfcf; color:#6b5d52; }
 .design-site .rank-list-photo { width:56px; height:56px; object-fit:cover; border-radius:50%; }
-.design-site .rank-list-empty { font-size:.75rem; color:#6b5d52; }
+.design-site .rank-list-empty { font-size:var(--text-public-small); color:#6b5d52; }
 .design-site .ranking-list li > div { min-width:0; }
 @media (max-width:767px) {
   .design-site .rank-honour:has(.rank-photo-empty) { grid-template-columns:50px 68px minmax(0,1fr); padding:24px 20px; gap:0 10px; }
-  .design-site .rank-honour .rank-photo-empty { grid-column:2; grid-row:1 / span 3; width:68px; height:90px; margin:0; font-size:.75rem; }
+  .design-site .rank-honour .rank-photo-empty { grid-column:2; grid-row:1 / span 3; width:68px; height:90px; margin:0; font-size:var(--text-public-small); }
   .design-site .rank-honour:has(.rank-photo-empty) h3 { grid-column:3; font-size:1rem; }
   .design-site .rank-honour:has(.rank-photo-empty) .rank-detail { grid-column:3; }
 }
@@ -905,14 +911,14 @@
 .design-site .menu-item-copy > p:not(.price):not(.menu-label) { white-space:pre-wrap; line-height:1.9; }
 .design-site .menu-item .price { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; line-height:1.6; }
 .design-site .menu-price-amount { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.design-site .menu-price-amount small { font-family:var(--font-public-body); font-size:.75rem; font-weight:400; }
-.design-site .menu-price-unit { font-family:var(--font-public-body); font-size:.85rem; font-weight:400; color:#554d44; overflow-wrap:anywhere; }
+.design-site .menu-price-amount small { font-family:var(--font-public-body); font-size:var(--text-public-small); font-weight:400; }
+.design-site .menu-price-unit { font-family:var(--font-public-body); font-size:var(--text-public-detail); font-weight:400; color:#554d44; overflow-wrap:anywhere; }
 .design-site .menu-item:not(:has(> img)) { min-height:0; padding-block:28px 32px; }
 .design-site .menu-grid { align-items:start; }
 @media(max-width:767px) {
  .design-site .menu-item { grid-template-columns:minmax(80px,30%) minmax(0,1fr); gap:12px; }
  .design-site .menu-item:not(:has(> img)) { grid-template-columns:minmax(0,1fr); padding-block:24px 28px; }
- .design-site .menu-item-copy h3 { font-size:1.05rem; }
+ .design-site .menu-item-copy h3 { font-size:1.175rem; }
  .design-site .menu-item .price { font-size:1.25rem; }
 }
 @media(max-width:359px) {
@@ -942,7 +948,7 @@
   flex:0 0 224px; width:224px; min-width:0; max-width:100%;
   height:84px; min-height:84px; padding:0 36px;
   background-size:224px 84px;
-  font-size:1.1rem; letter-spacing:.06em;
+  font-size:1.2rem; letter-spacing:.06em;
 }
 .design-site .category-links a span {
   max-width:100%; line-height:1.2;
@@ -976,10 +982,10 @@
   .design-site .ranking-featured .rank-number { display:block; font-size:2.6rem; }
   .design-site .ranking-featured .rank-number span { display:inline; margin:0 3px; }
   .design-site .podium-place-1 .rank-number { font-size:3.6rem; }
-  .design-site .ranking-featured .rank-honour h3 { margin:12px 0 4px; font-size:1.1rem; }
+  .design-site .ranking-featured .rank-honour h3 { margin:12px 0 4px; font-size:1.2rem; }
   .design-site .ranking-featured .rank-value { font-size:1.3rem; margin-top:10px; }
   .design-site .ranking-featured .rank-value small { display:block; margin:0; }
   .design-site .ranking-featured .rank-honour img,
   .design-site .ranking-featured .rank-honour .rank-photo-empty { width:64px; height:78px; margin:12px auto 0; }
-  .design-site .ranking-featured .rank-detail { font-size:.8rem; }
+  .design-site .ranking-featured .rank-detail { font-size:var(--text-public-small); }
 }

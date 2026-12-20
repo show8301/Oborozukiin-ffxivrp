@@ -4,21 +4,21 @@
 .design-site .album-print::before { content:""; position:absolute; width:116px; height:40px; top:-22px; left:calc(50% - 58px); background:url('/design/album-washi-tape.png') center/contain no-repeat; transform:rotate(-5deg); pointer-events:none; }
 .design-site .album-print:nth-child(even)::before { transform:rotate(6deg); }
 .design-site .photo-pair .album-print img { display:block; width:100%; height:auto; aspect-ratio:auto; object-fit:contain; }
-.design-site .album-print figcaption { position:static; background:transparent; display:flex; justify-content:space-between; gap:12px; padding:14px 4px 6px; color:#786858; font-size:.8rem; letter-spacing:.08em; overflow-wrap:anywhere; }
+.design-site .album-print figcaption { position:static; background:transparent; display:flex; justify-content:space-between; gap:12px; padding:14px 4px 6px; color:#786858; font-size:var(--text-public-small); letter-spacing:.08em; overflow-wrap:anywhere; }
 .design-site .album-print figcaption span { color:#a3907e; }
 @media(max-width:600px) { .design-site .staff-profile .photo-pair { grid-template-columns:minmax(0,1fr); gap:36px; }.design-site .album-print { padding:10px 10px 8px; } }
 .design-site .staff-scroll-services { margin-top:24px; overflow-wrap:anywhere; min-width:0; text-align:left; }
 .design-site .staff-scroll-services h3 { margin:24px 0 12px; }
 .design-site .staff-service-tags { display:flex; flex-wrap:wrap; gap:6px; }
-.design-site .staff-service-tags span { padding:3px 9px; border:1px solid #b5a28b80; color:var(--plum); font-size:.85rem; }
+.design-site .staff-service-tags span { padding:3px 9px; border:1px solid #b5a28b80; color:var(--plum); font-size:var(--text-public-detail); }
 .design-site .staff-service-list { list-style:none; padding:0; margin:0; }
 .design-site .staff-service-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; padding:12px 0; border-bottom:1px solid #b5a28b66; }
 .design-site .staff-service-list li > span { min-width:0; max-width:100%; }
 .design-site .staff-service-price { color:var(--plum); font-variant-numeric:tabular-nums; }
 .design-site .staff-service-price strong { font-weight:500; }
-.design-site .staff-service-price small { font-size:.75rem; }
-.design-site .staff-service-unit { color:#554d44; font-size:.85rem; }
-.design-site .staff-service-empty { color:#6c6256; font-size:.9rem; }
+.design-site .staff-service-price small { font-size:var(--text-public-small); }
+.design-site .staff-service-unit { color:#554d44; font-size:var(--text-public-detail); }
+.design-site .staff-service-empty { color:#6c6256; font-size:var(--text-public-detail); }
 
 /* Keep the approved scroll; let real content determine its reading height. */
 .design-site .staff-profile .person-top {
@@ -38,7 +38,7 @@
 .design-site .person-copy > p:empty { display:none; }
 .design-site .person-photo.photo-empty {
   display:grid; place-items:center; width:100%; height:auto; min-height:88px;
-  aspect-ratio:auto; padding:20px; margin:0; color:#6c6256; font-size:.9rem;
+  aspect-ratio:auto; padding:20px; margin:0; color:#6c6256; font-size:var(--text-public-detail);
   background:#eee7d866; border:1px solid #b5a28b66;
   -webkit-mask-image:none; mask-image:none;
 }
@@ -50,9 +50,9 @@
 .design-site .staff-service-unit { overflow-wrap:anywhere; }
 .design-site .featured-person { min-width:0; }
 .design-site .featured-person > div { min-width:0; overflow-wrap:anywhere; }
-.design-site .featured-person > .photo-empty { flex:0 0 150px; padding:24px 12px; color:#6c6256; font-size:.85rem; text-align:center; border:1px solid #b5a28b66; }
+.design-site .featured-person > .photo-empty { flex:0 0 150px; padding:24px 12px; color:#6c6256; font-size:var(--text-public-detail); text-align:center; border:1px solid #b5a28b66; }
 .design-site .desktop-roster .ema span { white-space:normal; height:100px; max-width:68px; overflow:hidden; overflow-wrap:anywhere; }
-.design-site .desktop-roster .ema-long-name span { font-size:.75rem; line-height:1.25; letter-spacing:0; }
+.design-site .desktop-roster .ema-long-name span { font-size:var(--text-public-small); line-height:1.25; letter-spacing:0; }
 @media(min-width:768px) and (max-width:1100px) {
  .design-site .staff-profile .person-top { padding:21px 26px; }
 }
