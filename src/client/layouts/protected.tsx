@@ -1,3 +1,4 @@
+import { confirmUnsavedNavigation } from '../components/ui/unsaved-changes';
 import { Feedback } from '../components/ui/feedback';
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
@@ -57,7 +58,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
   const permitted = session && (area === "password" || !session.mustChangePassword &&
     (area === "payroll" ? session.roles.includes("STAFF") && !!session.staffId : area === "admin" ? session.roles.includes("ADMIN") : area === "pos" ? session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") : session.roles.includes("STAFF") && !!session.staffId));
   async function logout() {
-    if (busy) return;
+    if (busy || !confirmUnsavedNavigation()) return;
     setBusy(true);
     try { await api("/auth/logout", { method: "POST" }); setSession(null); navigate("/login", { replace: true }); }
     catch (error) { setProblem(message(error)); }

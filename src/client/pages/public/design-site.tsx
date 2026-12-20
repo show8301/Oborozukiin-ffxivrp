@@ -13,7 +13,7 @@ import { PublicExperience } from './public-experience';
 const asset = (name: string) => "/design/" + name + ".webp";
 const navigation = [
   ["/", "首頁"], ["/about", "關於本院"], ["/staff", "店員介紹"],
-  ["/menu", "菜單"], ["/rankings", "消費榜"],
+  ["/menu", "菜單"], ["/rankings", "排行榜"],
 ] as const;
 function Home() {
   return <>

@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '../../components/ui/unsaved-changes';
 import { Feedback } from '../../components/ui/feedback';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -16,7 +17,7 @@ export function MenuManagementPage() {
     if (!signal?.aborted) { setData(next); setGeneration(v => v+1); setOrderGroup(null); setError(''); }
   },[]);
   useEffect(() => { const c = new AbortController(); void load(c.signal).catch(e => { if (!c.signal.aborted) setError(message(e)); }); return () => c.abort(); },[load]);
-  useEffect(() => { const unload = (event: BeforeUnloadEvent) => { if (orderGroup) { event.preventDefault(); event.returnValue = ''; } }; window.addEventListener('beforeunload',unload); return () => window.removeEventListener('beforeunload',unload); },[orderGroup]);
+  useUnsavedChanges(orderGroup !== null, busy);
   const selectedItem = params.get('item'),selectedCategory = params.get('category');
   const item = data?.items.find(row => row.id === selectedItem),category = data?.categories.find(row => row.id === selectedCategory);
   const editingItem = !!data && (selectedItem === 'new' || !!item),editingCategory = !!data && !selectedItem && (selectedCategory === 'new' || !!category);
@@ -29,7 +30,7 @@ export function MenuManagementPage() {
   };
   async function saved() { await load(); setParams({}); setNotice('資料與圖片已儲存，可重新整理確認。'); }
   return <div className="admin-menu"><header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 菜單</p><h1>菜單管理</h1><p>餐飲與各項服務依分類管理。公開但下架顯示「暫停供應」。</p></div></header><div className="admin-toolbar">
-    <Link to="/menu" onClick={event => { if (orderGroup && !window.confirm('排序尚未儲存，確定離開？')) event.preventDefault(); }}>查看公開菜單 →</Link></div>
+    <Link to="/menu">查看公開菜單 →</Link></div>
     {error && <Feedback kind="error">{error}</Feedback>}{notice && <Feedback kind="success">{notice}</Feedback>}
     {orderGroup && <p>請先儲存或取消目前這組排序，再編輯資料或調整另一組。</p>}
     <button disabled={busy} onClick={() => { if (window.confirm('重新讀取將捨棄尚未儲存的排序，確定繼續？')) void load().then(() => setNotice('已重新讀取資料。')).catch(e => setError(message(e))); }}>重新讀取資料</button>

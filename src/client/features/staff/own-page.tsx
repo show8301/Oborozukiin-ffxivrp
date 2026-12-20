@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '../../components/ui/unsaved-changes';
 import { Feedback } from '../../components/ui/feedback';
 import { ServiceFields,serviceForm } from './service-fields';
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +16,9 @@ export function OwnStaffPage() {
   const [problem, setProblem] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false), [imageDirty, setImageDirty] = useState(false), [imageBusy, setImageBusy] = useState(false);
+  const [formRevision, setFormRevision] = useState(0);
+  useUnsavedChanges(dirty || imageDirty, busy || imageBusy);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,10 +60,10 @@ export function OwnStaffPage() {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     const tags = (name: string) => String(values.get(name) ?? "").split(/[,、]/).map((tag) => tag.trim()).filter(Boolean);
-    void perform(async () => setProfile(await api<Profile>("/staff-portal/profile", jsonRequest("PATCH", {
+    void perform(async () => { setProfile(await api<Profile>("/staff-portal/profile", jsonRequest("PATCH", {
       introduction: values.get("introduction"), keywords: tags("keywords"), version:profile?.version, ...serviceForm(values),
       rpLevels: values.getAll("rpLevels"),
-    }))), "個人資料已更新。");
+    }))); setDirty(false); setFormRevision(value => value + 1); }, "個人資料已更新。");
   }
 
   return (
@@ -71,11 +75,12 @@ export function OwnStaffPage() {
       {profile && (
         <>
           <section className="own-profile-panel"><h2>{profile.characterName} · {profile.nickname}</h2><p className="own-form-hint">個人資料與服務一起儲存；圖片請在下方另行儲存。</p>
-          <form className="staff-form" onSubmit={edit} key={profile.version}><fieldset disabled={busy}>
+          {dirty && <p role="status">個人資料與服務尚未儲存。</p>}
+          <form className="staff-form" onSubmit={edit} key={formRevision} onChangeCapture={() => setDirty(true)}><fieldset disabled={busy}>
             <section className="own-introduction"><h3>介紹與關鍵詞</h3><label>個人介紹<textarea name="introduction" rows={6} maxLength={4000} defaultValue={profile.introduction} /></label>
             <label>個性關鍵詞<input name="keywords" defaultValue={profile.keywords.join("、")} aria-describedby="tag-instructions" /></label>
             <small id="tag-instructions">以頓號分隔標籤。</small></section>
-            <ServiceFields offerings={profile.offerings} services={profile.personalServices}/>
+            <ServiceFields offerings={profile.offerings} services={profile.personalServices} onDirty={() => setDirty(true)}/>
             <fieldset>
               <legend>RP 程度</legend>
               {Object.entries(rpNames).map(([level, name]) => (
@@ -84,7 +89,7 @@ export function OwnStaffPage() {
             </fieldset>
             <button className="portal-primary" disabled={busy}>儲存個人資料</button></fieldset>
           </form></section>
-          <section className="own-profile-panel own-image-panel"><StaffImages profile={profile} base="/staff-portal" reload={async () => setProfile(await api<Profile>("/staff-portal/profile"))} /></section>
+          <section className="own-profile-panel own-image-panel"><StaffImages onDirty={setImageDirty} onBusy={setImageBusy} profile={profile} base="/staff-portal" reload={async () => setProfile(await api<Profile>("/staff-portal/profile"))} /></section>
         </>
       )}
     </div>

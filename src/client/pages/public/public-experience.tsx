@@ -75,6 +75,13 @@ export function PublicExperience({ children }: { children: ReactNode }) {
   const busy = !started || pending.size > 0;
   const shown = !bypassed && (busy || visible);
   useEffect(() => {
+    if (!shown) return;
+    // Cap the overlay, not the request: available content remains usable while
+    // individual sections keep their existing loading/error handling.
+    const timer = window.setTimeout(() => { setBypassed(true); setRevealed(true); }, 30_000);
+    return () => window.clearTimeout(timer);
+  }, [shown]);
+  useEffect(() => {
     if (!shown || reduced) { setMinimumElapsed(true); return; }
     setMinimumElapsed(false);
     // Count from presentation, alongside real loading, rather than after it.

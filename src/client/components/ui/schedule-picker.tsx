@@ -1,5 +1,5 @@
 import { Feedback } from '../../components/ui/feedback';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { MenuDialog } from '../../features/menu/menu-dialog';
 import './schedule-picker.css';
@@ -13,15 +13,16 @@ export function SchedulePicker({ schedules,value,onChange,disabled=false,label='
 }) {
   const [open,setOpen] = useState(false), [month,setMonth] = useState(''), [search,setSearch] = useState('');
   const current = schedules.find(schedule => schedule.id === value);
+  const labelId = useId(), valueId = useId();
   const matches = schedules.filter(schedule => (!month || schedule.businessDate.startsWith(month)) &&
     `${schedule.businessDate} ${time(schedule.startsAt)} ${time(schedule.endsAt)}`.includes(search.trim()));
   return <div className="schedule-choice" onKeyDown={event => {
     // The POS picker lives inside the order-search form. Filtering must not submit it.
     if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault();
   }}>
-    <span className="schedule-choice-label">{label}</span>
-    <button type="button" className="schedule-choice-trigger" disabled={disabled} aria-haspopup="dialog" onClick={() => {setMonth('');setSearch('');setOpen(true);}}>
-      <span>{current ? <><strong>{current.businessDate}</strong><small>{time(current.startsAt)} ～ {time(current.endsAt)}{current.settlementId ? ' · 已結算' : ''}</small></> : <strong>請選擇場次</strong>}</span>
+    <span className="schedule-choice-label" id={labelId}>{label}</span>
+    <button type="button" className="schedule-choice-trigger" disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => {setMonth('');setSearch('');setOpen(true);}}>
+      <span id={valueId}>{current ? <><strong>{current.businessDate}</strong><small>{time(current.startsAt)} ～ {time(current.endsAt)}{current.settlementId ? ' · 已結算' : ''}</small></> : <strong>請選擇場次</strong>}</span>
       <span className="schedule-choice-action">選擇場次</span>
     </button>
     {open && <MenuDialog title="選擇營業場次" busy={disabled} close={() => setOpen(false)} hasUnsavedChanges={false} className="schedule-choice-dialog" initialFocus="input[type=search]">

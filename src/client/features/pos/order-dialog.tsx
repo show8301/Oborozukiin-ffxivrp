@@ -1,6 +1,7 @@
+import { statusName as statuses } from './order-status';
 import { Feedback } from '../../components/ui/feedback';
 import { canProvide } from '../../../shared/services';
-import { useRef,useState } from 'react';
+import { useId,useRef,useState } from 'react';
 import { api,jsonRequest,message,RequestError } from '../api';
 import type { CheckoutCheck,Order,OrderLine,PosCatalog,Server } from '../../../shared/pos';
 import { checkoutText,lineKey,safeTotal,SERVERS } from '../../../shared/pos';
@@ -8,8 +9,8 @@ import { MenuDialog } from '../menu/menu-dialog';
 import { useSession } from '../../layouts/protected';
 const fmt=(n:number)=>n.toLocaleString('zh-TW');
 const when=(n:number)=>new Date(n).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
-const statuses={OPEN:'未結帳',COMPLETED:'已結帳',CANCELLED:'已取消',VOIDED:'已作廢'};
 export function PosOrderDialog({initial,catalog,initialSchedule,close,changed}:{initial?:Order;catalog:PosCatalog;initialSchedule:string;close:()=>void;changed:(order:Order)=>void}){
+ const copyId=useId();
  const session=useSession(),id=useRef(initial?.id??crypto.randomUUID()).current;
  const [order,setOrder]=useState(initial),[name,setName]=useState(initial?.customer.characterName??''),[server,setServer]=useState<Server>(initial?.customer.server??SERVERS[0]),[schedule,setSchedule]=useState(initial?.scheduleId??initialSchedule),[lines,setLines]=useState<OrderLine[]>(initial?.lines??[]),[minimumCharge,setMinimumCharge]=useState(initial?.minimumCharge??0),[note,setNote]=useState(initial?.note??''),[category,setCategory]=useState(catalog.categories[0]?.id??''),[staff,setStaff]=useState(''),[check,setCheck]=useState<CheckoutCheck>(),[error,setError]=useState(''),[status,setStatus]=useState(''),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);
  const signature=JSON.stringify({name,server,schedule,lines,note,minimumCharge}),[baseline,setBaseline]=useState(signature),pending=useRef<{signature:string;key:string}|undefined>(undefined),lock=useRef(false);
@@ -60,7 +61,7 @@ export function PosOrderDialog({initial,catalog,initialSchedule,close,changed}:{
  </section></div>
  <footer className="pos-order-actions"><button disabled={busy} onClick={()=>void run(async()=>{await navigator.clipboard.writeText(checkoutText(display));setStatus('已複製明細'+(dirty?'（未儲存草稿）':''));})}>複製遊戲用明細</button>{order?.status==='OPEN'&&<button disabled={busy} onClick={()=>{if(window.confirm('確定取消這張未結單？未儲存草稿將放棄，保留已儲存紀錄。'))void run(async()=>{await api('/pos/orders/'+id+'/cancel',jsonRequest('POST',{operationId:crypto.randomUUID(),version:order.version}));const latest=await api<Order>('/pos/orders/'+id);adopt(latest);changed(latest);setStatus('訂單已取消');});}}>取消未結單</button>}
  {order?.status==='COMPLETED'&&session?.roles.includes('ADMIN')&&<form className="pos-row" onSubmit={e=>{e.preventDefault();if(window.confirm('確定整筆作廢？此操作保留原明細，不可復原。'))void run(async()=>{await api('/admin/orders/'+id+'/void',jsonRequest('POST',{operationId:crypto.randomUUID(),version:order.version,reason}));const latest=await api<Order>('/pos/orders/'+id);adopt(latest);changed(latest);setStatus('已作廢');});}}><label>作廢原因<input value={reason} onChange={e=>setReason(e.target.value)} required maxLength={2000}/></label><button disabled={busy||!reason.trim()}>整筆作廢</button></form>}
- </footer><details><summary>檢視可複製文字</summary><textarea readOnly value={checkoutText(display)} rows={6}/></details>
+ </footer><details><summary>檢視可複製文字</summary><label htmlFor={copyId}>遊戲用結帳明細（可選取複製）</label><textarea id={copyId} readOnly value={checkoutText(display)} rows={6}/></details>
  </>}
  </MenuDialog>;
 }

@@ -87,3 +87,7 @@
  .portal-pos .pos-list-filters > :is(.pos-filter-other,.pos-filter-reload) { grid-column:auto; font-size:.8rem; padding-inline:10px; }
  .portal-pos .pos-list-filters > .pos-filter-reload { min-width:0; }
 }
+
+.pos-load-more {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;}
+.pos-load-more p {font-size:.85rem;margin:0;}
+.portal-designed .pos-load-more [aria-disabled=true] {color:var(--color-muted);background:#eeece8;border-color:var(--color-border);cursor:default;}

@@ -1,0 +1,32 @@
+.portal-admin .admin-records form.admin-record-filters {display:block;padding:24px;}
+.admin-record-filters fieldset {margin:0;min-width:0;}
+.admin-record-filters legend {font-weight:600;margin-bottom:16px;}
+.admin-record-filters .record-filter-basic {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:16px;align-items:end;}
+.admin-records .record-filter-basic button {margin:0;}
+.record-filter-more {margin-top:20px;border-top:1px solid var(--color-border);padding-top:16px;}
+.record-filter-more summary {cursor:pointer;min-height:44px;align-content:center;color:var(--color-primary,#713e4b);font-weight:600;}
+.admin-record-filters .record-filter-advanced {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:16px;}
+.admin-records .record-filter-notice {font-size:.85rem;line-height:1.7;margin:16px 0 0;}
+.record-sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.record-applied {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:20px 24px;border:1px solid var(--color-border);background:var(--color-panel);border-radius:6px;overflow-wrap:anywhere;}
+.record-applied h2 {font-size:1rem;margin:0;grid-column:1;}
+.record-applied p {line-height:1.8;font-size:.9rem;margin:0;grid-column:1;}
+.record-applied > :is(a,button) {grid-column:2;grid-row:1 / span 2;}
+.record-applied small {grid-column:1 / -1;margin-top:4px;color:var(--color-muted);line-height:1.7;}
+.record-export {display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 16px;border:1px solid var(--color-control-border);border-radius:4px;text-underline-offset:4px;}
+.record-event-list {list-style:none;padding:0;margin:20px 0;}
+.record-event-list > li {border:1px solid var(--color-border);border-radius:4px;padding:16px;margin-bottom:16px;overflow-wrap:anywhere;}
+.record-event-list header {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;}
+.record-event-list header span,.record-event-list p {color:var(--color-muted);font-size:.85rem;line-height:1.8;}
+.record-event-list p {margin:8px 0;}
+.record-event-list ul {padding-left:20px;font-size:.9rem;line-height:1.9;}
+.record-event-list details {margin-top:12px;}
+.record-event-list summary {cursor:pointer;min-height:44px;align-content:center;}
+@media(max-width:760px){
+ .portal-admin .admin-records form.admin-record-filters {padding:20px 16px;}
+ .admin-record-filters .record-filter-basic,.admin-record-filters .record-filter-advanced {grid-template-columns:minmax(0,1fr);}
+ .record-filter-basic button {width:100%;}
+ .record-applied {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:20px 16px;}
+ .record-export,.record-applied > button {width:100%;justify-content:center;text-align:center;}
+ .record-event-list > li {padding:14px;}
+}

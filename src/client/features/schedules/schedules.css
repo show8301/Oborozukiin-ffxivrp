@@ -145,3 +145,11 @@
 .portal-designed .schedule-management .schedule-card.calendar-session {padding:0;margin:0 0 28px;border:0;}
 @media(max-width:760px){.portal-designed .calendar-month-controls button{min-width:44px;}.portal-designed .calendar-month-controls input{max-width:140px;}}
 @media(max-width:370px){.portal-designed .schedule-management .calendar-toolbar{grid-template-columns:minmax(0,1fr);}.calendar-month-controls{justify-content:space-between;}.portal-designed .calendar-month-controls input{max-width:152px;}.portal-designed .schedule-management .calendar-toolbar>button:last-child{justify-self:end;}}
+
+/* Keep the date shortcut beside reload, below the month controls on phones. */
+@media(max-width:760px){
+ .portal-designed .schedule-management .calendar-toolbar {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .calendar-toolbar .calendar-month-controls {grid-column:1 / -1;justify-content:center;}
+ .calendar-toolbar .calendar-jump-today {grid-column:1;justify-self:start;}
+ .portal-designed .schedule-management .calendar-toolbar > button:last-child {grid-column:2;justify-self:end;}
+}

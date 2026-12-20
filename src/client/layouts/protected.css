@@ -107,7 +107,7 @@
 .portal-designed button:hover:not(:disabled) { background: #eee7dc; border-color: #a69b8e; }
 .portal-designed button.portal-primary, .portal-designed .staff-form > fieldset > button, .portal-designed .menu-order-actions > button:first-of-type { background: #713e4b; color: #fffaf3; border-color: #713e4b; }
 .portal-designed button.portal-primary:hover:not(:disabled), .portal-designed .staff-form > fieldset > button:hover:not(:disabled) { background: #5a303d; border-color: #5a303d; }
-.portal-designed input:not([type=checkbox]), .portal-designed select, .portal-designed textarea { min-height: 44px; padding: 10px 12px; background: #fffdf8; border-color: #bdb5a9; border-radius: 4px; }
+.portal-designed input:not([type=checkbox]), .portal-designed select, .portal-designed textarea { min-height: 44px; padding: 10px 12px; background: #fffdf8; border-color: var(--color-control-border, #897b6e); border-radius: 4px; }
 .portal-designed textarea { resize: vertical; line-height: 1.7; }
 .portal-designed input[type=checkbox] { width: 18px; height: 18px; accent-color: #713e4b; flex-shrink: 0; }
 .portal-designed .staff-form label { font-size: .9rem; }

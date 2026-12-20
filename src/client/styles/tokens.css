@@ -5,6 +5,7 @@
   --color-muted: #d2c8b6;
   --color-focus: #f3b9cd;
   --color-border: #87857e;
+  --color-control-border: #897b6e;
   --color-danger: #ffc2bf;
   --space: 1rem;
   color: var(--color-text);

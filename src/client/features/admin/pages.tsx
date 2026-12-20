@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '../../components/ui/unsaved-changes';
 import { CreateAccountForm } from './temporary-password';
 import { Feedback } from '../../components/ui/feedback';
 import { POSITION_NAMES } from '../../../shared/payroll';
@@ -102,6 +103,7 @@ export function StaffManagementPage() {
   const [selected, setSelected] = useState<string>();
   const [busy,setBusy]=useState(false),[sortDirty,setSortDirty]=useState(false),[editDirty,setEditDirty]=useState(false),[imageDirty,setImageDirty]=useState(false);
   const [creating, setCreating] = useState(false);
+  useUnsavedChanges(sortDirty, busy);
   const profile = staff?.find((row) => row.id === selected);
   return <div className="staff-management">
     <header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 店員</p><h1>店員管理</h1><p>整理館內名單，維護每位店員的公開介紹與服務。</p></div><button className="portal-primary" disabled={busy || sortDirty || !!selected || creating} onClick={()=>setCreating(true)}>新增店員</button></header>
