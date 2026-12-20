@@ -67,3 +67,55 @@
 }
 
 .design-site .person-keywords > span { color:var(--plum); font-weight:600; }
+
+/* 月下人物帖: retain the approved scroll/ema, refine only its contents. */
+.design-site .staff-layout { align-items:start; }
+.design-site .staff-profile { min-width:0; }
+.design-site .staff-profile .person-top {
+  grid-template-columns:minmax(0,.88fr) minmax(0,1fr);
+  /* Keep corner petals out of the stretchable paper edges on long profiles. */
+  border-image-slice:220 100 260 fill;
+  padding:32px clamp(24px,3.3vw,48px) 38px;
+  gap:36px;
+  align-items:start;
+}
+.design-site .staff-profile .person-portrait { margin:12px 0 0; min-width:0; }
+.design-site .staff-profile .person-photo:not(.photo-empty) {
+  display:block; width:100%; height:auto; aspect-ratio:3/4;
+  object-fit:cover; object-position:top;
+}
+.design-site .staff-profile .person-copy h2 { font-size:clamp(1.8rem,2.5vw,2.25rem); color:var(--plum); margin:8px 0 16px; }
+.design-site .staff-profile .person-copy > p { line-height:2; }
+.design-site .staff-profile .person-copy > h3 { margin-top:28px; color:var(--plum); }
+.design-site .staff-profile .person-role { border:0; padding-bottom:0; margin-bottom:26px; }
+.design-site .staff-scroll-services { border-top:1px solid #b5a28b80; padding-top:8px; margin-top:28px; }
+.design-site .staff-scroll-services h3 { color:var(--plum); margin-top:22px; }
+.design-site .staff-service-tags { gap:8px; }
+.design-site .staff-service-tags span { background:#fffaf22b; }
+.design-site .staff-service-list li { padding-block:15px; }
+.design-site .staff-album { margin-top:40px; }
+.design-site .staff-scroll-stage { position:relative; min-width:0; }
+.design-site .staff-scroll-window { position:relative; }
+.design-site .staff-scroll-stage[data-switching] .staff-scroll-window { overflow:hidden; }
+.design-site .staff-switch-roller {
+  display:none; position:absolute; left:8px; right:8px; bottom:0; height:28px;
+  background:url('/design/roller-bottom.webp') center/100% 100% no-repeat;
+  border-radius:5px; box-shadow:0 3px 5px #47322433; pointer-events:none;
+}
+.design-site .staff-scroll-stage[data-switching] .staff-switch-roller { display:block; }
+.design-site .desktop-roster { align-self:start; }
+.design-site .desktop-roster .ema:focus-visible { outline:2px solid var(--plum); outline-offset:3px; }
+@media(min-width:768px) and (max-width:1100px) {
+  .design-site .staff-profile .person-top { gap:24px; padding-inline:24px; }
+}
+@media(max-width:767px) {
+  .design-site .staff-profile .person-top { grid-template-columns:minmax(0,1fr); padding:24px 16px 32px; gap:28px; }
+  .design-site .staff-profile .person-portrait { margin:0; }
+  .design-site .staff-profile .person-photo:not(.photo-empty) { aspect-ratio:4/5; }
+  .design-site .staff-profile .person-copy h2 { font-size:1.8rem; margin-top:0; }
+  .design-site .staff-profile .person-copy > p { line-height:1.9; }
+  .design-site .staff-scroll-services { margin-top:24px; }
+  .design-site .staff-album { margin-top:30px; }
+}
+.design-site .staff-profile .person-top:has(.photo-empty) { grid-template-columns:minmax(0,1fr); min-height:0; gap:24px; }
+.design-site .staff-scroll-stage { overflow-anchor:none; }
