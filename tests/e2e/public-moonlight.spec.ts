@@ -122,7 +122,11 @@ test('loading hands off to a monotonic title reveal without a second brightness 
   expect(revealedFrames.length).toBeGreaterThan(10);
   expect(frames.some(frame=>frame.cover>0&&frame.cover<1)).toBe(true);
   expect(frames.every(frame=>!frame.wash)).toBe(true);
-  for(let i=1;i<revealedFrames.length;i++)expect(revealedFrames[i].title).toBeGreaterThanOrEqual(revealedFrames[i-1].title-.02);
+  let previousTitle:number|undefined;
+  for(const frame of revealedFrames){
+    if(previousTitle!==undefined)expect(frame.title).toBeGreaterThanOrEqual(previousTitle-.02);
+    previousTitle=frame.title;
+  }
   expect(revealedFrames.at(-1)?.title).toBe(1);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('main')).toBeFocused();
