@@ -10,6 +10,7 @@ import "./public-fonts.css";
 import "./design-site.css";
 import { PublicExperience } from './public-experience';
 import { SakuraPetals } from './sakura/sakura-petals';
+import { BrandMark } from './brand-mark';
 
 const asset = (name: string) => "/design/" + name + ".webp";
 const navigation = [
@@ -129,7 +130,7 @@ export function DesignSite() {
   const title = navigation.find(([path]) => path === pathname)?.[1];
   const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="container"><DesignStaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
   return <>{title && <SakuraPetals />}<PublicExperience key={pathname}><div className="design-site">
-    <header className="site-header"><div className="container header-inner"><Link to="/" aria-label="朧月館首頁"><img className="wordmark" src={asset("brand")} alt="朧月館" /></Link>
+    <header className="site-header"><div className="container header-inner"><Link className="site-brand" to="/" aria-label="朧月館首頁"><BrandMark /></Link>
       <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>
       <nav id="site-nav" className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label="網站導覽">{navigation.map(([path, label]) =>
         <NavLink key={path} to={path} end onClick={() => setMenuOpen(false)}>{label}</NavLink>)}</nav>

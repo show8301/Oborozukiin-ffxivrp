@@ -1,5 +1,11 @@
 # UI / UX 設計方向（非正式視覺稿）
 
+## 畫師品牌圖（2026-12-21，本機確認／Staging 發布）
+
+公開五頁共用導覽及首次 loading 試用使用者提供的圓形 logo＋橫式題字；全站 favicon 使用原始 64px PNG。使用者比較原色及七種亮度後，指定本機導覽品牌亮度 1.2 倍、首次 loading 品牌亮度 0.9 倍；僅調整亮度，不改飽和度，首次 loading 保留淡梅色襯影。題字僅以 CSS 收緊透明留白；圖檔等比例縮小、自託管，未重新繪製畫師作品。直式題字暫未使用。首次／一般 loading 時序、傘動畫及其他流程不變。
+
+本機入口：[首頁](http://127.0.0.1:4173/)，重新整理查看首次 loading。已實際查看 Chromium 桌面 1470px、手機 390px 與 320px，含首次品牌、一般 loading、手機選單展開與鍵盤 Enter 切頁；320px 無橫向溢出。受影響 TSX 的 ESLint、差異空白檢查通過，favicon 與原檔雜湊相同。Safari、實機及完整螢幕閱讀器未驗證；未跑完整 CI。最新亮度已在本機 Chromium 桌面實際查看，computed filter 確認為 brightness(1.2) 與 brightness(0.9)；本次未重測手機排版。[C] 使用者已確認本機效果，授權將本次 logo、favicon 與首次 loading 調整提交至 dev，隨推送觸發 Staging 自動組建／部署。依要求到觸發即停止，不等待組建結果或執行 Staging 驗收；Production 尚未發布。比較頁、七張 JPG 與 ZIP 僅留於 .codex-tmp，不納入部署。
+
 ## 公開櫻花花瓣：dev／Staging 發布（2026-12-21）
 
 [C] 使用者已確認公開首頁、關於本院、店員介紹、菜單及排行榜的花瓣本機效果，並授權合入 dev、推送觸發 Staging。**本機人工確認通過；本輪以推送 dev 觸發 Staging 自動組建／部署，不等待結果、不另做驗收；Staging 部署成功及驗收尚未確認；Production 未發布**。本節不改變下方已發布字級與既有動態的驗收狀態。

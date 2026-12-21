@@ -5,6 +5,7 @@ import './public-experience.css';
 import { usePublicMotion } from './use-public-motion';
 import { PUBLIC_LOADING_TIMING, usePublicLoading } from './use-public-loading';
 import { FoldingWagasa } from './folding-wagasa';
+import { BrandMark } from './brand-mark';
 
 let enteredPublicSite = false;
 
@@ -42,7 +43,7 @@ export function PublicLoadingScreen({ initial, leaving = false, released = false
     <div className="public-loading-backdrop" aria-hidden="true"/>
     <div className="public-loading-copy">
       <p className="public-loading-eyebrow">月色深處，留一席給你</p>
-      <h2 id="public-loading-title">{initial ? '朧月館' : '片刻，續一席月夜'}</h2>
+      <h2 id="public-loading-title" className={initial?'public-loading-brand':undefined} aria-label={initial?'朧月館':undefined}>{initial ? <BrandMark /> : '片刻，續一席月夜'}</h2>
       <p className="public-loading-message" role="status">{initial ? '正在為您備好一席月夜…' : '正在讀取頁面內容…'}</p>
     </div>
     <div className="public-loading-umbrella" aria-hidden="true"><div className="public-wagasa-spin">{initial?<img src="/design/loading-wagasa.webp" alt="" width="768" height="768" fetchPriority="high" />:<FoldingWagasa/>}</div></div>
