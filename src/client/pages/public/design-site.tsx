@@ -9,6 +9,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import "./public-fonts.css";
 import "./design-site.css";
 import { PublicExperience } from './public-experience';
+import { SakuraPetals } from './sakura/sakura-petals';
 
 const asset = (name: string) => "/design/" + name + ".webp";
 const navigation = [
@@ -127,7 +128,7 @@ export function DesignSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const title = navigation.find(([path]) => path === pathname)?.[1];
   const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="container"><DesignStaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
-  return <PublicExperience key={pathname}><div className="design-site">
+  return <>{title && <SakuraPetals />}<PublicExperience key={pathname}><div className="design-site">
     <header className="site-header"><div className="container header-inner"><Link to="/" aria-label="朧月館首頁"><img className="wordmark" src={asset("brand")} alt="朧月館" /></Link>
       <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>
       <nav id="site-nav" className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label="網站導覽">{navigation.map(([path, label]) =>
@@ -137,5 +138,5 @@ export function DesignSite() {
       {pages[pathname] ?? <div className="container"><Link to="/">返回首頁</Link></div>}
     </main>
     <footer className="site-footer"><div className="container"><p className="footer-brand">朧月館</p><p className="footer-address">鳳凰 穹頂皓天 7-52</p><p className="footer-holiday">每週一、四固定店休</p><Link to="/staff-portal">店員專區</Link></div></footer>
-  </div></PublicExperience>;
+  </div></PublicExperience></>;
 }

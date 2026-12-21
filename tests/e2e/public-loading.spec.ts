@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test';
 const layer='.public-loading';
 
 test('minimums remain intact; first exit lasts 1.6s and page exit 1.5s with earlier interaction handoff', async ({page}) => {
-  await page.clock.install();
+  // Freeze before navigation: assertion/asset wall time must not advance the
+  // narrow 100ms handoff boundary, especially with a decorative RAF running.
+  await page.clock.install({time:new Date('2030-01-01T00:00:00Z')});
+  await page.clock.pauseAt(new Date('2030-01-01T00:00:01Z'));
   await page.route('**/api/public/rankings',route=>route.fulfill({json:{data:{month:'2026-12',entries:[]}}}));
   await page.goto('/about');
   const entrance=page.getByRole('dialog',{name:'朧月館',exact:true});

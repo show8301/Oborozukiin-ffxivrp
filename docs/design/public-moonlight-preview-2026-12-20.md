@@ -1,5 +1,45 @@
 # 公開頁月光顯影與讀取離場
 
+## 櫻花花瓣本機試作（2026-12-21）
+
+**發布狀態：使用者已確認本機效果並授權合入 dev、推送觸發 Staging；本輪到觸發為止，不等待組建／部署結果，不另做 Staging 驗收；Production 未發布。** 下方月光顯影等既有已發布功能的狀態不變。
+
+### 套件、素材及整合限制
+
+- 指定使用 [particles.js 2.0.0 官方 tag](https://github.com/VincentGarreau/particles.js/tree/2.0.0)，MIT © 2015 Vincent Garreau。原封不動自託管於 `public/vendor/particles.js/particles-2.0.0.min.js`，同目錄附完整 LICENSE 及整合說明；SHA-256 `faee7815a5fd27e938d1e01c8392b66332024908eb118048f608eee671371df6`。沒有 CDN 或額外 npm／傳遞依賴，不改鎖檔。
+- 原版使用 `arguments.callee` 與全域 API，以單次快取的 classic script 載入；`src/client/pages/public/sakura/particles.ts` 定義實際使用的型別，不引入 `any`。僅該未修改的 vendor 檔排除 ESLint，正式整合仍受 strict TypeScript／ESLint 檢查，不放寬專案規範。
+- 原版 hover repulse 固定最高 50px／frame、沒有強度參數；原生匿名 input／resize listener 及 destroy 不適合 React 清理。先向使用者說明限制及最小替代，再以整合層停用原生匿名監聽／迴圈，管理被動 pointer、ResizeObserver 與單一 RAF，替換單粒排斥 callback。仍使用原版移動與邊界回收，圖片繪製修訂見下段圖集說明，不修改套件原碼或換引擎。
+- 初版自繪單片被使用者指出像愛心，現改為本專案透過 ImageGen 生成的三款透明花瓣圖集 `public/design/sakura-petals.png`（384×128），包含細長、捲邊、淺缺口輪廓；沒有外部素材庫或額外付費服務。早期 `sakura-petal.svg`／PNG 僅保留本機草稿、不納入發布，不由效果請求。PNG 避免原生 SVG 每片重著色／Blob URL；透明度集中設在整個裝飾層。
+- 原版 particles.js 只能共用單張 image，沒有隨機多圖／角度設定；先向使用者說明最小替代，再於既有單粒 draw hook 擷取圖集、隨機起始角度與鏡像。三款以每批不重複抽取，手機少量也有輪廓變化；不增加每片圖片請求、動畫迴圈或變更原生移動／邊界回收。角度為初始隨機朝向，不額外持續翻轉。
+
+### 參數與操作
+
+集中於 `src/client/pages/public/sakura/settings.ts`，本機已確認值如下；Staging 尚待驗收：
+
+| 參數 | 本機確認值 |
+|---|---|
+| 花量 | 桌面 24、視窗 ≤767px 為 9；不依視窗面積無限增加 |
+| 半徑 | 5～10 CSS px，圖集單格寬高 10～20px（含透明留白） |
+| 透明度 | 裝飾層 `.75`（使用者要求由 .48 提高） |
+| 下落 | 原生速度 `1`、bottom、非 straight，原生微小隨機橫向速度；依實際繪圖間隔校正位移 |
+| 滑鼠排斥 | 半徑 170px、基準 `2.2`px／60Hz（原稿 100px／.65），以距離平方緩和；處理游標與花瓣完全重合避免非有限座標 |
+| 樣式 | 三款圖集、隨機角度／鏡像／大小，整批數量不變 |
+| 繪圖 | 上限 30fps、DPR 1，不依裝置像素比增加畫布 |
+
+- 僅五頁 `/`、`/about`、`/staff`、`/menu`、`/rankings`。裝飾層為固定 `pointer-events:none`、`aria-hidden`，不新增 Tab 停留點；loading 在上方，既有背景文字淡出／傘收放節奏不變。滑鼠由 window 的被動 pointer 取得，不依賴攔截點擊的透明遮罩。
+- 五頁 SPA 切換保留同一 Canvas；離開五頁清除 Canvas、實例、pointer／blur／visibility／media query listener、ResizeObserver 及 RAF。快取的上游 script／全域 helpers 不卸載，但不保留活躍粒子工作；原生圖片晚到時以 disposed guard 阻止重啟。
+- 手機降低花量、不套滑鼠排斥，不註冊 touch／gesture handler，不呼叫 preventDefault。減少動態起始時完全不請求引擎與圖片；即時改偏好則銷毀／重新建立單一實例。隱藏頁取消 RAF，恢復不補算累積位移；列印隱藏裝飾。
+- 載入引擎失敗安靜略過裝飾，保留正文與導覽。不改任何業務 API、資料、權限、Worker 運算或既有資料載入；沒有點擊生成、連線或音效。
+
+### 資源及最小檢查
+
+- 新增引擎 23,364 bytes，gzip 本機量測約 5,981 bytes；現行三款花瓣 PNG 圖集 29,821 bytes（取代初版 4,445 bytes 的單片），只有一個圖片請求；舊 SVG／PNG 草稿不由效果請求。另有小型 TS 整合與 CSS；未執行正式組建，故不是最終 bundle 傳輸量。僅公開區且未減少動態時延遲載入，不增加 Worker 業務 API。
+- 一張 DPR 1 Canvas，像素緩衝估算 `寬×高×4`：1440×900 約 4.94 MiB、390×844 約 1.26 MiB，不含瀏覽器額外緩衝；不是實測總記憶體。每幀僅 24／9 粒，不做粒子間連線或吸引的成對運算，最多 30 次繪圖／秒。沒有雲端 Worker CPU 或實機耗電結論。
+- 瀏覽器實看 Chromium 桌面 1470px 首頁／關於，手機 390×844 店員／菜單／排行榜；花瓣、展卷選人、掛軸切換、鍵盤 Enter 手機選單、連結及原生捲動正常，手機無水平溢出。保留[本機首頁預覽](http://127.0.0.1:4173/)，五頁皆免登入。
+- 新增 `tests/e2e/public-sakura.spec.ts` 四個定向 Chromium 案例：五頁共用 Canvas／離開銷毀／排除登入與管理、hover 力量上限及完全重合、隱藏暫停／恢復、390／320px 與斷點花量、touch 不排斥、即時及起始減少動態、載入引擎失敗不影響導覽；花瓣互動／捲動無額外 API 請求。僅本機既有測試資料，不寫入業務資料。
+- 三款圖集及加大排斥後重跑上述四案通過（新增樣式多樣性與 150px 仍能排斥的斷言），再次查看桌面 1470px／手機 390px 首頁。另於前輪補跑既有 loading 首次／一般最短停留及離場交接單一案例通過。原測試在 `runFor` 間仍走實際時間，曾跨過窄 100ms 斷言邊界；只將該案例的模擬時鐘改為導頁前暫停，再以 `runFor` 精確推進，沒有改正式 loading 常數、事件或節奏。未重跑其餘無關案例。
+- client／tools strict TypeScript、受影響 ESLint、差異空白檢查通過。未執行完整 CI、Worker／KDF／全站測試。Safari、實體觸控／低階手機、完整螢幕閱讀器、實際背景分頁省電與長時間記憶體 profile 未驗證；visibility 自動案例為瀏覽器內模擬事件，不宣稱量到作業系統背景效能。本輪依使用者要求僅推送 dev 觸發 Staging，不等待雲端結果或另做驗收；Production 不在本輪授權。
+
 使用者已確認本機畫面，授權將本輪店員頁、轉場與捲動動畫合入 dev 並推送，透過既有 Cloudflare Builds 觸發 Staging。此次不等待部署結果、不做 Staging 驗收，不涉及 main 或 Production。本文記錄最終採用實作，取代先前本機候選節奏。
 
 ## 採用範圍
