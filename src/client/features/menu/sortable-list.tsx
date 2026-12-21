@@ -3,24 +3,26 @@ import { useRef, useState } from 'react';
 import type { ReactNode, PointerEvent } from 'react';
 import { message } from '../api';
 type Row = { id: string; name: string; version: number };
-export function SortableList<T extends Row>({ rows,label,disabled,onDirty,onBusy,save,children }: {
+export function SortableList<T extends Row>({ rows,label,disabled,onDirty,onBusy,save,children,onReorder }: {
   rows: T[]; label: string; disabled: boolean; onDirty: (dirty: boolean) => void; onBusy: (busy: boolean) => void;
+  onReorder?: (rows: T[]) => void;
   save: (entries: { id: string; version: number }[]) => Promise<void>; children: (row: T) => ReactNode;
 }) {
-  const [order,setOrder] = useState(rows),[busy,setBusy] = useState(false),[error,setError] = useState(''),[announcement,setAnnouncement] = useState('');
+  const [savedOrder,setOrder] = useState(rows),[busy,setBusy] = useState(false),[error,setError] = useState(''),[announcement,setAnnouncement] = useState('');
   const [target,setTarget] = useState<string | null>(null),drag = useRef<{ id: string; pointer: number; y: number; moved: boolean } | null>(null),list = useRef<HTMLOListElement>(null),locked = useRef(false);
-  const dirty = order.some((row,i) => row.id !== rows[i]?.id);
+  const order = onReorder ? rows : savedOrder;
+  const dirty = !onReorder && order.some((row,i) => row.id !== rows[i]?.id);
   function move(id: string,to: number) {
     if (disabled || busy) return;
     const from = order.findIndex(row => row.id === id); if (from < 0 || to < 0 || to >= order.length || from === to) return;
-    const next = [...order]; const [row] = next.splice(from,1); next.splice(to,0,row!); setOrder(next);
+    const next = [...order]; const [row] = next.splice(from,1); next.splice(to,0,row!); if (onReorder) onReorder(next); else setOrder(next);
     onDirty(next.some((row,i) => row.id !== rows[i]?.id)); setError(''); setAnnouncement(row!.name+' 已移至第 '+(to+1)+' 項，尚未儲存。');
   }
   function hit(event: PointerEvent) {
     const row = document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-sort-id]');
     return row?.parentElement === list.current ? row.dataset.sortId ?? null : null;
   }
-  return <div className="menu-sort-group"><p>使用「⋮⋮」把手拖曳，或按上移／下移。調整後按「儲存排序」。</p>
+  return <div className="menu-sort-group"><p>使用「⋮⋮」把手拖曳，或按上移／下移。{onReorder ? '調整後按表單的儲存按鈕才生效。' : '調整後按「儲存排序」。'}</p>
     <ol ref={list} className="menu-sort-list" aria-label={label}>{order.map((row,i) => <li key={row.id} data-sort-id={row.id} className={'menu-sort-row'+(target === row.id ? ' is-drop-target' : '')}>
       <div className="menu-sort-controls"><button type="button" className="menu-drag-handle" aria-label={'拖曳排序 '+row.name} title="拖曳；方向鍵上／下也可排序" disabled={disabled || busy || order.length < 2}
         onKeyDown={event => { if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); move(row.id,i+(event.key === 'ArrowUp' ? -1 : 1)); } }}

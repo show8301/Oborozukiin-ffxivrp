@@ -1,5 +1,13 @@
 # D1 資料庫設計草案（非 migration）
 
+## 0013 個人服務排序（相容升級）
+
+- `personal_services.sort_order INTEGER NOT NULL DEFAULT 0 CHECK(sort_order >= 0)`；新增 `(staff_id, deleted_at, sort_order, id)` 索引。
+- 舊可用服務依原 profile 索引的 ID 順序建立每位店員的 0 起算位置；原本沒有保存的手動順序無法追溯還原。刪除紀錄保留。
+- PATCH 按輸入陣列位置 upsert 排序，保留穩定服務 ID；不改訂單、成交／業績或薪資快照。既有欄位與 API 相容。
+- 詳見 [個人服務排序紀錄](PERSONAL_SERVICE_ORDER.md)。
+
+
 ## 0012 月曆相容升級（2026-12-19）
 
 新增 calendar_policy(id=1,effective_date)、business_dates.calendar_date（nullable、partial UNIQUE）與 business_date 索引。原日期／MAYBE／備註／快照不回填。固定日期 UUID 首次修改／開單／出席確認落地，讀月份不建場；新日期單場、既有多場保留。trigger 防止已有訂單或薪資日期轉店休、重開重疊及新同日多場；操作沿用 schedule_operations／events、版本及 guarded batch。詳見 [交付](CALENDAR_AUTH_2026-12-19.md)。

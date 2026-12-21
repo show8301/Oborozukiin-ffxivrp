@@ -15,7 +15,7 @@ type ServiceCatalog=PosCatalog&{serviceVersions:{id:string;version:number}[]};
 export async function catalog(db:D1Database,includeSchedules=true):Promise<ServiceCatalog>{
   const [menu,results]=await Promise.all([managedMenu(db),db.batch([
     db.prepare("SELECT id,nickname,position,version,rp_levels_json,offerings_json FROM staff_profiles WHERE employment_status='ACTIVE' ORDER BY sort_order,id"),
-    db.prepare("SELECT id,staff_id AS staffId,name,price,version,unit_label AS unitLabel FROM personal_services WHERE deleted_at IS NULL ORDER BY created_at,id"),
+    db.prepare("SELECT id,staff_id AS staffId,name,price,version,unit_label AS unitLabel FROM personal_services WHERE deleted_at IS NULL ORDER BY staff_id,sort_order,id"),
     ...(includeSchedules?[db.prepare("SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt  ,status,EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id) AS payroll_closed FROM business_dates WHERE status='CONFIRMED' OR EXISTS(SELECT 1 FROM orders WHERE schedule_id=business_dates.id) ORDER BY starts_at DESC,id")]:[]),
   ])]);
   const virtual=includeSchedules?await defaultPosSchedules(db):[];

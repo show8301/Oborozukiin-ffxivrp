@@ -13,7 +13,7 @@ export type StaffRow = {
 };
 
 const staffColumns = `p.id, p.character_name, p.nickname, p.position, p.introduction,
-  p.version, p.offerings_json, (SELECT json_group_array(json_object('id',s.id,'name',s.name,'price',s.price,'unitLabel',s.unit_label)) FROM personal_services s WHERE s.staff_id=p.id AND s.deleted_at IS NULL) AS personal_services, p.keywords_json, p.services_json, p.rp_levels_json, p.sort_order, p.is_public, p.employment_status,
+  p.version, p.offerings_json, (SELECT json_group_array(json_object('id',s.id,'name',s.name,'price',s.price,'unitLabel',s.unit_label)) FROM (SELECT * FROM personal_services WHERE staff_id=p.id AND deleted_at IS NULL ORDER BY sort_order,id) s) AS personal_services, p.keywords_json, p.services_json, p.rp_levels_json, p.sort_order, p.is_public, p.employment_status,
   (SELECT media_id FROM staff_image_slots WHERE staff_id = p.id AND slot = 0) AS avatar_id,
   (SELECT json_group_array(media_id) FROM
      (SELECT media_id FROM staff_image_slots WHERE staff_id = p.id AND slot > 0 ORDER BY slot)) AS photo_ids`;

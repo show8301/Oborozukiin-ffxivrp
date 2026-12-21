@@ -1,5 +1,13 @@
 # API 與權限草案
 
+## 個人服務排序（本輪更新）
+
+- 本人／ADMIN 店員 PATCH 沿用 `personalServices` 陣列，陣列位置為保存的排列順序；DTO 不新增必填欄位，不變更服務 ID。
+- 本人、管理、公開列表／詳情及 POS catalog 均依 `sort_order, id` 回傳服務；公開 DTO 不新增管理欄位。
+- 拖曳／上移／下移僅修改表單草稿，隨原儲存操作送出；沿用店員版本與本人／角色檢查，衝突不覆寫。
+- 發布／驗證見 [個人服務排序紀錄](PERSONAL_SERVICE_ORDER.md)。
+
+
 ## 暫時密碼／月曆 API（2026-12-19）
 
 `GET /api/{admin|staff-portal}/schedules/calendar?month=YYYY-MM` 回傳 CalendarMonth（days、schedules、replies、必要 staff）；無寫入。ADMIN／已綁定在職 STAFF 分別授權。

@@ -71,7 +71,7 @@ function personalStatements(db:D1Database,id:string,items:NonNullable<StaffChang
  return [
   db.prepare(`INSERT INTO media_conflict_guard SELECT NOT EXISTS(SELECT 1 FROM json_each(?) e JOIN personal_services s ON s.id=json_extract(e.value,'$.id') WHERE s.staff_id<>? OR s.deleted_at IS NOT NULL)`).bind(json,id),
   db.prepare(`UPDATE personal_services SET deleted_at=?,version=version+1,updated_at=? WHERE staff_id=? AND deleted_at IS NULL AND id NOT IN(SELECT json_extract(value,'$.id') FROM json_each(?))`).bind(now,now,id,json),
-  ...items.map(s=>db.prepare(`INSERT INTO personal_services(id,staff_id,name,price,unit_label,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,price=excluded.price,unit_label=excluded.unit_label,version=personal_services.version+1,updated_at=excluded.updated_at WHERE personal_services.name<>excluded.name OR personal_services.price<>excluded.price OR personal_services.unit_label<>excluded.unit_label`).bind(s.id,id,s.name,s.price,s.unitLabel,now,now)),
+  ...items.map((s,index)=>db.prepare(`INSERT INTO personal_services(id,staff_id,name,price,unit_label,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,price=excluded.price,unit_label=excluded.unit_label,sort_order=excluded.sort_order,version=personal_services.version+1,updated_at=excluded.updated_at WHERE personal_services.name<>excluded.name OR personal_services.price<>excluded.price OR personal_services.unit_label<>excluded.unit_label OR personal_services.sort_order<>excluded.sort_order`).bind(s.id,id,s.name,s.price,s.unitLabel,index,now,now)),
  ];
 }
 export async function reorderStaff(db:D1Database,actor:Actor,entries:{id:string;version:number}[],requestId:string){

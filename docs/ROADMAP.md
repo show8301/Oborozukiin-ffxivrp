@@ -1,5 +1,12 @@
 # 開發 Roadmap 與驗收閘門
 
+## 個人服務排序修正（本輪）
+
+- 使用者核准新增排序保存，編輯頁／公開頁／POS 一致；沿用拖曳把手及上移／下移，按原表單儲存才寫入。
+- 0013 相容 migration，服務 ID 與歷史來源不變。本輪只發布 dev／Staging，不涉及 main／Production；保留其他對話工作樹與本機測試資料。
+- 本機隔離排序／版本衝突測試已通過，CI／Staging 狀態見 [本輪紀錄](PERSONAL_SERVICE_ORDER.md)。
+
+
 ## 圖片編輯接續任務（MEDIA-01～MEDIA-03）
 
 狀態：共用圖片編輯已於本機實作及聚焦驗證，已與 UIUX 一起提交 dev／Staging，雲端 CI、自動部署、定向工程驗證及使用者人工驗收（含 Safari）通過，使用者已授權合 main 觸發部署，詳見 [發布紀錄](IMAGE_EDITOR_STAGING.md)，Safari 本輪功能與既有上傳皆已人工驗收通過，未明確涵蓋的 iOS／觸控專項仍待驗。選型、測試範圍與記憶體限制見 [MEDIA 本機交付](MEDIA.md#本機交付與驗證)。使用者回報公開頁 UIUX 已上 Staging 並人工驗收，本任務須保留其成果；此回報不代表圖片編輯已驗收，也不等於授權合 main。
