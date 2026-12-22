@@ -18,6 +18,8 @@
 
 沿用同一個 [後台深色隔離預覽](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=users) 並擴充合成唯讀資料，實際應用元件可由導覽切換。[POS](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=pos)、[薪資](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=payroll)、[本人專區](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=profile&role=staff)、[登入](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=login)。Chromium 1440／390px 代表性頁面、表單與 dialog、錯誤、場次選擇、已存在的合成訂單結帳確認、一般店員薪資及首次改密碼限制，未寫入任何資料庫。Client strict TypeScript、受影響 ESLint 與定向視覺檢查完成；未驗證實際儲存／結帳／發薪／登入寫入、Safari、實機及完整 CI。使用者已確認第二批全部後台深色介面，授權與固定導覽／月光背景同批合入 dev 推送觸發 Staging；client／worker／tools strict TS 及受影響 ESLint 通過。依要求於觸發部署後停止，組建完成與人工驗收待確認，Production 尚未發布本輪。
 
+Staging 組建 `6570c77e`（`b82ee51`）已完成 strict TypeScript，整合測試 5 項失敗（薪資 4、店員排行榜 1）。台灣 22:05 營業時段，測試資料的歷史場次與自動產生的當日營業場次同時存在，POS 正常拒絕其他場次開新單（409），後續薪資案例連帶失敗。依既有 POS 測試做法，僅在兩組隔離測試資料庫將月曆生效日設為 2099-01-01；正式規則、資料、API 未改。營業時段本機重現 5 項失敗，修正後兩檔 12 項全通過，worker strict TS／相關 lint 通過；修正提交推送 dev，Staging 組建與人工驗收待確認。
+
 ## 公開五頁全面改版（本機已確認／授權 dev 與 Staging）
 
 [C] 使用者已確認公開五頁改版及所有後續微調的本機視覺效果，明確授權合入 dev、推送觸發既有 Staging 自動組建／部署，要求注意 strict TypeScript 並於觸發後停止。範圍含首次紅傘、共用紙門與深色頁首／頁尾、首頁四區、關於書簡、店員掛軸／繪馬／立可拍 hover、菜單與排行榜進場、榮名框 hover、頁尾五連點入口、櫻花反向捲動風力。保留既有 API／業務規則／權限。strict client、worker、tools 通過；修正花瓣定向測試的可能 undefined 索引，以平均值計算位移。受影響 ESLint 通過。以下「本機待確認／未推送」均為當時開發紀錄，本節發布狀態優先。Staging 組建／部署完成與人工驗收尚未確認，Production 維持既有版本。

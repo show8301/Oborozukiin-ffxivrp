@@ -8,7 +8,11 @@ import type {StaffRanking} from '../../src/shared/rankings';
 const id=()=>crypto.randomUUID(),now=Date.parse('2032-12-15T00:00:00+08:00'),start=Date.parse('2032-12-01T00:00:00+08:00');
 let actor:string,schedule:string,cookie:string,customer:string;
 const menu='00000000-0000-4000-8000-000000000011';
-beforeAll(async()=>{await migrate();actor=await seedUser('rank-admin',['ADMIN','POS_OPERATOR']);cookie=await signin('rank-admin');});
+beforeAll(async()=>{
+ await migrate();
+ // These fixtures use explicit historical sessions; keep live calendar defaults out of the isolated database.
+ await env.DB.prepare("UPDATE calendar_policy SET effective_date='2099-01-01'").run();
+ actor=await seedUser('rank-admin',['ADMIN','POS_OPERATOR']);cookie=await signin('rank-admin');});
 beforeEach(async()=>{
  await env.DB.batch(['appointment_sources','order_events','orders','customer_events','customers','pos_operations','staff_ranking_cache','ranking_cache','schedule_events','staff_availabilities','business_dates'].map(t=>env.DB.prepare('DELETE FROM '+t)));
  schedule=id();customer=id();
