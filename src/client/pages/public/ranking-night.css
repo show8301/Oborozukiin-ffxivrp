@@ -1,0 +1,185 @@
+/* A night-time honour roll. The actual API rank controls each metal tint;
+   the first three entries occupy the podium even when additional ranks tie. */
+.design-site .ranking-night {
+  position:relative;isolation:isolate;width:min(88%,1120px);margin:auto;
+  padding:28px 0 88px;color:#eee7db;
+}
+.ranking-night::before {
+  content:'';position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);
+  z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 610px 480px at 50% 350px,#51402c38,transparent 95%),
+    linear-gradient(#080f19ee,#080f19f5),url('/design/washi.webp') center/760px auto;
+  mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 55px),transparent);
+}
+.design-site .ranking-night .ranking-intro {margin:0 auto 18px;max-width:650px;text-align:center}
+.ranking-night h1 {font-size:clamp(2.5rem,4vw,3.5rem);letter-spacing:.13em;line-height:1.3}
+.design-site .ranking-night .ranking-inscription {font-size:1.375rem;color:#e3bb9a;letter-spacing:.24em;margin:5px 0}
+.design-site .ranking-night .ranking-intro > p:last-child {color:#cfc1b8;font-size:1.125rem}
+.design-site .ranking-night .ranking-tabs {gap:16px;margin:0 auto 18px;width:max-content;max-width:100%}
+.design-site .ranking-night .ranking-tabs button {
+  color:#d7c4ba;border:1px solid #846f6490;padding:9px 28px;min-height:48px;
+  background:#141d28;font-size:1.1875rem;transition:background-color 180ms,color 180ms,border-color 180ms;
+}
+.design-site .ranking-night .ranking-tabs button[aria-pressed=true] {
+  color:#fff1d8;border-color:#dbb382;background:linear-gradient(105deg,#594132,#3b2c2c);
+}
+@media(hover:hover) and (pointer:fine) {
+  .design-site .ranking-night .ranking-tabs button:hover {background-color:#392e32;color:#fff1d8;border-color:#cf9e88}
+}
+.design-site .ranking-night section {min-width:0;margin:0;padding:0;text-align:center}
+.design-site .ranking-night #ranking-title {display:inline-block;font-size:1.25rem;letter-spacing:.1em;margin:0 12px 0 0;color:#eee7db}
+.design-site .ranking-night .ranking-month {display:inline-block;color:#cbb49c;font-size:1.0625rem;letter-spacing:.12em;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.design-site .ranking-night .ranking-featured {
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(12px,3vw,38px);margin:0 0 46px;padding:14px 0 26px;align-items:start;
+}
+.ranking-night .ranking-featured::before {
+  content:'';position:absolute;inset:0 -3% -5%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,#a7783829,transparent 68%);
+  mask-image:linear-gradient(transparent,#000 22%,#000 65%,transparent);
+}
+.design-site .ranking-night .podium-place {display:block;min-width:0;padding:0;position:relative}
+.design-site .ranking-night .podium-place-2,.design-site .ranking-night .podium-place-3 {margin-top:65px}
+.design-site .ranking-night .rank-honour {
+  --rank-metal:#d8b5a3;--rank-surface:#28242b;
+  display:flex;flex-direction:column;align-items:center;gap:0;position:relative;isolation:isolate;
+  padding:21px 15px 26px;margin:0;min-height:290px;text-align:center;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--rank-surface) 95%,transparent),#151b26f5 70%),url('/design/washi.webp') center/460px auto;
+  border:1px solid color-mix(in srgb,var(--rank-metal) 70%,transparent);
+  box-shadow:inset 0 0 0 5px #101721;
+  overflow:hidden;
+}
+.design-site .ranking-night .rank-honour.rank-1 {--rank-metal:#f4cd8a;--rank-surface:#493627;min-height:324px}
+.design-site .ranking-night .rank-honour.rank-2 {--rank-metal:#e2d9dc;--rank-surface:#30313c}
+.design-site .ranking-night .rank-honour.rank-3 {--rank-metal:#e1a894;--rank-surface:#3b2b2d}
+.ranking-night .rank-honour::before {
+  content:'';position:absolute;inset:7px;z-index:-1;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--rank-metal) 28%,transparent);
+  background:radial-gradient(ellipse at 50% 6%,color-mix(in srgb,var(--rank-metal) 20%,transparent),transparent 68%);
+}
+/* A single light pass crosses the engraved surface on arrival. */
+.ranking-night .rank-honour::after {
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 30%,#fff2cd26 48%,#ffefd74d 50%,transparent 68%);
+  transform:translateX(-110%);
+}
+.ranking-night .rank-medallion {
+  position:relative;display:grid;place-items:center;width:108px;aspect-ratio:1;flex:none;
+  border:1px solid var(--rank-metal);border-radius:50%;margin:0 auto 16px;
+  background:radial-gradient(circle,#1b202a 42%,var(--rank-surface) 80%);
+}
+.ranking-night .rank-medallion::before,.ranking-night .rank-medallion::after {
+  content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid color-mix(in srgb,var(--rank-metal) 45%,transparent);pointer-events:none;
+}
+.ranking-night .rank-medallion::after {inset:-7px;border-color:color-mix(in srgb,var(--rank-metal) 25%,transparent)}
+.design-site .ranking-night .rank-1 .rank-medallion {width:138px;margin-top:3px;margin-bottom:20px;box-shadow:0 0 28px #e4b26630}
+.design-site .ranking-night .rank-number {display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:3px;color:var(--rank-metal);font-size:3.3rem;line-height:1;font-variant-numeric:tabular-nums}
+.design-site .ranking-night .rank-1 .rank-number {font-size:4.6rem}
+.design-site .ranking-night .rank-number span {font-size:1rem;margin:0;font-weight:400}
+.design-site .ranking-night .rank-honour h3 {font-size:1.625rem;line-height:1.45;color:#fff0df;margin:0 0 5px;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.design-site .ranking-night .rank-1 h3 {font-size:1.875rem}
+.design-site .ranking-night .rank-detail {color:#d3bfb1;font-size:1rem;overflow-wrap:anywhere;max-width:100%}
+.design-site .ranking-night .rank-value {font-size:clamp(1.2rem,2.1vw,1.875rem);line-height:1.4;color:var(--rank-metal);margin-top:auto;padding-top:12px;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.design-site .ranking-night .rank-value small {color:#d3bfb1;font-size:.9rem;display:block}
+.design-site .ranking-night .rank-honour img,.design-site .ranking-night .rank-honour .rank-photo-empty {
+  display:block;width:min(100%,150px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;
+  margin:0 auto 16px;border:1px solid color-mix(in srgb,var(--rank-metal) 65%,transparent);
+}
+.design-site .ranking-night .ranking-featured[data-kind=staff] .rank-medallion {width:88px;margin-bottom:14px}
+.design-site .ranking-night .ranking-featured[data-kind=staff] .rank-1 .rank-medallion {width:106px}
+.design-site .ranking-night .ranking-featured[data-kind=staff] .rank-number {font-size:2.6rem}
+.design-site .ranking-night .ranking-featured[data-kind=staff] .rank-1 .rank-number {font-size:3.25rem}
+.design-site .ranking-night .rank-honour.rank-1 img,.design-site .ranking-night .rank-honour.rank-1 .rank-photo-empty {width:min(100%,185px)}
+.design-site .ranking-night .rank-honour .rank-photo-empty {display:grid;place-items:center;background:#151c27;color:#d3bfb1;font-size:.875rem}
+.design-site .ranking-night .ranking-list {max-width:900px;margin:auto;text-align:left;border-color:#b89d7d59}
+.design-site .ranking-night .ranking-list li {grid-template-columns:60px minmax(0,1fr) minmax(0,auto);gap:18px;padding:19px 12px;border-color:#b89d7d35;min-width:0}
+.design-site .ranking-night .list-rank {color:#e0b995;font-size:1.65rem;font-variant-numeric:tabular-nums;text-align:center}
+.design-site .ranking-night .ranking-list h3 {color:#eee7db;font-size:1.25rem;overflow-wrap:anywhere}
+.design-site .ranking-night .ranking-list li > div p {color:#cbbab0;font-size:1rem}
+.design-site .ranking-night .list-value {color:#ecd0ae;font-size:1.22rem;white-space:normal;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;max-width:100%}
+.design-site .ranking-night .list-value small {display:inline-block;color:#cbbab0;font-size:.875rem}
+.design-site .ranking-night .rank-list-photo {width:58px;height:58px;border:1px solid #b89d7d69}
+.design-site .ranking-night .rank-list-empty {color:#cbbab0;font-size:.875rem}
+.design-site .ranking-night .ui-feedback:not(.sr-only) {
+  --feedback-accent:#e3bb9a;max-width:720px;margin:26px auto 0;padding:30px 20px;
+  color:#dfd1c5;background:#151d28;border:1px solid #b89d7d59;border-radius:0;text-align:center;
+  font-size:1.0625rem;
+}
+.design-site .ranking-night .ui-feedback-title {font-size:1.125rem;color:var(--feedback-accent);font-weight:400}
+.design-site .ranking-night .ui-feedback--error:not(.sr-only) {--feedback-accent:#efb0ad;border-color:#b07979}
+/* The stationary list item is the hover target, so lifting the plaque does
+   not move the hit area or disturb the surrounding podium layout. */
+@media(hover:hover) and (pointer:fine) {
+  .ranking-night[data-ready=true] .podium-place:hover {z-index:2}
+  .design-site .ranking-night[data-ready=true] .podium-place:hover .rank-honour {
+    border-color:var(--rank-metal);
+    box-shadow:inset 0 0 0 5px #101721,
+      0 8px 30px color-mix(in srgb,var(--rank-metal) 32%,transparent),
+      0 0 16px color-mix(in srgb,var(--rank-metal) 42%,transparent);
+  }
+  .design-site .ranking-night[data-ready=true] .podium-place:hover .rank-medallion {
+    box-shadow:0 0 25px color-mix(in srgb,var(--rank-metal) 40%,transparent);
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .ranking-night .rank-honour {transition:transform 300ms cubic-bezier(.2,.7,.3,1),box-shadow 300ms ease,border-color 300ms ease}
+  .ranking-night .rank-medallion {transition:box-shadow 300ms ease}
+  .ranking-night[data-ready=true] .podium-place:hover .rank-honour {transform:translateY(-8px)}
+}
+/* Keep the full layout in place and reveal only its light and ink. */
+@media(prefers-reduced-motion:no-preference) {
+  /* The umbrella and paper doors already expose the page while they leave.
+     Hold the starting state until the shared cover has fully departed. */
+  .ranking-night[data-ready=false] :is(.ranking-intro,.podium-place,.ranking-list) {opacity:0}
+  .ranking-night[data-ready=true] .ranking-intro {animation:rank-ink-in 650ms ease-out both}
+  .ranking-night[data-ready=true] .podium-place {
+    --podium-delay:0ms;
+    animation:rank-plaque-in 850ms var(--podium-delay) cubic-bezier(.16,.75,.24,1) both;
+  }
+  .ranking-night[data-ready=true] .podium-place-2 {--podium-delay:900ms}
+  .ranking-night[data-ready=true] .podium-place-3 {--podium-delay:1080ms}
+  .ranking-night[data-ready=true] .rank-medallion::after {animation:rank-ring-in 1050ms var(--podium-delay) ease-out both}
+  .ranking-night[data-ready=true] .rank-honour::after {animation:rank-light-pass 1050ms calc(var(--podium-delay) + 260ms) ease-in-out both}
+  /* Gate the list's entrance until the three plaques are in place. Each row
+     retains its existing independent scroll reveal when farther down the page. */
+  .ranking-night[data-ready=true] .ranking-list {animation:rank-list-in 500ms 2000ms ease-out both}
+  .ranking-night[data-ready=true] .ranking-list:focus-within {animation:none}
+}
+@keyframes rank-ink-in {from{opacity:.15;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes rank-plaque-in {from{opacity:0;transform:translateY(22px);clip-path:inset(0 0 90% 0)}to{opacity:1;transform:none;clip-path:inset(-48px)}}
+@keyframes rank-list-in {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rank-ring-in {from{opacity:0;transform:scale(.78)}45%{opacity:1;transform:scale(1.1)}to{opacity:1;transform:scale(1)}}
+@keyframes rank-light-pass {0%{opacity:0;transform:translateX(-110%)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateX(110%)}}
+@media(max-width:767px) {
+  .design-site .ranking-night {width:calc(100% - 32px);padding:22px 0 56px}
+  .design-site .ranking-night .ranking-intro {margin-bottom:16px}
+  .design-site .ranking-night .ranking-intro > p:last-child {text-wrap:balance;font-size:1.0625rem;line-height:1.6}
+  .design-site .ranking-night #ranking-title {font-size:1.125rem;margin-right:8px}
+  .design-site .ranking-night .ranking-tabs {width:100%;gap:10px;margin-bottom:14px}
+  .design-site .ranking-night .ranking-tabs button {flex:1;padding:10px 6px;font-size:1.0625rem}
+  .design-site .ranking-night .ranking-featured {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px;margin-bottom:28px;padding-top:8px}
+  .design-site .ranking-night .podium-place-1 {grid-column:1/-1;grid-row:1;width:min(100%,265px);justify-self:center}
+  .design-site .ranking-night .podium-place-2 {grid-column:1;grid-row:2;padding:0;margin-top:0}
+  .design-site .ranking-night .podium-place-3 {grid-column:2;grid-row:2;padding:0;margin-top:0}
+  .design-site .ranking-night .rank-honour {min-height:245px;padding:16px 10px 20px}
+  .design-site .ranking-night .rank-honour.rank-1 {min-height:280px}
+  .ranking-night .rank-medallion {width:85px;margin-bottom:13px}
+  .design-site .ranking-night .rank-1 .rank-medallion {width:123px;margin-bottom:16px}
+  .design-site .ranking-night .rank-number {font-size:2.4rem;gap:2px;flex-direction:row}
+  .design-site .ranking-night .rank-1 .rank-number {font-size:3.6rem}
+  .design-site .ranking-night .rank-number span {font-size:.875rem}
+  .design-site .ranking-night .rank-honour h3 {font-size:1.125rem;line-height:1.5;margin:0 0 4px}
+  .design-site .ranking-night .rank-1 h3 {font-size:1.5rem}
+  .design-site .ranking-night .rank-value {font-size:1.125rem;margin-top:auto;padding-top:8px}
+  .design-site .ranking-night .rank-1 .rank-value {font-size:1.5rem}
+  .design-site .ranking-night .rank-honour img,.design-site .ranking-night .rank-honour .rank-photo-empty {width:min(100%,100px);height:auto;margin:0 auto 12px}
+  .design-site .ranking-night .rank-honour.rank-1 img,.design-site .ranking-night .rank-honour.rank-1 .rank-photo-empty {width:min(100%,150px)}
+  .design-site .ranking-night .ranking-list li {grid-template-columns:34px minmax(0,1fr) minmax(0,38%);gap:9px;padding:16px 2px}
+  .design-site .ranking-night .ranking-list h3 {font-size:1.125rem}
+  .design-site .ranking-night .list-rank {font-size:1.3rem}
+  .design-site .ranking-night .list-value {font-size:1.0625rem}
+  .design-site .ranking-night .list-value small {display:block;margin:0}
+}
+@media(prefers-reduced-motion:reduce) {
+  .design-site .ranking-night .ranking-tabs button {transition:none}
+}

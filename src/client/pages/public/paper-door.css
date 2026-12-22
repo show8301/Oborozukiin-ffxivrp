@@ -1,0 +1,35 @@
+/* Page transitions leave the existing navigation visible above the paper. */
+.public-loading.is-page{top:max(0px,var(--public-header-height));color:#eee7db}
+.public-loading.is-page .public-loading-backdrop{display:none}
+.paper-door-panels{position:absolute;inset:0;display:flex;pointer-events:none}
+/* Wood surround and separate paper panes form a real shoji construction.
+   Existing self-hosted wood/washi textures; no external image or runtime. */
+.paper-door-panels>span{position:relative;width:50%;height:100%;background:linear-gradient(#211e20b8,#211e20b8),url('/design/wood.webp') center/120px 68px;box-shadow:inset -2px 0 #160f12,inset 2px 0 #73605266;animation:paper-door-close-left var(--loading-close-duration) linear both}
+.paper-door-panels>span:last-child{animation-name:paper-door-close-right}
+.shoji-grid{position:absolute;inset:14px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:7px;background:linear-gradient(#231f20bd,#231f20bd),url('/design/wood.webp') center/120px 68px;padding:3px;box-shadow:0 2px 5px #100c124d}
+.shoji-grid>i{display:block;min-width:0;min-height:0;background:linear-gradient(110deg,#1a2023a8,#1a2023b8),url('/design/washi.webp') center/760px auto;box-shadow:inset 1px 2px 5px #15131a55}
+.paper-door-panels>span::after{content:'';position:absolute;top:47%;right:16px;width:8px;height:46px;border-radius:4px;background:#1e1718;box-shadow:inset 1px 1px 3px #0008;pointer-events:none}
+.paper-door-panels>span:last-child::after{right:auto;left:16px}
+.public-loading.is-page .public-loading-veil{pointer-events:none}
+.public-loading.is-page .public-loading-copy{top:50%;transform:translate(-50%,-50%);opacity:0;animation:none;transition:opacity 180ms ease-out}
+.public-loading.is-page h2{letter-spacing:.08em;font-size:1.125rem}
+.paper-door-symbol{display:block;width:80px;height:80px;margin:0 auto 18px;object-fit:contain}
+.paper-door-label{display:block}
+.public-loading.is-page .public-loading-message{color:#eee7db;font-size:1rem}
+.public-loading.is-page.is-leaving .public-loading-copy{opacity:0;animation:none;transition-duration:120ms}
+.public-loading.is-page.is-leaving .paper-door-panels>span{animation:paper-door-open-left var(--loading-background-duration) linear both}
+.public-loading.is-page.is-leaving .paper-door-panels>span:last-child{animation-name:paper-door-open-right}
+@keyframes paper-door-close-left{from{transform:translateX(-100%);animation-timing-function:linear}75%{transform:translateX(-15%);animation-timing-function:ease-out}to{transform:translateX(0)}}
+@keyframes paper-door-close-right{from{transform:translateX(100%);animation-timing-function:linear}75%{transform:translateX(15%);animation-timing-function:ease-out}to{transform:translateX(0)}}
+@keyframes paper-door-open-left{from{transform:translateX(0);animation-timing-function:ease-in}25%{transform:translateX(-15%);animation-timing-function:linear}to{transform:translateX(-100%)}}
+@keyframes paper-door-open-right{from{transform:translateX(0);animation-timing-function:ease-in}25%{transform:translateX(15%);animation-timing-function:linear}to{transform:translateX(100%)}}
+.public-loading.is-page.is-reduced *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.public-loading.is-page *{animation:none!important}}
+
+.public-loading.is-page.is-door-closed:not(.is-leaving) .paper-door-panels>span{animation:none}
+
+@media(max-width:767px){.shoji-grid{inset:10px 8px;gap:5px}.paper-door-panels>span::after{right:10px;width:6px}.paper-door-panels>span:last-child::after{right:auto;left:10px}}
+
+.public-loading.is-page.is-indicator-visible:not(.is-leaving) .public-loading-copy{opacity:1}
+.public-loading.is-page.is-reduced .public-loading-copy{transition:none}
+@media(prefers-reduced-motion:reduce){.public-loading.is-page .public-loading-copy{transition:none}}

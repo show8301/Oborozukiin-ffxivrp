@@ -373,6 +373,13 @@
   display:inline-block;
   margin-top:12px
 }
+.design-site .footer-holiday {display:flex;align-items:center;gap:10px}
+.design-site .footer-portal-trigger {
+  display:inline-grid;place-items:center;flex:none;width:44px;height:44px;
+  margin-inline:-12px;padding:0;background:transparent;border:0;touch-action:manipulation;
+}
+.design-site .footer-portal-trigger img {display:block;width:1em;height:1em}
+
 .design-site .sr-only{
   position:absolute;
   width:1px;

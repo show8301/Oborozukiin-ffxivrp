@@ -1,0 +1,75 @@
+/* Local redesign trial: the existing copy is preserved in a reading layout. */
+.design-site .about-booklet{max-width:1240px;margin:auto;padding:64px 6% 110px;position:relative;isolation:isolate;color:#eee7db;background:none}
+.about-booklet-opening{display:flex;justify-content:space-between;align-items:baseline;gap:32px;margin-bottom:64px}
+.design-site .about-booklet h1{font-size:clamp(2.5rem,4vw,3.5rem);font-weight:400;letter-spacing:.12em;margin:0;line-height:1.5}
+.about-booklet-opening nav{display:flex;flex-wrap:wrap;gap:16px 30px}
+.design-site .about-booklet-opening a{color:#d6c5bb;text-decoration:none;padding:10px 0;font-size:1.125rem;border-bottom:1px solid #b2919366}
+.design-site .about-booklet-opening a:hover{color:#efb9ac;border-color:currentColor}
+.design-site .booklet-section{display:block;position:relative;padding:0 0 92px;margin:0 0 92px;scroll-margin-top:clamp(80px,13svh,140px)}
+.design-site .booklet-section:not(:last-child)::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b2919355 15%,#b2919355 85%,transparent);pointer-events:none}
+.design-site .booklet-section h2{font-size:clamp(1.8rem,2.5vw,2.3rem);letter-spacing:.08em;margin:0 0 28px;line-height:1.6}
+.design-site .about-booklet p{font-size:1.25rem;line-height:2.1;text-wrap:pretty;margin:0 0 24px;color:#ddd2c8}
+.design-site .about-booklet .about-story-motto{font-size:clamp(1.4rem,2.4vw,1.85rem);color:#efb9ac;margin:34px 0}
+.design-site .about-booklet .about-story-name{color:#e7d7cd}
+.design-site .about-booklet .about-signature{text-align:right;margin-top:36px}
+.design-site .about-booklet .story-row{display:block;min-width:0}
+.design-site .about-booklet .about-story-copy{max-width:760px;margin:44px auto 0}
+.design-site .about-booklet .about-story-name,.design-site .about-booklet .about-story-motto{text-align:center}
+.design-site .booklet-guidelines{max-width:760px;margin-inline:auto}
+.design-site .booklet-guidelines>h2{margin-bottom:28px}
+.design-site .booklet-notices{max-width:800px;margin-inline:auto;text-align:center}
+.design-site .booklet-notices>h2{font-size:clamp(2rem,3.3vw,2.75rem);margin-bottom:32px}
+.design-site .about-booklet .booklet-notices .about-prose{max-width:660px;margin:auto}
+.design-site .booklet-notices p{text-wrap:balance}
+.design-site .booklet-notices .text-link{margin-top:8px}
+
+.design-site .about-booklet .story-row img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:344/169;object-fit:contain;margin:0;opacity:.9;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 85%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+.booklet-story::before{content:none}
+.design-site .about-booklet .about-prose{max-width:none;min-width:0}
+.design-site .about-booklet .about-guideline{padding:0 0 34px;margin-bottom:32px;border-bottom:1px solid #ab86852b}
+.design-site .about-booklet .about-guideline:last-child{border:0;margin-bottom:0;padding-bottom:0}
+.design-site .about-booklet h3{font-size:1.4rem;font-weight:400;color:#dfaaa6;line-height:1.6;margin:0 0 18px}
+.design-site .about-booklet ul{margin:0;padding-left:1.3em}
+.design-site .about-booklet li{font-size:1.25rem;line-height:2;color:#ddd2c8;padding-left:.15em;overflow-wrap:anywhere}
+.design-site .about-booklet li+li{margin-top:8px}
+.design-site .about-booklet li::marker{color:#dfaaa6;font-size:.65em}
+.design-site .about-booklet .text-link{display:inline-block;color:#efb9ac;font-size:1.125rem;padding:12px 0;text-underline-offset:7px}
+.design-site .booklet-notices{padding-bottom:0;margin-bottom:0}
+/* The visual movement never affects document flow or captures scrolling. */
+html:has(.about-booklet){scroll-behavior:smooth}
+.about-booklet .booklet-reveal{--booklet-shift:28px;opacity:1;transform:none;clip-path:inset(0);transition:opacity 650ms cubic-bezier(.2,.65,.3,1),transform 650ms cubic-bezier(.2,.65,.3,1),clip-path 650ms cubic-bezier(.2,.65,.3,1)}
+.about-booklet .booklet-section>h2.booklet-reveal{--booklet-shift:-30px}
+.about-booklet .story-row>img.booklet-reveal{--booklet-shift:-24px;transition-duration:800ms}
+.about-booklet .booklet-reveal.is-booklet-hidden{opacity:0;transform:translateX(var(--booklet-shift));clip-path:inset(0 0 12% 0)}
+.about-booklet .booklet-section>h2.is-booklet-hidden{clip-path:inset(0 18% 0 0)}
+.about-booklet .story-row>img.is-booklet-hidden{clip-path:inset(0)}
+.about-booklet .booklet-reveal.is-booklet-exiting{transition-duration:350ms;transform:translateX(var(--booklet-shift))}
+.about-booklet .booklet-reveal:focus-within{opacity:1;transform:none;clip-path:inset(0);transition:none}
+@media(max-width:767px){
+ .design-site .about-booklet{padding:40px 24px 76px}
+ .about-booklet-opening{display:block;margin-bottom:58px}
+ .about-booklet-opening nav{margin-top:22px;gap:12px 24px}
+ .design-site .about-booklet-opening a{font-size:1.0625rem}
+ .design-site .booklet-section{padding-bottom:58px;margin-bottom:58px}
+ .design-site .booklet-notices{padding-bottom:0;margin-bottom:0}
+ .design-site .about-booklet p,.design-site .about-booklet li{font-size:1.1875rem;line-height:2}
+ .design-site .about-booklet .about-story-motto{margin:24px 0;font-size:1.45rem}
+ .design-site .about-booklet .story-row img{width:100%;max-width:100%;margin:0}
+ .design-site .about-booklet .about-story-copy{margin-top:28px}
+ .design-site .booklet-section h2{margin-bottom:24px}
+ .about-booklet .booklet-reveal.is-booklet-hidden{transform:translateY(16px)}
+ .about-booklet .booklet-reveal.is-booklet-exiting{transform:translateY(-12px)}
+}
+@media(prefers-reduced-motion:reduce),print{html:has(.about-booklet){scroll-behavior:auto}.about-booklet .booklet-reveal,.about-booklet .booklet-reveal.is-booklet-hidden{opacity:1;transform:none;clip-path:inset(0);transition:none!important}}
+
+.about-booklet::before{content:'';position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(#080f19fa,#080f19fa),url('/design/washi.webp') center/760px auto;mask-image:linear-gradient(transparent,#000 120px,#000 calc(100% - 100px),transparent)}
+.design-site .about-booklet-opening h1{flex:none;white-space:nowrap}
+.design-site .about-booklet-opening nav{width:auto;flex:0 1 auto;padding:0;background:none;box-shadow:none;border:0}
+
+.design-site .booklet-section:focus-visible{outline:2px solid #dfaaa6;outline-offset:12px}
+
+.design-site .about-booklet .booklet-reveal.is-booklet-hidden{opacity:0}
+.design-site .about-booklet .booklet-reveal:focus-within{opacity:1}
+@media(prefers-reduced-motion:reduce),print{.design-site .about-booklet .booklet-reveal.is-booklet-hidden{opacity:1!important;transform:none!important;clip-path:inset(0)!important}}
+
+.design-site .booklet-section>h2{align-self:start}

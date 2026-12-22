@@ -7,6 +7,13 @@ export const SAKURA = {
   maxRadius: 10,
   opacity: .75,
   speed: 1,
+  // Additional vertical CSS pixels per 60Hz step, based on scroll velocity.
+  scrollInfluence: .22,
+  scrollMinStep: 1.25,
+  scrollMaxStep: 4,
+  mobileScrollMaxStep: 2.75,
+  scrollResponseMs: 55,
+  scrollSettleMs: 230,
   repulseRadius: 170,
   repulseStep: 2.2,
   framesPerSecond: 30,

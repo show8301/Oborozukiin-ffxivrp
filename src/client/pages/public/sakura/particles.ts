@@ -48,6 +48,8 @@ export function createPetals(host: HTMLDivElement) {
   let disposed = false, paused = false, initialized = false, frame = 0, previous = 0;
   let pointer: { x: number; y: number } | undefined;
   let step = 1;
+  let scrollPosition = window.scrollY, scrollWind = 0;
+  const resetScrollWind = () => { scrollPosition = window.scrollY; scrollWind = 0; };
   const mobile = () => window.innerWidth <= SAKURA.mobileBreakpoint;
   const count = () => mobile() ? SAKURA.mobileCount : SAKURA.desktopCount;
   // Native listeners are anonymous and cannot be removed safely. Disable them;
@@ -123,8 +125,24 @@ export function createPetals(host: HTMLDivElement) {
     if (disposed || paused || !initialized) return;
     const elapsed = time - previous;
     if (!previous || elapsed >= 1000 / SAKURA.framesPerSecond) {
-      step = Math.min(previous ? elapsed : 1000 / SAKURA.framesPerSecond, 70) / (1000 / 60);
+      const duration = Math.min(previous ? elapsed : 1000 / SAKURA.framesPerSecond, 70);
+      step = duration / (1000 / 60);
+      const currentScroll = window.scrollY;
+      const scrollDelta = currentScroll - scrollPosition;
+      scrollPosition = currentScroll;
+      // Sample the existing animation loop instead of installing a scroll or
+      // wheel handler. The wind adds vertical motion before native recycling.
+      if (document.body.style.overflow === 'hidden') {
+        resetScrollWind();
+      } else {
+        const maxWind = mobile() ? SAKURA.mobileScrollMaxStep : SAKURA.scrollMaxStep;
+        const target = scrollDelta === 0 ? 0 : -Math.sign(scrollDelta) * Math.min(maxWind,
+          Math.max(SAKURA.scrollMinStep, Math.abs(scrollDelta) / step * SAKURA.scrollInfluence));
+        const smoothing = 1 - Math.exp(-duration / (target === 0 ? SAKURA.scrollSettleMs : SAKURA.scrollResponseMs));
+        scrollWind += (target - scrollWind) * smoothing;
+      }
       p.particles.move.speed = SAKURA.speed * step;
+      for (const petal of p.particles.array) petal.y += scrollWind * step;
       p.fn.particlesDraw(); previous = time;
     }
     frame = requestAnimationFrame(draw);
@@ -141,6 +159,7 @@ export function createPetals(host: HTMLDivElement) {
   window.addEventListener('blur', leave);
   const resize = new ResizeObserver(() => {
     if (!initialized || disposed) return;
+    resetScrollWind();
     p.canvas.w = host.clientWidth; p.canvas.h = host.clientHeight;
     p.fn.canvasSize();
     // Preserve positions on resize; rebuild only when crossing the mobile tier.
@@ -153,7 +172,7 @@ export function createPetals(host: HTMLDivElement) {
   resize.observe(host);
   return {
     pause(value: boolean) {
-      paused = value; previous = 0; leave();
+      paused = value; previous = 0; resetScrollWind(); leave();
       host.dataset.state = value ? 'paused' : initialized ? 'running' : 'loading';
       if (value) { cancelAnimationFrame(frame); frame = 0; }
       else p.fn.vendors.draw();

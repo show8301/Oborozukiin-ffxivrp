@@ -1,9 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { Profile } from './public-pages';
+import { PublicPageReadyContext } from '../../components/ui/public-page-ready';
 
 // Only the paper window moves. Its stage reserves the existing layout until
 // the new profile has opened, then settles to the new content's natural height.
 export function useScrollProfile(person: Profile) {
+  const ready = useContext(PublicPageReadyContext);
+  const entered = useRef(false);
   const [displayed, setDisplayed] = useState(person);
   const [settled, setSettled] = useState(person);
   const [switching, setSwitching] = useState(false);
@@ -35,9 +38,11 @@ export function useScrollProfile(person: Profile) {
       stage.current?.removeAttribute('style');
       windowRef.current?.removeAttribute('style');
       stage.current?.removeAttribute('data-switching');
+      stage.current?.removeAttribute('data-opening');
     };
     const preference = () => {
       if (!media.matches) return;
+      entered.current = true;
       reset();
       setDisplayed(desired.current);
       setSettled(desired.current);
@@ -59,7 +64,26 @@ export function useScrollProfile(person: Profile) {
     desired.current = person;
     const outer = stage.current, viewport = windowRef.current, sheet = paper.current;
     if (!outer || !viewport || !sheet) return;
-    if (shown.current.id === person.id && !outer.hasAttribute('data-switching')) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsAnimation = typeof viewport.animate === 'function';
+    const entrance = !entered.current;
+    if (entrance && !reduced && supportsAnimation) {
+      // Reserve the complete reading area before paint. Only the paper window
+      // opens after the loading cover has left; the roster/album never jump.
+      outer.dataset.opening = ready ? 'opening' : 'waiting';
+      setSwitching(true);
+      if (!ready) {
+        // Leave full geometry beneath the opaque cover so the existing lazy
+        // portrait can load and contribute its natural aspect ratio.
+        setDisplayed(person); setSettled(person);
+        return;
+      }
+      outer.style.height = `${sheet.getBoundingClientRect().height}px`;
+      viewport.style.height = '58px';
+      outer.dataset.switching = 'true';
+    }
+    entered.current = true;
+    if (!entrance && shown.current.id === person.id && !outer.hasAttribute('data-switching')) {
       setDisplayed(person); setSettled(person);
       return;
     }
@@ -71,10 +95,10 @@ export function useScrollProfile(person: Profile) {
     animations.current = [];
     committed.current?.();
     committed.current = undefined;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !viewport.animate) {
+    if (reduced || !supportsAnimation) {
       outer.removeAttribute('style'); viewport.removeAttribute('style');
       outer.removeAttribute('data-switching');
+      outer.removeAttribute('data-opening');
       setDisplayed(person); setSettled(person); setSwitching(false);
       return;
     }
@@ -92,7 +116,7 @@ export function useScrollProfile(person: Profile) {
       try { await animation.finished; } catch { /* Superseded selection or unmount. */ }
     };
     void (async () => {
-      await animateHeight(viewport, currentHeight, 58, 450);
+      if (!entrance) await animateHeight(viewport, currentHeight, 58, 450);
       if (!live()) return;
       if (shown.current !== desired.current) {
         await new Promise<void>(resolve => { committed.current = resolve; setDisplayed(desired.current); });
@@ -103,18 +127,20 @@ export function useScrollProfile(person: Profile) {
       await animateHeight(viewport, 58, openedHeight, 570);
       if (!live()) return;
       // Only now may the album below move; the roster remains top-aligned.
+      const finalHeight = sheet.getBoundingClientRect().height;
       await Promise.all([
-        animateHeight(outer, reservedHeight, naturalHeight, 180),
-        animateHeight(viewport, openedHeight, naturalHeight, 180),
+        animateHeight(outer, reservedHeight, finalHeight, 180),
+        animateHeight(viewport, openedHeight, finalHeight, 180),
       ]);
       if (!live()) return;
       outer.removeAttribute('style'); viewport.removeAttribute('style');
       outer.removeAttribute('data-switching');
+      outer.removeAttribute('data-opening');
       animations.current = [];
       setSettled(desired.current);
       setSwitching(false);
     })();
-  }, [person]);
+  }, [person, ready]);
 
   return { displayed, settled, switching, stage, windowRef, paper };
 }

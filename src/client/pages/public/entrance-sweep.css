@@ -1,0 +1,26 @@
+.public-loading-veil{position:absolute;inset:0}
+.public-loading.is-entrance{--entrance-umbrella-size:max(92vw,112vh);color:#eee7db}
+.public-loading.is-entrance .public-loading-backdrop{background:#080f19}
+.public-loading.is-entrance .public-loading-copy{top:50%;transform:translate(-50%,-50%);width:auto;max-width:86%}
+.public-loading.is-entrance .entrance-brand-stack{display:flex;flex-direction:column;align-items:center;gap:24px;width:auto;margin:0;animation:entrance-brand-in 800ms ease-in-out both;filter:drop-shadow(4px 5px 4px #03060b)}
+.entrance-brand-vertical{display:block;width:auto;height:clamp(220px,40vh,360px);object-fit:contain}
+.entrance-brand-symbol{display:block;width:clamp(75px,13vh,118px);height:auto;opacity:.83}
+.entrance-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.public-loading.is-entrance .public-loading-umbrella{top:100%;width:var(--entrance-umbrella-size);transform:translateX(-50%)}
+.public-loading.is-entrance .public-wagasa-spin{animation:none}
+.public-loading.is-entrance.is-leaving .public-loading-backdrop,.public-loading.is-entrance.is-leaving .public-loading-copy{animation:none}
+.public-loading.is-entrance.is-leaving .public-loading-veil{animation:entrance-veil-sweep var(--loading-background-duration) ease-in-out both}
+.public-loading.is-entrance.is-leaving .public-loading-umbrella{animation:entrance-umbrella-sweep var(--loading-background-duration) ease-in-out both}
+.public-loading.is-entrance.is-leaving .public-wagasa-spin{animation:entrance-canopy-turn var(--loading-background-duration) linear both}
+@keyframes entrance-brand-in{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
+/* The gradient's middle follows the same travel as the canopy tip. A wide
+   feather joins the uncovered sides without exposing a horizontal cut line. */
+.public-loading.is-entrance.is-leaving .public-loading-veil{mask-image:linear-gradient(to bottom,#000 calc(50% - 110px),transparent calc(50% + 110px));mask-size:100% calc(200% + var(--entrance-umbrella-size) * 2);mask-repeat:no-repeat}
+@keyframes entrance-veil-sweep{from{mask-position:0 calc(0px - var(--entrance-umbrella-size))}to{mask-position:0 calc(-100vh - var(--entrance-umbrella-size) * 2)}}
+@keyframes entrance-umbrella-sweep{from{transform:translate(-50%,0)}to{transform:translate(-50%,calc(-100vh - var(--entrance-umbrella-size)))}}
+@keyframes entrance-canopy-turn{from{transform:rotate(0deg)}to{transform:rotate(60deg)}}
+.public-experience-content.is-first-entry.is-loading .site-header{opacity:0;transform:translateY(-110%)}
+.public-experience-content.is-first-entry:not(.is-loading) .site-header{animation:entrance-navigation-in 650ms ease-in-out both}
+@keyframes entrance-navigation-in{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:767px){.public-loading.is-entrance{--entrance-umbrella-size:max(170vw,95vh)}.entrance-brand-vertical{height:clamp(200px,37vh,310px)}.entrance-brand-symbol{width:clamp(70px,12vh,100px)}}
+@media(prefers-reduced-motion:reduce),print{.public-loading.is-entrance *{animation:none!important}.public-experience-content.is-first-entry .site-header{animation:none!important;transform:none!important;opacity:1!important}}

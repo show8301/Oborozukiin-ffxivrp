@@ -1,0 +1,181 @@
+/* A continuous menu on the renewed night surface. Images and copy use their
+   actual content dimensions; no decorative paper is stretched per item. */
+.design-site .menu-night {
+  position:relative;isolation:isolate;width:min(86%,1080px);margin:auto;
+  padding:54px 0 90px;color:#eee7db;
+}
+.menu-night::before {
+  content:'';position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);
+  z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 92% 13%,#28212e45,transparent 42%),
+    linear-gradient(#080f19f2,#080f19f2),url('/design/washi.webp') center/760px auto;
+  mask-image:linear-gradient(transparent,#000 80px,#000 calc(100% - 80px),transparent);
+}
+.menu-night-opening {display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:42px}
+.design-site .menu-night-opening h1 {font-size:clamp(2.5rem,4vw,3.5rem);letter-spacing:.12em;line-height:1.35;flex:none}
+.design-site .menu-night-categories {
+  display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;
+  width:auto;padding:0;margin:0;min-width:0;background:none;border:0;box-shadow:none;
+}
+.design-site .menu-night-categories a {
+  display:grid;place-items:center;position:relative;isolation:isolate;min-height:48px;
+  max-width:100%;padding:12px 24px;color:#fff3e9;text-decoration:none;
+  font-size:1.25rem;line-height:1.5;text-align:center;overflow-wrap:anywhere;
+}
+.menu-night-categories a::before,.menu-night-categories a::after {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/design/category-brush.webp') center/100% 100% no-repeat;
+  filter:brightness(1.32) saturate(.75);
+}
+.menu-night-categories a::before {opacity:.78}
+.menu-night-categories a::after {opacity:0;clip-path:inset(0 100% 0 0)}
+.menu-night-categories a[aria-current]::before {opacity:.95}
+.design-site .menu-night-categories a:focus-visible {color:#fff3e9}
+/* All categories have a permanent brush. Only pointer entry replays the
+   decorative stroke; scroll position and pointer exit restore it instantly. */
+@media(hover:hover) and (pointer:fine) {
+  .design-site .menu-night-categories a:hover {color:#fff3e9}
+  .menu-night-categories a:hover::before {opacity:.16}
+  .menu-night-categories a:hover::after {
+    opacity:.95;clip-path:inset(0);
+    animation:menu-brush-in 450ms cubic-bezier(.35,.1,.35,1) both;
+  }
+}
+.design-site .menu-night-minimum {
+  position:relative;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);
+  align-items:center;gap:38px;padding:25px 28px;margin-bottom:62px;
+  border-block:1px solid transparent;background:linear-gradient(100deg,#9c798a12,transparent 85%);
+}
+.menu-night-minimum::before,.menu-night-minimum::after {
+  content:'';position:absolute;left:0;right:0;height:1px;background:#977a7d66;pointer-events:none;
+  transform-origin:left center;
+}
+.menu-night-minimum::before {top:-1px}
+.menu-night-minimum::after {bottom:-1px}
+.design-site .menu-night-minimum h2 {font-size:1.0625rem;color:#dfaaa6;letter-spacing:.14em;margin:0;line-height:1.7}
+.design-site .menu-night-minimum-price {font-size:2.1875rem;color:#f2cec0;line-height:1.35;overflow-wrap:anywhere}
+.design-site .menu-night-minimum-price small {font-size:1.125rem;color:#cfb6ae}
+.design-site .menu-night-minimum h3 {font-size:1.25rem;color:#eee7db;margin:0 0 4px;line-height:1.7}
+.design-site .menu-night-minimum p:not(.menu-night-minimum-price) {font-size:1.125rem;color:#d6c7bd;line-height:1.85}
+.design-site .menu-night-section {margin:0 0 48px;padding:0;scroll-margin-top:32px;min-width:0}
+.design-site .menu-night-section:last-child {margin-bottom:0}
+.design-site .menu-night-section>h2 {
+  display:flex;align-items:center;gap:24px;font-size:2rem;letter-spacing:.08em;
+  line-height:1.5;margin:0 0 18px;overflow-wrap:anywhere;
+}
+.menu-night-section>h2>span {min-width:0}
+.menu-night-section>h2::after {content:'';height:1px;flex:1 0 15%;background:linear-gradient(90deg,#bc92986b,transparent);transform-origin:left center}
+.menu-night-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:70px;align-items:stretch}
+.menu-night-item {
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px;
+  min-width:0;padding:22px 0 21px;border-bottom:1px solid #b2919331;
+  overflow-wrap:anywhere;
+}
+.menu-night-item:has(>img) {grid-template-columns:minmax(0,32%) minmax(0,1fr);align-items:center}
+.menu-night-item>img {
+  display:block;max-width:100%;max-height:180px;width:auto;height:auto;justify-self:center;
+  mask:url('/design/photo-brush-soft-mask.webp') center/100% 100% no-repeat;
+}
+.menu-night-item-copy {min-width:0}
+.menu-night-item-line {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.design-site .menu-night-item h3 {font-size:1.3125rem;color:#eee7db;letter-spacing:.025em;line-height:1.5;margin:0;min-width:0;overflow-wrap:anywhere}
+.design-site .menu-night-price {display:flex;flex-wrap:wrap;align-items:baseline;font-size:1.1875rem;line-height:1.5;color:#edb9ad;max-width:100%}
+.menu-night-price>span {max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.design-site .menu-night-price small {font-size:1rem;color:#c8b5af;font-weight:400;overflow-wrap:anywhere}
+.design-site .menu-night-description {font-size:1.0625rem;line-height:1.75;color:#cabcb5;white-space:pre-wrap;margin-top:6px}
+.menu-night-labels {display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.menu-night-labels span {color:#efbdb4;border-bottom:1px solid #b2919366;font-size:1rem;line-height:1.5}
+.design-site .menu-night-item:has(>img) .menu-night-item-line {display:block}
+.design-site .menu-night-item:has(>img) .menu-night-price {margin-top:7px}
+.design-site .menu-night-section:focus-visible {outline:none}
+.design-site .menu-night-section:focus-visible>h2 {outline:2px solid #dfaaa6;outline-offset:6px;opacity:1;animation:none}
+html:has(.menu-night) {scroll-behavior:smooth}
+
+/* A vertical ink reveal for the title, an opening ledger for the minimum,
+   and a horizontal title-and-rule gesture for each reading section. */
+.menu-night[data-ready=false] [data-menu-reveal] {opacity:0}
+.menu-night[data-ready=true] .menu-night-opening h1 {
+  animation:menu-title-ink 650ms cubic-bezier(.35,.1,.35,1) both;
+}
+/* Reveal the category controls with the heading. The brush itself stays
+   permanent; only hovering an individual control replays its stroke. */
+.menu-night[data-ready=true] .menu-night-categories {
+  animation:menu-surface-in 450ms ease-out 60ms both;
+}
+.menu-night[data-ready=true] .menu-night-minimum {
+  animation:menu-surface-in 420ms ease-out 180ms both;
+}
+.menu-night[data-ready=true] .menu-night-minimum::before,
+.menu-night[data-ready=true] .menu-night-minimum::after {
+  animation:menu-rule-in 560ms cubic-bezier(.35,.1,.35,1) 180ms both;
+}
+.menu-night[data-ready=true] .menu-night-minimum>div {
+  animation:menu-surface-in 500ms ease-out 250ms both;
+}
+/* The initial category layer follows the admission section once. Individual
+   heading and item reveals still follow their own viewport observations. */
+.menu-night[data-ready=true] .menu-night-section {
+  animation:menu-surface-in 420ms ease-out 450ms both;
+}
+.menu-night[data-ready=true] :is(.menu-night-categories:focus-within,.menu-night-section:focus-visible,.menu-night-section:focus-within) {animation:none}
+
+.menu-night .menu-reveal {opacity:0}
+.menu-night .menu-reveal.is-menu-visible {opacity:1;animation:menu-reading-in 550ms cubic-bezier(.2,.65,.3,1) both}
+.menu-night .menu-night-section>h2.is-menu-visible {animation:none}
+.menu-night-section>h2.is-menu-visible>span {
+  animation:menu-terms-in 450ms cubic-bezier(.35,.1,.35,1) both;
+}
+.menu-night-section>h2.is-menu-visible::after {
+  animation:menu-rule-in 500ms cubic-bezier(.35,.1,.35,1) 100ms both;
+}
+.menu-night-section:focus-visible>h2>span,
+.menu-night-section:focus-visible>h2::after {animation:none}
+.menu-night .menu-reveal.is-menu-exiting {animation:menu-reading-out 280ms ease both}
+.menu-night [data-menu-reveal]:focus-within {opacity:1;animation:none}
+@keyframes menu-brush-in {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes menu-title-ink {from{opacity:.2;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes menu-surface-in {from{opacity:0}to{opacity:1}}
+@keyframes menu-rule-in {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes menu-terms-in {from{opacity:.2;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes menu-reading-in {from{opacity:0;clip-path:inset(0 12% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes menu-reading-out {from{opacity:1}to{opacity:0}}
+
+@media(max-width:900px) {
+  .menu-night-grid {grid-template-columns:1fr}
+  .menu-night-item:has(>img) {grid-template-columns:minmax(0,140px) minmax(0,1fr)}
+  .menu-night-opening {flex-wrap:wrap}
+  .design-site .menu-night-categories {justify-content:flex-start}
+}
+@media(max-width:767px) {
+  .design-site .menu-night {width:calc(100% - 48px);padding:34px 0 62px}
+  .menu-night-opening {display:block;margin-bottom:27px}
+  .design-site .menu-night-opening h1 {font-size:2.5rem;margin-bottom:17px}
+  .design-site .menu-night-categories {justify-content:space-between;gap:0 4px}
+  .design-site .menu-night-categories a {padding:10px 12px;font-size:1.0625rem;min-height:44px}
+  .design-site .menu-night-minimum {display:block;padding:19px 15px 22px;margin-bottom:39px}
+  .design-site .menu-night-minimum-price {font-size:1.9375rem;margin-bottom:12px}
+  .design-site .menu-night-minimum h3 {font-size:1.125rem;margin-bottom:7px}
+  .design-site .menu-night-minimum p:not(.menu-night-minimum-price) {font-size:1.0625rem}
+  .design-site .menu-night-section {margin-bottom:36px;scroll-margin-top:24px}
+  .design-site .menu-night-section>h2 {font-size:1.6875rem;gap:15px;margin-bottom:12px}
+  .menu-night-item {padding:16px 0 17px;gap:12px}
+  .menu-night-item:has(>img) {grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+  .menu-night-item-line {column-gap:10px}
+  .design-site .menu-night-item h3 {font-size:1.25rem;line-height:1.4}
+  .design-site .menu-night-price {font-size:1.125rem;line-height:1.6}
+  .design-site .menu-night-price small {font-size:1rem}
+  .design-site .menu-night-description {font-size:1rem}
+}
+@media(max-width:359px) {
+  .design-site .menu-night {width:calc(100% - 36px)}
+  .design-site .menu-night-categories a {padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce),print {
+  html:has(.menu-night) {scroll-behavior:auto}
+  .menu-night[data-ready] [data-menu-reveal],.menu-night[data-ready] .menu-night-section {opacity:1;clip-path:none;animation:none!important}
+  .menu-night-categories a::before,.menu-night-categories a::after,
+  .menu-night-minimum::before,.menu-night-minimum::after,
+  .menu-night-minimum>div,.menu-night-section>h2>span,.menu-night-section>h2::after {
+    animation:none!important;transition:none;
+  }
+}

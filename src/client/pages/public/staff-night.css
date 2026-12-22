@@ -1,0 +1,131 @@
+/* Public staff trial: a single paper object against the shared night surface.
+   All rules are scoped; the existing roster, data and 1.2s roll stay intact. */
+.design-site .staff-night {
+  --staff-ink:#eee7db;
+  --staff-muted:#d1c2b8;
+  --staff-accent:#edb4ae;
+  position:relative;
+  isolation:isolate;
+  max-width:1400px;
+  margin:auto;
+  padding:64px 5% 110px;
+  color:var(--staff-ink);
+}
+.staff-night::before {
+  content:'';position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  background:linear-gradient(#080f19f2,#080f19f2),url('/design/washi.webp') center/760px auto;
+  mask-image:linear-gradient(transparent,#000 100px,#000 calc(100% - 90px),transparent);
+}
+.design-site .staff-night-opening {margin-bottom:48px}
+.design-site .staff-night h1 {font-size:clamp(2.5rem,4vw,3.5rem);font-weight:400;letter-spacing:.12em;line-height:1.5;margin:0}
+.design-site .staff-night .staff-layout {grid-template-columns:minmax(0,1fr) 252px;gap:40px;padding:0;align-items:start}
+.design-site .staff-night .person-top {
+  position:relative;isolation:isolate;display:flow-root;
+  border-width:44px 18px;border-image-slice:320 240 300 fill;
+  padding:26px clamp(24px,3vw,40px) 38px;color:var(--staff-ink);
+}
+.design-site .staff-night .person-top::before {
+  content:'';position:absolute;inset:-40px -14px;z-index:-1;
+  background:#22212ac7;pointer-events:none;
+}
+.design-site .staff-night .staff-paper-watermark {
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/brand/ozi-logo.png') center/min(70%,480px) auto no-repeat;
+  opacity:.14;
+}
+/* Keep the wood separate from the paper tint, including during a roll. */
+.design-site .staff-night .person-top::after {
+  content:'';position:absolute;inset:-44px -18px;pointer-events:none;
+  background:url('/design/roller-top.webp') center top/100% 20px no-repeat,
+    url('/design/roller-bottom.webp') center bottom/100% 20px no-repeat;
+  filter:brightness(1.7) saturate(.8);
+}
+.design-site .staff-night .person-portrait {width:calc((100% - 30px) * .48);margin:0 30px 24px 0}
+.design-site .staff-night .person-photo:not(.photo-empty) {aspect-ratio:auto;height:auto;object-fit:contain;object-position:center}
+.design-site .staff-night .person-copy h2 {font-size:clamp(2rem,3vw,2.75rem);color:var(--staff-ink);letter-spacing:.06em;line-height:1.5;margin:0 0 12px}
+.design-site .staff-night .person-copy > p {font-size:1.1875rem;line-height:2;color:var(--staff-ink);margin:0 0 18px}
+.design-site .staff-night .person-copy .person-role {color:var(--staff-accent);margin:0 0 24px}
+.design-site .staff-night .person-copy .person-keywords {font-size:1.125rem;line-height:1.9;color:var(--staff-muted);margin-bottom:28px}
+.design-site .staff-night .person-keywords > span {color:var(--staff-accent);font-weight:400}
+.design-site .staff-night .person-copy > h3 {font-size:1.375rem;line-height:1.6;color:var(--staff-accent);margin:28px 0 16px}
+.design-site .staff-night .staff-scroll-services {clear:both;border-color:#cba0aa45;padding-top:12px;margin-top:32px}
+.design-site .staff-night .staff-scroll-services h3 {font-size:1.375rem;line-height:1.6;color:var(--staff-accent);margin:28px 0 16px}
+.design-site .staff-night .staff-service-tags {gap:8px 22px}
+.design-site .staff-night .staff-service-tags span {padding:0;border:0;background:none;color:var(--staff-ink);font-size:1.125rem;line-height:1.9}
+.design-site .staff-night .staff-service-list li {border-color:#cba0aa3d;padding:18px 0;gap:8px 20px}
+.design-site .staff-night .staff-service-name {font-size:1.1875rem;flex-basis:12rem}
+.design-site .staff-night .staff-service-price {color:var(--staff-accent);font-size:1.25rem}
+.design-site .staff-night .staff-service-price small,.design-site .staff-night .staff-service-unit {color:var(--staff-muted);font-size:1.0625rem}
+.design-site .staff-night .staff-service-empty {color:var(--staff-muted);font-size:1.125rem;line-height:1.9}
+.design-site .staff-night .person-photo.photo-empty {background:#eee7d80a;border-color:#cba0aa55;color:var(--staff-muted);min-height:110px}
+.design-site .staff-night .desktop-roster {padding-left:24px;border-color:#cba0aa38}
+.design-site .staff-night .desktop-roster h2 {font-size:1.625rem;line-height:1.6;letter-spacing:.08em;color:var(--staff-ink);margin:0 0 30px}
+.design-site .staff-night .desktop-roster .roster-groups section {display:flex;flex-wrap:wrap;align-items:start;gap:8px 4px;margin:0 0 28px}
+.design-site .staff-night .desktop-roster .roster-groups h3 {width:100%;font-size:1.125rem;line-height:1.6;color:var(--staff-muted);margin:0 0 6px}
+.design-site .staff-night .desktop-roster .ema {position:relative;flex:none;margin:0;color:#382423;filter:none}
+.design-site .staff-night .desktop-roster .ema[aria-pressed=true] {filter:drop-shadow(0 5px 5px #0007)}
+.design-site .staff-night .desktop-roster .ema[aria-pressed=true]::after {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url('/design/ema-selected.webp') center/contain no-repeat;
+  filter:brightness(2) saturate(.85);
+  /* Follow the loop and narrow hanging cord; leave the wooden roof untouched. */
+  clip-path:polygon(34% 0,66% 0,66% 14%,52% 14%,52% 21%,48% 21%,48% 14%,34% 14%);
+}
+.design-site .staff-night .staff-switch-roller {filter:brightness(1.7) saturate(.8)}
+/* Keep full geometry for portrait loading beneath the door, without exposing
+   an already-open sheet while the two door panels move out of the way. */
+.design-site .staff-night .staff-scroll-stage[data-opening=waiting] .staff-scroll-window {opacity:0}
+.design-site .staff-night .desktop-roster .ema:focus-visible {outline-color:var(--staff-accent)}
+.design-site .staff-night .staff-album {margin-top:64px}
+.design-site .staff-night .staff-album > h3 {font-size:1.75rem;line-height:1.5;color:var(--staff-ink);margin:0 0 40px}
+.design-site .staff-night .staff-album > h3::after {border-color:#cba0aa45}
+.design-site .staff-night .ui-feedback:not(.sr-only) {color:var(--staff-muted);background:#eee7db08;border:1px solid #cba0aa45;border-radius:0;font-size:1.125rem;padding:20px}
+.design-site .staff-night .ui-feedback .ui-feedback-title {color:var(--staff-ink);font-size:1.1875rem;font-weight:400}
+.design-site .staff-night .ui-feedback--error .ui-feedback-title {color:#ffc0b8}
+.design-site .staff-night .ui-feedback-detail button {background:#eee7db0d;color:var(--staff-ink);border-color:#cba0aa77}
+.design-site .staff-night .ui-feedback-detail button:hover {background:#eee7db18}
+.design-site .staff-night .album-print {box-shadow:0 9px 22px #0004}
+/* Keep the tape, paper and photograph together. Individual rotation composes
+   with the existing scroll-reveal transform instead of replacing it. */
+@media(min-width:768px) and (hover:hover) and (pointer:fine) {
+ .design-site .staff-night .album-print {rotate:-2deg;filter:brightness(.8)}
+ .design-site .staff-night .album-print:nth-child(even) {rotate:2deg}
+ .design-site .staff-night .album-print:hover {rotate:0deg;filter:brightness(1);z-index:1}
+}
+@media(min-width:768px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .design-site .staff-night .album-print {
+  --album-hover-transition:rotate 280ms ease-out,filter 280ms ease-out,box-shadow 280ms ease-out;
+  transition:var(--album-hover-transition);
+ }
+ .design-site .staff-night .album-print.is-revealed {
+  transition:opacity 600ms cubic-bezier(.2,.65,.3,1),transform 600ms cubic-bezier(.2,.65,.3,1),var(--album-hover-transition);
+ }
+}
+@media(min-width:768px) and (max-width:1100px) {
+ .design-site .staff-night {padding-inline:4%}
+ .design-site .staff-night .staff-layout {grid-template-columns:minmax(0,1fr) 174px;gap:24px}
+ .design-site .staff-night .desktop-roster {padding-left:12px}
+ .design-site .staff-night .person-top {padding-inline:24px}
+}
+@container staff-paper (max-width:34rem) {
+ .design-site .staff-night .person-portrait:not(:has(.photo-empty)) {float:none;width:min(100%,380px);margin:0 auto 28px}
+}
+@media(max-width:767px) {
+ .design-site .staff-night {padding:40px 20px 76px}
+ .design-site .staff-night-opening {margin-bottom:30px}
+ .design-site .staff-night .staff-layout {display:block}
+ .design-site .staff-night .mobile-picker {margin-bottom:32px}
+ .design-site .staff-night .roll-paper {background-color:#e9dcc5;color:#382423}
+ .design-site .staff-night .roll-paper h3 {color:#713e4b;line-height:1.7;margin:20px 0 10px}
+ .design-site .staff-night .name-plaque {margin-bottom:8px;min-height:48px}
+ .design-site .staff-night .person-top {border-width:32px 12px;padding:16px 16px 26px}
+ .design-site .staff-night .person-top::before {inset:-28px -8px}
+ .design-site .staff-night .person-top::after {inset:-32px -12px;background-size:100% 17px}
+ .design-site .staff-night .person-portrait {float:none;width:100%;margin:0 0 28px}
+ .design-site .staff-night .person-copy h2 {font-size:2rem}
+ .design-site .staff-night .person-copy > p {line-height:1.95}
+ .design-site .staff-night .staff-service-list li {display:block}
+ .design-site .staff-night .staff-service-price {justify-content:flex-start;text-align:left;margin-top:6px}
+ .design-site .staff-night .staff-album {margin-top:46px}
+ .design-site .staff-night .staff-album > h3 {margin-bottom:36px}
+}

@@ -1,15 +1,15 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 export const PUBLIC_LOADING_TIMING = {
-  entrance: { minimum:1800, background:700, exit:1600 },
-  page: { minimum:800, background:650, fold:650, tip:200, exit:1500 },
+  entrance: { minimum:1800, background:1600, exit:1600 },
+  page: { close:450, minimum:450, background:450, fold:0, tip:0, exit:450 },
 } as const;
 type Stage = 'waiting' | 'fading' | 'departing' | 'hidden';
 type Presentation = { stage:Stage; initial:boolean; cycle:number };
 
-// Data readiness and presentation are separate: only the paper fade blocks
-// interaction. The umbrella's remaining movement is a non-modal decoration.
-export function usePublicLoading(busy: boolean, reduced: boolean, initial: boolean) {
+// Readiness and presentation stay separate. The initial sweep releases when
+// the umbrella clears; page doors release only after both panels clear.
+export function usePublicLoading(busy: boolean, reduced: boolean, initial: boolean, doorClosed = false) {
   const [presentation,setPresentation] = useState<Presentation>({stage:'waiting',initial,cycle:0});
   const [minimum,setMinimum] = useState({cycle:-1,elapsed:false});
   const [bypassed,setBypassed] = useState(false);
@@ -18,7 +18,7 @@ export function usePublicLoading(busy: boolean, reduced: boolean, initial: boole
   const visible = !bypassed && stage!=='hidden';
   const leaving = visible && (stage==='fading'||stage==='departing');
   const blocking = visible && stage!=='departing';
-  const minimumElapsed = reduced || (minimum.cycle===cycle && minimum.elapsed);
+  const minimumElapsed = reduced || (doorClosed && cycle === 0 && !initial) || (minimum.cycle===cycle && minimum.elapsed);
 
   useLayoutEffect(() => {
     if (bypassed) return;

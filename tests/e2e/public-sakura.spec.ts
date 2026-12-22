@@ -7,18 +7,22 @@ async function ready(page: import('@playwright/test').Page) {
   await expect(page.locator(host)).toHaveAttribute('data-state', 'running');
 }
 
-test('one persistent canvas across five pages; decoration does not consume input or add API reads; exit releases instance', async ({ page }) => {
+test('one persistent canvas across all five public pages; decoration does not consume input or add API reads; exit releases instance', async ({ page }) => {
   let reads = 0;
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) reads++; });
-  await page.goto('/'); await ready(page);
+  await page.goto('/about'); await ready(page);
   const canvas = await page.locator(`${host} canvas`).elementHandle();
   expect(await page.evaluate(() => window.pJSDom?.length)).toBe(1);
   expect(await page.evaluate(() => window.pJSDom?.[0]?.pJS.particles.array.length)).toBe(24);
   expect(await page.evaluate(() => new Set(window.pJSDom?.[0]?.pJS.particles.array.map(p => p.variant)).size)).toBe(3);
   expect(await page.evaluate(() => new Set(window.pJSDom?.[0]?.pJS.particles.array.map(p => p.angle)).size)).toBeGreaterThan(1);
   expect(await page.locator(host).evaluate(el => getComputedStyle(el).pointerEvents)).toBe('none');
-  for (const name of ['關於本院', '店員介紹', '菜單', '排行榜']) {
-    await page.getByRole('link', { name, exact: true }).click(); await ready(page);
+  for (const name of ['店員介紹', '菜單', '排行榜', '首頁', '關於本院']) {
+    await page.getByRole('link', { name, exact: true }).click();
+    // Wait for the new route to commit: the previous page also has no loader,
+    // so checking only that condition can race the next page's initial reads.
+    await expect(page.getByRole('heading',{level:1,name:name==='首頁'?'朧月館':name,exact:true})).toHaveCount(1);
+    await ready(page);
     expect(await canvas?.evaluate(el => el.isConnected)).toBe(true);
     expect(await page.evaluate(() => window.pJSDom?.length)).toBe(1);
     await expect(page.locator(`${host} canvas`)).toHaveCount(1);
@@ -28,7 +32,9 @@ test('one persistent canvas across five pages; decoration does not consume input
   await page.waitForTimeout(250);
   expect(reads).toBe(baseline);
   const saved = await page.evaluateHandle(() => window.pJSDom?.[0]);
-  await page.getByRole('link', { name: '店員專區', exact: true }).click();
+  const portalEntry = page.getByRole('button', { name: '快速連點五下進入店員專區' });
+  await portalEntry.scrollIntoViewIfNeeded();
+  await portalEntry.click({clickCount:5});
   await expect(page.locator(host)).toHaveCount(0);
   expect(await page.evaluate(() => window.pJSDom?.length)).toBe(0);
   expect(await saved.evaluate((instance: ParticleInstance | undefined) => ({
@@ -120,4 +126,40 @@ test('initial reduced motion skips all decoration resources; blocked script leav
   await page.getByRole('link', { name: '店員介紹', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: '店員介紹', exact: true })).toBeVisible();
   await expect(page.locator(`${host} canvas`)).toHaveCount(0);
+});
+
+test('petals drift opposite the scroll direction, then return to the natural fall', async ({page}) => {
+  await page.goto('/about'); await ready(page);
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:844});
+    await expect.poll(() => page.evaluate(() => window.pJSDom?.[0]?.pJS.particles.array.length)).toBe(width===1440?24:9);
+    const movement = await page.evaluate(async () => {
+      const p = window.pJSDom?.[0]?.pJS;
+      if (!p) throw new Error('missing instance');
+      const wait = (ms:number) => new Promise<void>(resolve=>setTimeout(resolve,ms));
+      const measure = async (to?:number) => {
+        for (const petal of p.particles.array) {petal.x=p.canvas.w/2;petal.y=p.canvas.h/2;}
+        const initialAverage = p.particles.array.reduce((sum,petal)=>sum+petal.y,0)/p.particles.array.length;
+        if (to!==undefined) window.scrollTo({top:to,behavior:'instant'});
+        await wait(180);
+        return p.particles.array.reduce((sum,petal)=>sum+petal.y,0)/p.particles.array.length-initialAverage;
+      };
+      window.scrollTo({top:0,behavior:'instant'});
+      await wait(1300);
+      const steady = await measure();
+      const downward = await measure(560);
+      await wait(1300);
+      const beforeUp = window.scrollY;
+      const upward = await measure(0);
+      await wait(1300);
+      const settled = await measure();
+      return {steady,downward,beforeUp,upward,settled};
+    });
+    expect(movement.beforeUp).toBeGreaterThan(100);
+    expect(movement.steady).toBeGreaterThan(0);
+    expect(movement.downward).toBeLessThan(-2);
+    expect(movement.upward).toBeGreaterThan(movement.steady+5);
+    expect(movement.settled).toBeGreaterThan(0);
+    expect(Math.abs(movement.settled-movement.steady)).toBeLessThan(4);
+  }
 });

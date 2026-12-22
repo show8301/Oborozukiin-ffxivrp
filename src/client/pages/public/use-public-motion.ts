@@ -9,12 +9,12 @@ const readingGroups = [
   '.about-content > section > h2', '.about-story-copy > p', '.story-row > img',
   '.about-prose > p', '.about-guideline', '.about-prose > .text-link',
   '.category-links', '.menu-content > section > .section-heading', '.menu-item', '.minimum-spend',
-  '.ranking-intro', '.ranking-featured', '.ranking-list > li', '.album-print',
+  '.ranking-list > li', '.album-print',
   '.staff-scroll-stage', '.desktop-roster',
 ].join(',');
 const lightSurfaces = [
   '.home-story', '.home-announcements', '.home-staff',
-  '.about-content > section', '.menu-content > section', '.ranking-content > section',
+  '.about-content > section', '.menu-content > section',
 ].join(',');
 
 export function usePublicMotion(content: RefObject<HTMLDivElement | null>, enabled: boolean, reduced: boolean) {
@@ -32,6 +32,7 @@ export function usePublicMotion(content: RefObject<HTMLDivElement | null>, enabl
       for (const entry of entries) entry.target.classList.toggle('is-in-view', entry.isIntersecting);
     }, { rootMargin:'0px 0px -12% 0px', threshold:0 });
     const observe = (element: HTMLElement) => {
+      if (element.closest('.about-booklet')) return;
       if (element.matches(readingGroups) && !reading.has(element)) {
         reading.add(element); element.classList.add('public-reveal'); entrance.observe(element);
       }
