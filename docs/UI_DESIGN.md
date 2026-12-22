@@ -1,14 +1,16 @@
 # UI / UX 設計方向（非正式視覺稿）
 
-## 公開五頁固定導覽與月光背景（本機已確認／授權 Staging）
+[C] 本輪正式發布範圍為使用者確認的 Staging 版本 `01cb7ca`（含 `e1d5098` 公開五頁全面改版、`b82ee51` 固定 Navbar／月光／全部後台深色介面、`01cb7ca` 測試資料隔離修正）。已授權快轉 main 並觸發 Production 自動組建／部署；文件更新僅同步驗收及授權紀錄，正式站部署完成與人工驗收待確認。以下各階段的本機試作及候選狀態為歷史紀錄。
+
+## 公開五頁固定導覽與月光背景（Staging 已驗收／授權 Production）
 
 依使用者 Staging 畫面檢視及授權，只調整公開五頁：共用 Navbar sticky 頂端，原列高桌面 112／手機 86px，捲動超過 80px 收至 76／64px（返回 36px 內展回），200ms 轉換且保留原頁首占位，消除正文位移。手機選單在可見列下方覆蓋展開、可內部捲動；紙門閉合與新頁開啟期間維持原列高度，量測實際 row（排除占位與選單），退場後才回復適合捲動位置的大小。關於／菜單錨點與鍵盤焦點預留頂部空間，減少動態立即切換，不改原讀取時序、路由、API 或權限。
 
 背景基色 `#101825`、柔月光 `#758ca5`，依使用者回饋加強主光 34%／柔光 17% 及漸層落差，利用現有和紙及靜態徑向漸層，以各頁不同光源位置襯托內容；首頁庭院與品牌照留有深色過渡，掛軸和排行暖金聚光不變。參考 [Aceternity Resizable Navbar](https://ui.aceternity.com/components/resizable-navbar)、[MotionSites Foldcraft](https://motionsites.ai/design/immersive-ocean) 與 [React Bits Light Rays](https://reactbits.dev/backgrounds/light-rays) 的高度層級及柔和光線概念，使用原有 CSS／素材、無新套件或背景動畫。
 
-沿用 [Staging 公開唯讀快照隔離預覽](http://127.0.0.1:4173/.codex-tmp/home-motion/staging-preview/)。已實看桌面五頁、390px 手機長文、選單與菜單，320px 無水平溢出。桌面／手機兩項隔離檢查與紙門／關於錨點四項定向回歸通過，涵蓋捲動逐幀固定、占位不變、紙門邊緣、手機展開／切頁、錨點、鍵盤、減少動態及請求基準。client／tools strict TS、受影響 ESLint 通過；未驗證 Safari、實機與完整 CI。使用者已確認固定 Navbar 與加強後的月光背景，並授權合入 dev 推送觸發 Staging；組建、部署完成及人工驗收待確認。Production 尚未發布本輪。
+沿用 [Staging 公開唯讀快照隔離預覽](http://127.0.0.1:4173/.codex-tmp/home-motion/staging-preview/)。已實看桌面五頁、390px 手機長文、選單與菜單，320px 無水平溢出。桌面／手機兩項隔離檢查與紙門／關於錨點四項定向回歸通過，涵蓋捲動逐幀固定、占位不變、紙門邊緣、手機展開／切頁、錨點、鍵盤、減少動態及請求基準。client／tools strict TS、受影響 ESLint 通過；未驗證 Safari、實機與完整 CI。使用者已確認固定 Navbar 與加強後的月光背景，並回報修正後 `01cb7ca` Staging 人工驗收通過，授權合入 main 推送觸發 Production。正式站組建、部署與人工驗收待確認。
 
-## 後台共用深色介面（本機已確認／授權 Staging）
+## 後台共用深色介面（Staging 已驗收／授權 Production）
 
 依使用者授權先套用店員管理與營業規劃兩頁。共用深色樣式 `portal-dark.css` 使用夜藍底 `#141b24`、導覽 `#101722`、面板 `#202a37`、表單 `#111a24`、灰櫻主操作 `#925566`、正文 `#e7e5e1` 與清晰控制邊界 `#637282`；主按鈕文字對比約 5.30:1、表單邊界對底色約 3.56:1。列表、選中、公開／離職、營業／店休、dialog、提示及圖片編輯工具沿用現有元件與操作。原後台字體、導覽分組、權限、API、資料及表單行為維持。使用者已確認第一批店員管理、營業規劃與公開頁月光；授權延伸至其餘頁面。無新依賴。
 
@@ -16,13 +18,13 @@
 
 第二批延伸同一深色模式至全部登入後共用導覽與登入頁，涵蓋帳號與權限、菜單、消費紀錄、POS（含訂單、分類、選人、暫存明細、場次選擇、結帳確認）、薪資與出席管理、本人薪資、本人資料、出勤回覆、一般與首次強制修改密碼。原有公開頁路徑不使用此樣式。深色元件保留原表單／操作層級，清楚區分選取、錯誤、成功、停用及一般狀態；加強本人服務選項的可讀性。無新套件、業務 API、事件、權限或資料變更。
 
-沿用同一個 [後台深色隔離預覽](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=users) 並擴充合成唯讀資料，實際應用元件可由導覽切換。[POS](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=pos)、[薪資](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=payroll)、[本人專區](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=profile&role=staff)、[登入](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=login)。Chromium 1440／390px 代表性頁面、表單與 dialog、錯誤、場次選擇、已存在的合成訂單結帳確認、一般店員薪資及首次改密碼限制，未寫入任何資料庫。Client strict TypeScript、受影響 ESLint 與定向視覺檢查完成；未驗證實際儲存／結帳／發薪／登入寫入、Safari、實機及完整 CI。使用者已確認第二批全部後台深色介面，授權與固定導覽／月光背景同批合入 dev 推送觸發 Staging；client／worker／tools strict TS 及受影響 ESLint 通過。依要求於觸發部署後停止，組建完成與人工驗收待確認，Production 尚未發布本輪。
+沿用同一個 [後台深色隔離預覽](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=users) 並擴充合成唯讀資料，實際應用元件可由導覽切換。[POS](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=pos)、[薪資](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=payroll)、[本人專區](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=profile&role=staff)、[登入](http://127.0.0.1:4173/.codex-tmp/portal-dark-preview/?page=login)。Chromium 1440／390px 代表性頁面、表單與 dialog、錯誤、場次選擇、已存在的合成訂單結帳確認、一般店員薪資及首次改密碼限制，未寫入任何資料庫。Client strict TypeScript、受影響 ESLint 與定向視覺檢查完成；未驗證實際儲存／結帳／發薪／登入寫入、Safari、實機及完整 CI。使用者已確認第二批全部後台深色介面，授權與固定導覽／月光背景同批合入 dev 推送觸發 Staging；client／worker／tools strict TS 及受影響 ESLint 通過。使用者回報修正後 `01cb7ca` Staging 人工驗收通過，授權同批合入 main 推送觸發 Production；依要求於觸發後停止，正式站組建、部署及人工驗收待確認。
 
-Staging 組建 `6570c77e`（`b82ee51`）已完成 strict TypeScript，整合測試 5 項失敗（薪資 4、店員排行榜 1）。台灣 22:05 營業時段，測試資料的歷史場次與自動產生的當日營業場次同時存在，POS 正常拒絕其他場次開新單（409），後續薪資案例連帶失敗。依既有 POS 測試做法，僅在兩組隔離測試資料庫將月曆生效日設為 2099-01-01；正式規則、資料、API 未改。營業時段本機重現 5 項失敗，修正後兩檔 12 項全通過，worker strict TS／相關 lint 通過；修正提交推送 dev，Staging 組建與人工驗收待確認。
+Staging 組建 `6570c77e`（`b82ee51`）已完成 strict TypeScript，整合測試 5 項失敗（薪資 4、店員排行榜 1）。台灣 22:05 營業時段，測試資料的歷史場次與自動產生的當日營業場次同時存在，POS 正常拒絕其他場次開新單（409），後續薪資案例連帶失敗。依既有 POS 測試做法，僅在兩組隔離測試資料庫將月曆生效日設為 2099-01-01；正式規則、資料、API 未改。營業時段本機重現 5 項失敗，修正後兩檔 12 項全通過，worker strict TS／相關 lint 通過；修正提交 `01cb7ca` 推送 dev，使用者回報 Staging 驗收通過，授權將測試修正與 UIUX 同批發布正式站。
 
-## 公開五頁全面改版（本機已確認／授權 dev 與 Staging）
+## 公開五頁全面改版（Staging 已驗收／授權 Production）
 
-[C] 使用者已確認公開五頁改版及所有後續微調的本機視覺效果，明確授權合入 dev、推送觸發既有 Staging 自動組建／部署，要求注意 strict TypeScript 並於觸發後停止。範圍含首次紅傘、共用紙門與深色頁首／頁尾、首頁四區、關於書簡、店員掛軸／繪馬／立可拍 hover、菜單與排行榜進場、榮名框 hover、頁尾五連點入口、櫻花反向捲動風力。保留既有 API／業務規則／權限。strict client、worker、tools 通過；修正花瓣定向測試的可能 undefined 索引，以平均值計算位移。受影響 ESLint 通過。以下「本機待確認／未推送」均為當時開發紀錄，本節發布狀態優先。Staging 組建／部署完成與人工驗收尚未確認，Production 維持既有版本。
+[C] 使用者已確認公開五頁改版及所有後續微調的本機視覺效果，明確授權合入 dev、推送觸發既有 Staging 自動組建／部署，要求注意 strict TypeScript 並於觸發後停止。範圍含首次紅傘、共用紙門與深色頁首／頁尾、首頁四區、關於書簡、店員掛軸／繪馬／立可拍 hover、菜單與排行榜進場、榮名框 hover、頁尾五連點入口、櫻花反向捲動風力。保留既有 API／業務規則／權限。strict client、worker、tools 通過；修正花瓣定向測試的可能 undefined 索引，以平均值計算位移。受影響 ESLint 通過。以下「本機待確認／未推送」均為當時開發紀錄，本節發布狀態優先。本輪已由使用者確認 `01cb7ca` Staging 人工驗收通過，與固定 Navbar、月光及後台深色樣式一同授權合入 main；正式站驗收待確認。
 
 ## 櫻花隨捲動飄動（本機試作／待確認）
 
