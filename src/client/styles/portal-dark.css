@@ -1,0 +1,250 @@
+/* Shared dark surfaces for the authenticated portal and login. */
+.portal-designed.portal-dark {
+  --color-surface: #141b24;
+  --color-sidebar: #101722;
+  --color-panel: #202a37;
+  --color-panel-raised: #2b3746;
+  --color-panel-hover: #344153;
+  --color-field: #111a24;
+  --color-text: #e7e5e1;
+  --color-muted: #b9c3cd;
+  --color-border: #414e5e;
+  --color-control-border: #637282;
+  --color-primary: #925566;
+  --color-primary-hover: #9a596c;
+  --color-accent: #dfaaa6;
+  --color-focus: #dfaaa6;
+  --color-selected: #47313e;
+  --color-success: #b9d8bb;
+  --color-success-surface: #253c35;
+  --color-danger: #ffc0bc;
+  --color-danger-border: #98636d;
+  --color-danger-surface: #422c36;
+  color-scheme: dark;
+  accent-color: var(--color-accent);
+}
+.portal-dark :is(.portal-header, .portal-sidebar) {
+  background: var(--color-sidebar);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.portal-dark :is(.portal-area, .portal-username, .portal-nav-caption, .portal-nav-divider) {
+  color: var(--color-muted);
+  border-color: var(--color-border);
+}
+.portal-dark .portal-nav a:hover { background: var(--color-panel-raised); }
+.portal-dark .portal-nav a[aria-current=page] {
+  background: var(--color-selected);
+  color: #f6e0df;
+  border-color: #926576;
+}
+.portal-dark :is(.portal-header > button, .portal-menu-toggle) { border-color: var(--color-control-border); }
+.portal-dark .portal-menu-toggle[aria-expanded=true] { background: var(--color-panel-raised); }
+.portal-dark :is(.portal-eyebrow, .admin-eyebrow) { color: var(--color-accent); }
+.portal-designed.portal-dark button { border-color: var(--color-control-border); }
+.portal-designed.portal-dark button:hover:not(:disabled) {
+  background: var(--color-panel-hover);
+  border-color: var(--color-muted);
+}
+.portal-dark button.portal-primary,
+.portal-dark .menu-order-actions > button:first-of-type,
+.portal-dark .staff-form > fieldset > button {
+  background: var(--color-primary);
+  color: #fff6ee;
+  border-color: var(--color-primary);
+}
+.portal-dark button.portal-primary:hover:not(:disabled),
+.portal-dark .menu-order-actions > button:first-of-type:hover:not(:disabled),
+.portal-dark .staff-form > fieldset > button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-accent);
+}
+.portal-dark button.portal-danger { background: var(--color-danger-surface); color: var(--color-danger); border-color: var(--color-danger-border); }
+.portal-dark button.portal-danger:hover:not(:disabled) { background: #533440; color: var(--color-danger); border-color: var(--color-danger); }
+.portal-dark :is(input:not([type=checkbox]), select, textarea) {
+  background: var(--color-field);
+  color: var(--color-text);
+  border-color: var(--color-control-border);
+}
+.portal-dark :is(input, textarea)::placeholder { color: var(--color-muted); opacity: .8; }
+.portal-dark input[type=checkbox] { accent-color: var(--color-accent); }
+.portal-dark .menu-dialog { border-color: var(--color-control-border); box-shadow: 0 22px 90px #080b11a0; }
+.portal-dark .menu-dialog::backdrop { background: #080c14b8; }
+.portal-dark .menu-dialog-header { background: var(--color-panel-raised); border-color: var(--color-border); }
+.portal-dark [role=alert] { color: var(--color-danger); background: var(--color-danger-surface); border-color: var(--color-danger-border); }
+.portal-dark [role=status]:not(:empty) { color: var(--color-text); background: var(--color-panel-raised); border-color: var(--color-control-border); }
+.portal-designed.portal-dark .ui-feedback {
+  --feedback-accent: var(--color-accent);
+  --feedback-surface: var(--color-panel-raised);
+}
+.portal-designed.portal-dark .ui-feedback:not(.sr-only) {
+  background: var(--feedback-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+  border-inline-start-color: var(--feedback-accent);
+}
+.portal-designed.portal-dark .ui-feedback--error { --feedback-accent: var(--color-danger); --feedback-surface: var(--color-danger-surface); }
+.portal-designed.portal-dark .ui-feedback--success { --feedback-accent: var(--color-success); --feedback-surface: var(--color-success-surface); }
+.portal-dark .ui-feedback-detail button { background: var(--color-field); color: var(--color-text); border-color: var(--color-control-border); }
+
+/* Staff directory and edit form. */
+.portal-dark .staff-directory .menu-sort-row { border-color: var(--color-border); }
+.portal-dark .staff-directory .menu-sort-row:hover { background: var(--color-panel-raised); }
+.portal-dark .staff-directory .menu-sort-controls button { background: transparent; border-color: transparent; color: var(--color-muted); }
+.portal-dark .staff-position { color: var(--color-muted); }
+.portal-dark .staff-badge { background: var(--color-panel-hover); color: var(--color-text); }
+.portal-dark .staff-badge.is-public { background: var(--color-success-surface); color: var(--color-success); }
+.portal-dark .staff-badge.is-departed { background: var(--color-danger-surface); color: var(--color-danger); }
+.portal-dark .staff-directory .menu-order-actions { background: var(--color-panel-raised); border-color: var(--color-border); }
+.portal-dark :is(.staff-editor-section,.staff-common-services,.staff-personal-services,.personal-service-row,.staff-image-section) { border-color: var(--color-border); }
+.portal-dark :is(.staff-editor-section,.staff-common-services,.staff-personal-services) legend { color: var(--color-accent); }
+.portal-dark :is(.staff-choice-grid,.staff-common-services) .checkbox-field {
+  background: var(--color-field);
+  border-color: var(--color-control-border);
+}
+.portal-dark :is(.staff-choice-grid,.staff-common-services) .checkbox-field:has(:checked) {
+  background: var(--color-selected);
+  border-color: var(--color-accent);
+  color: #f6e0df;
+}
+.portal-dark .personal-service-row > button { color: var(--color-danger); border-color: var(--color-danger-border); }
+
+/* Calendar states use the original labels and a distinct surface for closed dates. */
+.portal-dark .calendar-key { background: var(--color-success-surface); color: var(--color-success); border-color: #557465; }
+.portal-dark .calendar-key:is(.is-closed, [data-closed=true]) { background: var(--color-field); color: var(--color-muted); border-color: var(--color-border); }
+.portal-dark .business-calendar > .calendar-day { border-color: var(--color-control-border); }
+.portal-dark .business-calendar > .calendar-day.is-open { background: var(--color-panel-raised); color: var(--color-text); }
+.portal-dark .business-calendar > .calendar-day.is-closed { background: var(--color-field); color: var(--color-muted); border-color: var(--color-control-border); }
+.portal-dark .business-calendar > .calendar-day:hover { background: var(--color-panel-hover); border-color: var(--color-accent); }
+.portal-dark .calendar-day.is-open .calendar-day-state { color: var(--color-success); }
+.portal-dark .business-calendar > .calendar-day.is-today { box-shadow: inset 0 3px var(--color-accent); }
+.portal-dark .business-calendar > .calendar-day.is-selected { outline-color: var(--color-accent); }
+.portal-dark .calendar-day-number small { background: var(--color-primary); color: #fff6ee; }
+.portal-dark :is(.calendar-willing b,.calendar-own.is-willing,.calendar-detail-summary strong) { color: var(--color-accent); }
+.portal-dark .calendar-action-section { background: var(--color-panel-raised); }
+.portal-dark .calendar-session .calendar-reply-control { background: var(--color-field); border-color: var(--color-control-border); }
+.portal-dark .calendar-session .calendar-reply-control.is-locked { background: var(--color-panel-raised); }
+.portal-dark .calendar-reply-control input[type=checkbox] { accent-color: var(--color-accent); }
+.portal-dark .calendar-roster li { background: var(--color-panel-raised); border-color: var(--color-success); }
+.portal-dark :is(.schedule-card td,.schedule-card th,.schedule-draft) { border-color: var(--color-border); }
+
+/* Nested image editing keeps the crop workspace and darkens the surrounding tools. */
+.portal-designed.portal-dark .image-editor-preview { background: var(--color-field); }
+.portal-designed.portal-dark :is(.image-editor-tools,.image-editor-footer) { background: var(--color-panel); border-color: var(--color-border); }
+.portal-designed.portal-dark .image-editor-preview-heading > span { background: var(--color-panel-raised); color: var(--color-muted); border-color: var(--color-border); }
+.portal-designed.portal-dark .image-editor-file { border-color: var(--color-border); }
+.portal-designed.portal-dark :is(.image-editor-gesture-hint,.image-editor-file > span,.image-editor-file > small,.image-editor-scale,.image-editor-footer > p > span) { color: var(--color-muted); }
+.portal-designed.portal-dark :is(.image-editor-zoom output,.image-editor-footer > p) { color: var(--color-text); }
+.portal-designed.portal-dark .image-editor-controls input[type=range] { background: transparent; accent-color: var(--color-accent); border: 0; }
+.portal-designed.portal-dark :is(.image-editor-reset,.image-editor-actions .image-editor-cancel) { color: var(--color-text); background: var(--color-panel-raised); border-color: var(--color-control-border); }
+.portal-designed.portal-dark .image-editor-dialog :is(button,input):focus-visible { outline-color: var(--color-focus); }
+
+/* Account management, menu directory and transaction records. */
+.portal-dark.portal-admin .account-list > li { border-color: var(--color-border); }
+.portal-dark.portal-admin .account-list > li:hover { background: var(--color-panel-raised); }
+.portal-dark.portal-admin .account-roles { color: var(--color-muted); }
+.portal-dark.portal-admin .account-roles span { background: var(--color-panel-raised); color: var(--color-text); }
+.portal-dark.portal-admin .temporary-password-panel {
+  background: var(--color-panel-raised);
+  border-color: var(--color-border);
+}
+.portal-dark .temporary-password-heading > span {
+  background: var(--color-selected);
+  color: var(--color-accent);
+  border-color: var(--color-danger-border);
+}
+.portal-dark.portal-admin .temporary-password-panel input { background: var(--color-field); }
+.portal-dark.portal-admin .admin-menu .menu-sort-controls button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-muted);
+}
+.portal-dark.portal-admin .admin-records th { background: var(--color-panel-raised); }
+.portal-dark.portal-admin .admin-records .menu-dialog pre { background: var(--color-field); }
+.portal-dark .record-filter-more summary { color: var(--color-accent); }
+
+/* Shared primary actions in existing feature-specific layouts. */
+.portal-designed.portal-dark :is(
+  .temporary-password-actions button:first-child,
+  .admin-menu .menu-section-heading > button,
+  .admin-records .admin-record-filters > button,
+  .schedule-management .schedule-create > fieldset > button:last-child,
+  .schedule-management .schedule-admin-actions > div:nth-child(3) button,
+  .schedule-note-save button,
+  .own-image-panel .staff-form > button:nth-last-child(2)
+) {
+  color: #fff6ee;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.portal-designed.portal-dark :is(
+  .temporary-password-actions button:first-child,
+  .admin-menu .menu-section-heading > button,
+  .admin-records .admin-record-filters > button,
+  .schedule-management .schedule-create > fieldset > button:last-child,
+  .schedule-management .schedule-admin-actions > div:nth-child(3) button,
+  .schedule-note-save button,
+  .own-image-panel .staff-form > button:nth-last-child(2)
+):hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-accent);
+}
+
+/* POS and shared session picker. Keep categories and totals legible at a glance. */
+.portal-dark.portal-pos .pos-table th,
+.portal-designed.portal-dark .payroll-table th { background: var(--color-panel-raised); }
+.portal-dark.portal-pos .pos-item-grid button {
+  background: var(--color-panel-raised);
+  border-color: var(--color-control-border);
+}
+.portal-dark.portal-pos .pos-item-grid button:hover:not(:disabled) {
+  background: var(--color-panel-hover);
+  border-color: var(--color-accent);
+}
+.portal-dark.portal-pos .pos-total strong { color: var(--color-accent); }
+.portal-dark.portal-pos .pos-mobile-summary {
+  background: var(--color-selected);
+  color: #f6e0df;
+  border-color: var(--color-accent);
+}
+.portal-dark.portal-pos .pos-mobile-summary:hover:not(:disabled) { background: var(--color-panel-hover); }
+.portal-dark.portal-pos .pos-order-actions > button:nth-child(2),
+.portal-dark.portal-pos .pos-order-actions form button,
+.portal-dark .schedule-management .schedule-admin-actions > div:last-child button {
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+.portal-designed.portal-dark .pos-load-more [aria-disabled=true] {
+  background: var(--color-field);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+}
+.portal-dark :is(.schedule-choice-action,.schedule-choice-state) { color: var(--color-accent); }
+.portal-dark .schedule-choice-list button { border-color: var(--color-control-border); }
+.portal-designed.portal-dark :is(
+  .pos-tabs [aria-selected=true],
+  .pos-list-filters [aria-pressed=true],
+  .schedule-management .schedule-toolbar [aria-pressed=true],
+  .schedule-choice-list button[aria-pressed=true]
+) {
+  background: var(--color-selected);
+  color: #f6e0df;
+  border-color: var(--color-accent);
+}
+
+/* Personal profile, attendance, login and password security. */
+.portal-dark.portal-login .login-home { color: var(--color-accent); }
+.portal-dark.portal-staff :is(.own-profile-panel,.schedule-reply-form) legend { color: var(--color-accent); }
+.portal-dark.portal-staff .schedule-management .schedule-own-status,
+.portal-designed.portal-dark .schedule-management .schedule-overview {
+  background: var(--color-panel-raised);
+}
+.portal-dark.portal-staff input[type=radio] { accent-color: var(--color-accent); }
+.portal-dark.portal-staff .staff-common-services .checkbox-field {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.portal-dark.portal-staff .staff-common-services .checkbox-field:has(:checked) { border-color: var(--color-accent); }

@@ -83,13 +83,13 @@ export function SchedulesPage({admin=false}:{admin?:boolean}) {
  })}</div></>}
  <p className="calendar-footnote">{admin?'出勤意願僅供安排人力；薪資使用另外確認的「實際出席」。':'營業開始前可自行修改；開始後請聯絡管理者代填。出勤意願不等於薪資的「實際出席」。'}</p></section>
  {day&&data&&<MenuDialog title={day.date+'（週'+weekday(day.date)+'）'} className="calendar-detail-dialog" initialFocus=".menu-dialog-header button" busy={busy} hasUnsavedChanges={false} close={()=>setSelected(null)}>
- <div className="calendar-detail-summary"><span className="calendar-key">{dayLabel(day)}</span><p>願意出勤 <strong>{day.willing}</strong> 人<small>僅計在職店員，非薪資實際出席</small></p></div>
+ <div className="calendar-detail-summary"><span className="calendar-key" data-closed={!day.schedules.some(s=>s.status!=='CANCELLED')}>{dayLabel(day)}</span><p>願意出勤 <strong>{day.willing}</strong> 人<small>僅計在職店員，非薪資實際出席</small></p></div>
  {!day.schedules.length&&<Feedback kind="info" title="此日期沒有場次">歷史或重疊日期不補建預設場次。</Feedback>}
  {day.legacy&&<Feedback kind="info" title="既有場次資料">逐場保留原時間、回覆與備註；歷史「不確定」不計入願意出勤。</Feedback>}
  {day.schedules.map(s=>{const own=data.replies.find(r=>r.scheduleId===s.id&&r.staffId===target),closed=s.status==='CANCELLED',started=Date.now()>=s.startsAt;
  const willing=data.staff.filter(person=>person.employmentStatus==='ACTIVE'&&data.replies.some(r=>r.scheduleId===s.id&&r.staffId===person.id&&r.availability==='YES'));
  return <section className="schedule-card calendar-session" key={s.id}>
- <header className="calendar-session-heading"><div><h3>{day.legacy?'場次時間':'營業時間'}</h3><p>{taipeiTime(s.startsAt)} ～ {taipeiTime(s.endsAt)}</p></div><span className="calendar-key">{closed?'休 店休':s.status==='PENDING'?'既有候選':'✓ 營業'}</span></header>
+ <header className="calendar-session-heading"><div><h3>{day.legacy?'場次時間':'營業時間'}</h3><p>{taipeiTime(s.startsAt)} ～ {taipeiTime(s.endsAt)}</p></div><span className="calendar-key" data-closed={closed}>{closed?'休 店休':s.status==='PENDING'?'既有候選':'✓ 營業'}</span></header>
  {admin&&<section className="calendar-action-section"><div><h3>營業狀態</h3><p>{closed?'原有回覆已保留，恢復營業後還原。':'有訂單、實際出席或薪資紀錄時，系統會阻擋轉店休。'}</p></div><button className={closed?'':'portal-danger'} disabled={busy} onClick={()=>void change(s,{open:closed})}>{closed?'改為營業':'改為店休'}</button></section>}
  <section className="calendar-reply-section" aria-busy={busy} aria-label={admin?'管理者代填':'本人出勤意願'}><h3>{admin?'管理者代填':'我的出勤意願'}</h3>
  {admin&&<label className="calendar-staff-select">代填店員<select value={staffId} disabled={busy} onChange={e=>setStaffId(e.target.value)}>{data.staff.filter(person=>person.employmentStatus==='ACTIVE').map(person=><option key={person.id} value={person.id}>{person.nickname}</option>)}</select></label>}

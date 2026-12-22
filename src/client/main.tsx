@@ -5,6 +5,7 @@ import { App } from "./app";
 import "./styles.css";
 import "./styles/feedback.css";
 import "./styles/portal-refinement.css";
+import "./styles/portal-dark.css";
 
 const root = document.getElementById("root");
 

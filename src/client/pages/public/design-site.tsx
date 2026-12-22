@@ -4,7 +4,7 @@ import { api,message } from '../../features/api';
 import { DesignStaffPage } from '../../features/staff/design-public';
 import { HomePage as Home } from './home';
 import { PublicMenuPage } from "../../features/menu/pages";
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction, type MouseEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import "./public-fonts.css";
 import "./design-site.css";
@@ -149,12 +149,39 @@ function StaffPortalEntry() {
   </button>;
 }
 
+function PublicHeader({menuOpen,setMenuOpen,transitioning,renewed,setCompactHeader}: {
+  menuOpen:boolean;setMenuOpen:Dispatch<SetStateAction<boolean>>;
+  transitioning:boolean;renewed:boolean;setCompactHeader:Dispatch<SetStateAction<boolean>>;
+}) {
+  const ready = useContext(PublicPageReadyContext);
+  useEffect(() => {
+    // Keep the visible row at the outgoing size until the new doors have opened.
+    if (!ready || transitioning || !renewed) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setCompactHeader(previous => window.scrollY > (previous ? 36 : 80));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive:true });
+    update();
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); };
+  }, [ready, transitioning, renewed, setCompactHeader]);
+  return <header className="site-header"><div className="container header-inner"><Link className="site-brand" to="/" aria-label="朧月館首頁"><BrandMark /></Link>
+      <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>
+      <nav id="site-nav" className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label="網站導覽">{navigation.map(([path, label]) =>
+        <NavLink key={path} to={path} end onClick={event => { if (!event.defaultPrevented) setMenuOpen(false); }}>{label}</NavLink>)}</nav>
+    </div></header>;
+}
+
 export function DesignSite() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const [closing, setClosing] = useState<{path:string;height:number;trigger:HTMLElement;covered:boolean} | null>(null);
   const [doorClosed, setDoorClosed] = useState(false);
+  const [compactHeader, setCompactHeader] = useState(() => window.scrollY > 80);
+
   const finishClosing = useCallback(() => {
     setClosing(previous => previous && !previous.covered ? {...previous, covered:true} : previous);
   }, []);
@@ -201,12 +228,8 @@ export function DesignSite() {
   const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="staff-night"><div className="staff-night-opening"><h1>店員介紹</h1></div><DesignStaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
   const home = pathname === '/';
   const renewed = home || pathname === '/about' || pathname === '/staff' || pathname === '/menu' || pathname === '/rankings';
-  return <>{title && <SakuraPetals />}<div onClickCapture={closeBeforeNavigate} inert={Boolean(closing)}><PublicExperience key={pathname} doorClosed={doorClosed}><div className={'design-site'+(renewed?' home-renewal':'')}>
-    <header className="site-header"><div className="container header-inner"><Link className="site-brand" to="/" aria-label="朧月館首頁"><BrandMark /></Link>
-      <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>
-      <nav id="site-nav" className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label="網站導覽">{navigation.map(([path, label]) =>
-        <NavLink key={path} to={path} end onClick={event => { if (!event.defaultPrevented) setMenuOpen(false); }}>{label}</NavLink>)}</nav>
-    </div></header>
+  return <>{title && <SakuraPetals />}<div onClickCapture={closeBeforeNavigate} inert={Boolean(closing)}><PublicExperience key={pathname} doorClosed={doorClosed}><div className={'design-site'+(renewed?' home-renewal':'')} data-header-compact={renewed&&compactHeader}>
+    <PublicHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} transitioning={Boolean(closing)} renewed={renewed} setCompactHeader={setCompactHeader} />
     <main tabIndex={-1}>{!renewed && <section className={"page-banner " + (pathname === "/menu" ? "tea-banner" : "")}><div className="container"><h1>{title ?? "找不到此頁"}</h1></div></section>}
       {pages[pathname] ?? <div className="container"><Link to="/">返回首頁</Link></div>}
     </main>

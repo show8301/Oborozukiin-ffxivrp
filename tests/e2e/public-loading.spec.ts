@@ -140,22 +140,28 @@ test('same-page pending cycles retain the StrictMode request baseline and restor
   expect(staffReads-baseline.staff).toBe(baseline.guest); expect(guestReads-baseline.guest).toBe(baseline.guest);
 });
 
- test('page doors have intermediate frames and keep header in its original position', async ({page}) => {
+test('page doors have intermediate frames and stay below the sticky compact header', async ({page}) => {
   await page.goto('/about'); await expect(page.locator(layer)).toHaveCount(0,{timeout:10000});
   await expect.poll(async ()=>(await page.locator('.site-header').boundingBox())?.y).toBe(0);
-  const header=await page.locator('.site-header').boundingBox();
-  await page.getByRole('link',{name:'首頁',exact:true}).click();
-  const frames=await page.evaluate(()=>new Promise<{x:number;opacity:number}[]>(resolve=>{
-    const samples:{x:number;opacity:number}[]=[]; const end=performance.now()+1100;
+  const before=await page.locator('main').evaluate(el=>el.getBoundingClientRect().top+scrollY);
+  await page.evaluate(()=>scrollTo({top:600,behavior:'instant'}));
+  await expect(page.locator('.header-inner')).toHaveCSS('height','76px');
+  await expect.poll(async ()=>(await page.locator('.site-header').boundingBox())?.y).toBe(0);
+  expect(await page.locator('main').evaluate(el=>el.getBoundingClientRect().top+scrollY)).toBeCloseTo(before,1);
+  await page.getByRole('navigation',{name:'網站導覽'}).getByRole('link',{name:'首頁',exact:true}).click();
+  const frames=await page.evaluate(()=>new Promise<{x:number;opacity:number;gap:number}[]>(resolve=>{
+    const samples:{x:number;opacity:number;gap:number}[]=[]; const end=performance.now()+1100;
     const sample=()=>{const panel=document.querySelector('.paper-door-panels>span');
-      if(panel)samples.push({x:new DOMMatrix(getComputedStyle(panel).transform).m41,opacity:Number(getComputedStyle(document.querySelector('.site-header')!).opacity)});
+      const door=panel?.closest('.public-loading');const row=document.querySelector('.header-inner');
+      if(panel&&door&&row)samples.push({x:new DOMMatrix(getComputedStyle(panel).transform).m41,opacity:Number(getComputedStyle(document.querySelector('.site-header')!).opacity),gap:door.getBoundingClientRect().top-row.getBoundingClientRect().bottom});
       if(performance.now()<end)requestAnimationFrame(sample);else resolve(samples);
     };requestAnimationFrame(sample);
   }));
   expect(frames.some(f=>f.x < -10 && f.x > -600)).toBe(true);
-  expect(frames.every(f=>f.opacity===1)).toBe(true);
-  expect((await page.locator('.site-header').boundingBox())?.y).toBe(header?.y);
+  expect(frames.every(f=>f.opacity===1&&Math.abs(f.gap)<1)).toBe(true);
   await expect(page.locator(layer)).toHaveCount(0);
+  await expect(page.locator('.header-inner')).toHaveCSS('height','112px');
+  expect((await page.locator('.site-header').boundingBox())?.y).toBe(0);
 });
 
 test('fast page doors never reveal the waiting logo, including the opening frame', async ({page}) => {

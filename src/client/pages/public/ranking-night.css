@@ -8,7 +8,8 @@
   content:'';position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);
   z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 610px 480px at 50% 350px,#51402c38,transparent 95%),
-    linear-gradient(#080f19ee,#080f19f5),url('/design/washi.webp') center/760px auto;
+    radial-gradient(ellipse 740px 850px at 86% 24%,var(--moon-glow),var(--moon-glow-soft) 45%,transparent 92%),
+    linear-gradient(#101825ee,#101825f5),url('/design/washi.webp') center/760px auto;
   mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 55px),transparent);
 }
 .design-site .ranking-night .ranking-intro {margin:0 auto 18px;max-width:650px;text-align:center}

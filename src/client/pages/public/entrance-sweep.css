@@ -1,6 +1,6 @@
 .public-loading-veil{position:absolute;inset:0}
 .public-loading.is-entrance{--entrance-umbrella-size:max(92vw,112vh);color:#eee7db}
-.public-loading.is-entrance .public-loading-backdrop{background:#080f19}
+.public-loading.is-entrance .public-loading-backdrop{background:#101825}
 .public-loading.is-entrance .public-loading-copy{top:50%;transform:translate(-50%,-50%);width:auto;max-width:86%}
 .public-loading.is-entrance .entrance-brand-stack{display:flex;flex-direction:column;align-items:center;gap:24px;width:auto;margin:0;animation:entrance-brand-in 800ms ease-in-out both;filter:drop-shadow(4px 5px 4px #03060b)}
 .entrance-brand-vertical{display:block;width:auto;height:clamp(220px,40vh,360px);object-fit:contain}

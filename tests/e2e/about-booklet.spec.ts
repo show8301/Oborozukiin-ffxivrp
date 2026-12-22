@@ -15,7 +15,7 @@ test('booklet preserves all reading groups on desktop and narrow phones; native 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole('navigation',{name:'本頁段落'}).getByRole('link',{name:'入店須知',exact:true}).click();
     await expect(page.locator('#guidelines')).toBeFocused();
-    expect(await page.locator('#guidelines').evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+    expect(await page.locator('#guidelines').evaluate(e=>e.getBoundingClientRect().top-document.querySelector('.header-inner')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
     await page.keyboard.press('Home');
     await page.locator('.about-booklet-opening a').first().focus();
     await expect(page.locator('.about-booklet-opening a').first()).toBeFocused();

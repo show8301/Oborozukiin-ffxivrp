@@ -38,7 +38,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="portal-shell portal-designed portal-login"><header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">館內工作專區</span></header>
+    <div className="portal-shell portal-designed portal-dark portal-login"><header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">館內工作專區</span></header>
     <main className="login-main"><section className="login-panel"><p className="portal-eyebrow">歡迎回館</p><h1>登入</h1><p className="login-description">使用館內帳號登入，繼續您的館務工作。</p>
       {location.state?.expired === true && <Feedback kind="info">登入已失效，請重新登入。</Feedback>}
       {location.state?.changed === true && <Feedback kind="info">密碼已修改，請重新登入。</Feedback>}

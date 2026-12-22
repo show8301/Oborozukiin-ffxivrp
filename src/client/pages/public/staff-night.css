@@ -13,7 +13,7 @@
 }
 .staff-night::before {
   content:'';position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
-  background:linear-gradient(#080f19f2,#080f19f2),url('/design/washi.webp') center/760px auto;
+  background:radial-gradient(ellipse 800px 720px at 34% 13%,var(--moon-glow),var(--moon-glow-soft) 45%,transparent 92%),radial-gradient(ellipse 680px 900px at 81% 75%,var(--moon-glow-soft),transparent 92%),linear-gradient(#101825f2,#101825f2),url('/design/washi.webp') center/760px auto;
   mask-image:linear-gradient(transparent,#000 100px,#000 calc(100% - 90px),transparent);
 }
 .design-site .staff-night-opening {margin-bottom:48px}

@@ -13,10 +13,12 @@ import './entrance-sweep.css';
 let enteredPublicSite = false;
 export const PUBLIC_PAGE_INDICATOR_DELAY = 600;
 
-// Read the brand row, not an expanded mobile menu; use the same edge on both
-// sides of a route handoff. A scrolled-out header leaves no uncovered strip.
+// Read the visible header row, excluding the reserved sticky space and mobile
+// menu. Keep the paper doors attached to that edge during a route handoff.
 export function publicHeaderBottom(root: ParentNode | null = document): number {
   const header = root?.querySelector<HTMLElement>('.site-header');
+  const row = header?.querySelector<HTMLElement>('.header-inner');
+  if (header?.closest('.home-renewal') && row) return row.getBoundingClientRect().height;
   const brand = header?.querySelector<HTMLElement>('.site-brand');
   if (!header || !brand) return 0;
   const frame = header.getBoundingClientRect(), mark = brand.getBoundingClientRect();
@@ -130,7 +132,7 @@ export function PublicExperience({ children, doorClosed = false }: { children: R
   useLayoutEffect(() => {
     const measure = () => setHeaderHeight(publicHeaderBottom(content.current));
     measure();
-    const header = content.current?.querySelector('.site-header');
+    const header = content.current?.querySelector('.home-renewal .header-inner') ?? content.current?.querySelector('.site-header');
     const observer = window.ResizeObserver ? new ResizeObserver(measure) : undefined;
     if (header) observer?.observe(header);
     window.addEventListener('resize', measure);

@@ -65,7 +65,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     finally { setBusy(false); }
   }
   function selectPage() { setOpen(false); requestAnimationFrame(() => content.current?.focus()); }
-  return <div className={"portal-shell portal-designed portal-"+area}>
+  return <div className={"portal-shell portal-designed portal-dark portal-"+area}>
     <a className="portal-skip" href="#portal-main">跳至主要內容</a>
     <header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : area === "payroll" ? "薪資管理" : "帳號安全"}</span>
       {session && <><span className="portal-username">{session.username}</span><button disabled={busy} onClick={() => void logout()}>登出</button></>}
