@@ -1,5 +1,7 @@
 # Cloudflare 部署草案
 
+> 本輪發布：店員形象照預讀與相簿切換動畫，使用者已確認 dev `8d5af24` Staging 人工驗收通過，授權合入 main。合併提交 `753fab6` 正式程式與驗收版本一致，隨本輪發布文件推送 main 觸發 Production 自動組建／部署。依要求停止於部署觸發，組建、部署完成及正式站人工驗收待確認。無遠端 migration、設定或資料操作。詳 [UIUX 紀錄](UI_DESIGN.md#店員形象照預讀與相簿切換動畫staging-已驗收)。
+
 > 本輪發布：公開五頁第二次字級調整，使用者確認 dev `9c65305` Staging 人工驗收通過，並授權合入 main。合併提交 `495a087` 保持已驗收程式，隨本輪文件提交推送 main 觸發 Production 自動組建／部署；依要求於觸發後停止。Production 組建、部署完成及人工驗收待確認。本輪僅 CSS 與文件，無遠端 migration、設定或資料操作。詳 [UIUX 更新紀錄](UI_DESIGN.md#公開五頁第二次字級調整staging-已驗收)。
 
 > 本輪正式發布：使用者確認 dev `fed8246` Staging 人工驗收通過（確認密碼、照片比例 `b255b82`、Footer 留白 `94fc2a8`），並授權合入 main 觸發 Production 自動部署。依要求於部署觸發後停止，Production 組建、部署完成及人工驗收待確認。 本輪為前端及測試／文件修改，無遠端 migration、設定或資料操作。詳見 [UIUX 更新紀錄](UI_DESIGN.md#公開頁照片尺寸與-footer-留白)。

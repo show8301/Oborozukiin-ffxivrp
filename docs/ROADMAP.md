@@ -1,5 +1,9 @@
 # 開發 Roadmap 與驗收閘門
 
+## 店員形象照預讀與相簿切換動畫（Staging 已驗收）
+
+使用者已確認 dev `8d5af24` Staging 人工驗收通過，授權將相同程式合入 main `753fab6` 並推送觸發 Production。形象照解碼完成再展卷，正常保留 1.2 秒切換；相簿獨立預讀與交錯淡入，無 API、權限、資料或 migration 變更。本機 client strict TS、相關 ESLint 與受影響流程通過。本次停止於部署觸發，Production 組建、部署完成及人工驗收待確認。詳 [UIUX 紀錄](UI_DESIGN.md#店員形象照預讀與相簿切換動畫staging-已驗收)。
+
 ## 確認密碼與公開 UI 微調（Staging 已驗收）
 
 一般／首次登入強制修改密碼表單新增確認密碼，僅在前端攔截不一致輸入，原 API 契約及登入流程不變。Chromium 桌面一般改密碼與 390px 手機首次改密碼模擬 API 案例各通過一項，確認不一致不送出、一致只送一次原請求。使用者本機及 Staging 人工驗收通過。使用者確認 dev `fed8246` Staging 人工驗收通過（確認密碼、照片比例 `b255b82`、Footer 留白 `94fc2a8`），並授權合入 main 觸發 Production 自動部署。依要求於部署觸發後停止，Production 組建、部署完成及人工驗收待確認。 無 API、權限、資料庫 migration 或新服務變更。
