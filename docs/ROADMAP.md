@@ -11,6 +11,10 @@
 - 本機隔離排序／版本衝突測試已通過，CI／Staging 狀態見 [本輪紀錄](PERSONAL_SERVICE_ORDER.md)。
 
 
+## 公開五頁字級微調（本機已確認）
+
+依客戶回饋，提高公開正文、資訊標籤、服務金額、導覽與頁尾字級，標題及後台／POS 維持。使用者本機確認通過，Chromium 1440／390／320px 抽查五頁及 client／worker／tools strict TypeScript 通過。已授權 dev 推送觸發 Staging；組建、部署及人工驗收待確認，尚未授權 main／Production。詳 [UIUX 紀錄](UI_DESIGN.md#公開五頁第二次字級調整本機已確認staging-待驗收)。
+
 ## 圖片編輯接續任務（MEDIA-01～MEDIA-03）
 
 狀態：共用圖片編輯已於本機實作及聚焦驗證，已與 UIUX 一起提交 dev／Staging，雲端 CI、自動部署、定向工程驗證及使用者人工驗收（含 Safari）通過，使用者已授權合 main 觸發部署，詳見 [發布紀錄](IMAGE_EDITOR_STAGING.md)，Safari 本輪功能與既有上傳皆已人工驗收通過，未明確涵蓋的 iOS／觸控專項仍待驗。選型、測試範圍與記憶體限制見 [MEDIA 本機交付](MEDIA.md#本機交付與驗證)。使用者回報公開頁 UIUX 已上 Staging 並人工驗收，本任務須保留其成果；此回報不代表圖片編輯已驗收，也不等於授權合 main。

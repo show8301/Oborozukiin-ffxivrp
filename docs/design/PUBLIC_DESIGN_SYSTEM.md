@@ -87,6 +87,10 @@
 
 [C] 使用者已確認本機及 `6254ecc` Staging 人工驗收；同版本已快轉 main 並推送，觸發 Production。公開五頁增加緩慢單片櫻花飄落，保留原構圖、材質、文字、月光顯影、掛軸及 loading。桌面 24 片／手機 9 片，透明度 `.75`；依回饋改為三種非愛心輪廓、隨機大小／角度／鏡像，滑鼠推移範圍 170px、基準步幅 2.2。裝飾層不阻擋操作，手機不接管手勢，減少動態停用。套件為自託管 particles.js 2.0.0（MIT），花瓣圖集為專案用 ImageGen 生成並自託管，無 npm 新依賴。參數、生命週期、資源成本及測試詳見[公開動態紀錄](public-moonlight-preview-2026-12-20.md#櫻花花瓣本機試作2026-12-21)。**使用者已回報同版本 Production 人工驗收通過；`6254ecc` 花瓣效果已完成本機、Staging、Production 發布與人工驗收，為現行採用設計，不再列為待辦**。本輪依使用者回報同步文件，沒有新增正式站檢查，既有裝置與效能未驗證限制保留。
 
+## 公開五頁第二次字級調整
+
+本機已確認，授權 dev／Staging 發布；Staging 與 Production 驗收待確認。公開限定字級 token 為正文 `1.25rem`（20px）、說明 `1.125rem`（18px）、小字 `1rem`（16px）。關於正文／條列 22／21px（桌面／手機）、店員簡介 21px、菜單描述 19／18px、導覽 21px、頁尾 19px；服務、價格、單位、分類連結、繪馬姓名及排行小字依實際版面同步放大。沿用原字型及標題尺寸、行高、動態與照片比例；320px 首頁來訪資訊欄向左調整 16px。詳 [UI 檢查與發布狀態](../UI_DESIGN.md#公開五頁第二次字級調整本機已確認staging-待驗收)。正式環境於使用者確認 Staging 並授權 main 前仍採下方已發布設定。
+
 ## 公開五頁字級發布狀態
 
 2026-12-20 [C] 本機確認 → dev／Staging 人工驗收 → 合 main／Production → 使用者正式站人工驗收均已完成。字級實作為 `49a4c82`，最終發布版本為包含測試修正的 `fd19cd5`。本節為現行已採用規格；下方最初評估及舊候選值不再代表待辦。正式入口：[首頁](https://oborozuki-in.net/)、[關於本院](https://oborozuki-in.net/about)、[店員介紹](https://oborozuki-in.net/staff)、[菜單](https://oborozuki-in.net/menu)、[排行榜](https://oborozuki-in.net/rankings)。

@@ -2,9 +2,9 @@
   --night:#242b39;
   --font-public-body:"The Peak","Iansui","Noto Serif TC",serif;
   --font-public-heading:var(--font-public-body);
-  --text-public-body:1.125rem;
-  --text-public-detail:1rem;
-  --text-public-small:.875rem;
+  --text-public-body:1.25rem;
+  --text-public-detail:1.125rem;
+  --text-public-small:1rem;
   --paper:#eee7d8;
   --plum:#713e4b;
   --sakura:#cba0aa;
