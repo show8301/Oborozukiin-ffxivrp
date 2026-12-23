@@ -1,6 +1,6 @@
 import { Feedback } from '../../components/ui/feedback';
 import { POSITION_NAMES } from '../../../shared/payroll';
-import { useEffect,useRef,useState,type SyntheticEvent } from 'react';
+import { useEffect,useLayoutEffect,useRef,useState,type SyntheticEvent } from 'react';
 import { Link,useLocation } from 'react-router';
 import { api,message } from '../api';
 import type { Profile } from './public-pages';
@@ -20,7 +20,31 @@ function setPhotoOrientation(event: SyntheticEvent<HTMLImageElement>) {
  const image = event.currentTarget;
  image.dataset.orientation = image.naturalWidth > image.naturalHeight ? 'landscape' : 'portrait';
 }
-function Photo({profile,className}:{profile:Profile;className?:string}){const [failed,setFailed]=useState(false);return profile.avatarId&&!failed?<img key={profile.avatarId} className={className} src={imageUrl(profile.avatarId)} alt={profile.nickname+' 的形象照'} loading="lazy" onLoad={setPhotoOrientation} onError={()=>setFailed(true)}/>:<p className={(className??'')+' photo-empty'}>尚無形象照</p>;}
+function Photo({profile,className,hidden=false,eager=false,unavailable=false}:{profile:Profile;className?:string;hidden?:boolean;eager?:boolean;unavailable?:boolean}) {
+ const [failed,setFailed]=useState(false);
+ const imageRef=useRef<HTMLImageElement>(null);
+ useLayoutEffect(()=>{
+  const image=imageRef.current;
+  if(hidden&&image) delete image.dataset.orientation;
+  else if(image?.naturalWidth) image.dataset.orientation=image.naturalWidth>image.naturalHeight?'landscape':'portrait';
+ },[hidden]);
+ if(!profile.avatarId||failed||unavailable) return hidden?null:<p className={(className??'')+' photo-empty'}>{profile.avatarId&&eager?'形象照暫時無法讀取':'尚無形象照'}</p>;
+ return <img ref={imageRef} key={profile.avatarId} hidden={hidden} style={hidden?{display:'none'}:undefined}
+  data-portrait-id={profile.id} className={hidden?undefined:className} src={imageUrl(profile.avatarId)}
+  alt={profile.nickname+' 的形象照'} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':undefined}
+  onLoad={event=>{if(!event.currentTarget.hidden)setPhotoOrientation(event);}} onError={()=>setFailed(true)}/>;
+}
+
+function StaffAlbum({profile,hidden,leaving,waiting}:{profile:Profile;hidden:boolean;leaving:boolean;waiting:boolean}) {
+ return <div className="staff-album" hidden={hidden} style={hidden?{display:'none'}:undefined} data-album-id={profile.id} data-leaving={leaving||undefined} aria-busy={leaving}>
+  <h3 className="section-heading">相簿</h3>
+  {waiting&&<p className="staff-album-wait" role="status">相簿讀取中…</p>}
+  <div className="photo-pair" aria-hidden={leaving||undefined}>{profile.photoIds.length?profile.photoIds.map((id,index)=><figure className="album-print" key={id}>
+   <img src={imageUrl(id)} alt={profile.nickname+' 的相簿照片 '+(index+1)} loading={hidden?'eager':'lazy'} fetchPriority="low" onLoad={setPhotoOrientation}/>
+   <figcaption>{profile.nickname}<span>{String(index+1).padStart(2,'0')}</span></figcaption>
+  </figure>):<Feedback kind="empty" title="尚無相簿照片" compact>這位店員目前沒有公開的相簿照片。</Feedback>}</div>
+ </div>;
+}
 export function DesignStaffPage(){
  const {profiles,error,reload}=useRoster();const [selected,setSelected]=useState(''),[open,setOpen]=useState(false);const toggle=useRef<HTMLButtonElement>(null);
  const person=profiles?.find(p=>p.id===selected)??profiles?.[0];
@@ -38,11 +62,13 @@ export function DesignStaffPage(){
 }
 // Reuse the API-backed profile presentation in local visual fixtures.
 export function StaffProfile({person:target}:{person:Profile}){
- const {displayed:person,settled:albumPerson,switching,stage,windowRef,paper}=useScrollProfile(target);
- return (<article className="staff-profile" aria-labelledby="person-name"><div ref={stage} className="staff-scroll-stage" aria-busy={switching}><div ref={windowRef} className="staff-scroll-window"><div ref={paper} className="person-top" inert={switching}><span className="staff-paper-watermark" aria-hidden="true"/><figure className="person-portrait"><Photo key={person.id+person.avatarId} profile={person} className="person-photo"/></figure><div className="person-copy"><h2 id="person-name">{person.nickname}</h2><p>{person.characterName}</p><p className="person-role">{positions[person.position]}</p>{person.keywords.length>0&&<p className="person-keywords"><span>個性｜</span>{person.keywords.join('、')}</p>}<h3>個人簡介</h3><p style={{whiteSpace:'pre-wrap'}}>{person.introduction||'尚未填寫介紹'}</p></div>
+ const {displayed:person,settled:albumPerson,switching,waitingForPortrait,unavailablePortrait,stage,windowRef,paper}=useScrollProfile(target);
+ const portraits=person.id===target.id?[person]:[person,target];
+ const albums=albumPerson.id===target.id?[albumPerson]:[albumPerson,target];
+ return (<article className="staff-profile" aria-labelledby="person-name"><div ref={stage} className="staff-scroll-stage" aria-busy={switching}><div ref={windowRef} className="staff-scroll-window"><div ref={paper} className="person-top" inert={switching}><span className="staff-paper-watermark" aria-hidden="true"/><figure className="person-portrait">{portraits.map(profile=><Photo key={profile.id+profile.avatarId} profile={profile} className="person-photo" hidden={profile.id!==person.id} eager unavailable={profile.id===person.id&&unavailablePortrait}/>)}</figure><div className="person-copy"><h2 id="person-name">{person.nickname}</h2><p>{person.characterName}</p><p className="person-role">{positions[person.position]}</p>{person.keywords.length>0&&<p className="person-keywords"><span>個性｜</span>{person.keywords.join('、')}</p>}<h3>個人簡介</h3><p style={{whiteSpace:'pre-wrap'}}>{person.introduction||'尚未填寫介紹'}</p></div>
  <section className="staff-scroll-services" aria-labelledby="staff-services-heading"><h3 id="staff-services-heading">服務內容</h3><div className="staff-service-tags">{[...new Set([...person.rpLevels.map(r=>rpNames[r]+' RP'),...(person.offerings??[]).map(code=>serviceNames[code]),...person.services])].map(name=><span key={name}>{name}</span>)}</div>{!person.rpLevels.length&&!person.offerings?.length&&!person.services.length&&<p className="staff-service-empty">尚未填寫服務內容。</p>}
- <h3>個人服務</h3>{person.personalServices?.length?<ul className="staff-service-list">{person.personalServices.map(service=><li key={service.id}><span className="staff-service-name">{service.name}</span><span className="staff-service-price"><span className="staff-service-amount"><strong>{service.price.toLocaleString('zh-TW')}</strong> <small>Gil</small></span><span className="staff-service-unit">／{service.unitLabel}</span></span></li>)}</ul>:<p className="staff-service-empty">目前沒有公開的個人服務。</p>}</section></div><div className="staff-switch-roller" aria-hidden="true"/></div></div>
- <div className="staff-album" key={albumPerson.id}><h3 className="section-heading">相簿</h3><div className="photo-pair">{albumPerson.photoIds.length?albumPerson.photoIds.map((id,index)=><figure className="album-print" key={id}><img src={imageUrl(id)} alt={albumPerson.nickname+' 的相簿照片 '+(index+1)} loading="lazy" onLoad={setPhotoOrientation}/><figcaption>{albumPerson.nickname}<span>{String(index+1).padStart(2,'0')}</span></figcaption></figure>):<Feedback kind="empty" title="尚無相簿照片" compact>這位店員目前沒有公開的相簿照片。</Feedback>}</div></div><p className="sr-only" role="status">{switching?'正在切換店員介紹':`目前顯示${person.nickname}的介紹`}</p></article>);
+ <h3>個人服務</h3>{person.personalServices?.length?<ul className="staff-service-list">{person.personalServices.map(service=><li key={service.id}><span className="staff-service-name">{service.name}</span><span className="staff-service-price"><span className="staff-service-amount"><strong>{service.price.toLocaleString('zh-TW')}</strong> <small>Gil</small></span><span className="staff-service-unit">／{service.unitLabel}</span></span></li>)}</ul>:<p className="staff-service-empty">目前沒有公開的個人服務。</p>}</section></div><div className="staff-switch-roller" aria-hidden="true"/></div>{waitingForPortrait&&<p className="staff-portrait-wait" role="status">形象照讀取中…</p>}</div>
+ {albums.map(profile=><StaffAlbum key={profile.id} profile={profile} hidden={profile.id!==albumPerson.id} leaving={profile.id===albumPerson.id&&profile.id!==target.id} waiting={!switching&&profile.id===albumPerson.id&&profile.id!==target.id}/>)}<p className="sr-only" role="status">{switching?'正在切換店員介紹':`目前顯示${person.nickname}的介紹`}</p></article>);
 }
 export function FeaturedStaff(){
  const {profiles,error,reload}=useRoster();const [random]=useState(Math.random);const person=profiles?.[Math.floor(random*profiles.length)];
