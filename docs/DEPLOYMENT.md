@@ -1,5 +1,7 @@
 # Cloudflare 部署草案
 
+> 本輪正式發布：使用者確認 dev `fed8246` Staging 人工驗收通過（確認密碼、照片比例 `b255b82`、Footer 留白 `94fc2a8`），並授權合入 main 觸發 Production 自動部署。依要求於部署觸發後停止，Production 組建、部署完成及人工驗收待確認。 本輪為前端及測試／文件修改，無遠端 migration、設定或資料操作。詳見 [UIUX 更新紀錄](UI_DESIGN.md#公開頁照片尺寸與-footer-留白)。
+
 ## 2026-12-19 Production 啟用準備（僅本機，未發布）
 
 正式 PBKDF2 5,000、登入／圖片獨立 flags、七日清理排程及安全標頭已具本機程式；本輪不推送／部署／遠端 migration／建立正式帳號，不新增備份功能。show8301 初始化不會隨部署自動執行。

@@ -1,5 +1,16 @@
 # UI / UX 設計方向（非正式視覺稿）
 
+## 公開頁照片尺寸與 Footer 留白
+
+[C] 使用者確認 dev `fed8246` Staging 人工驗收通過（確認密碼、照片比例 `b255b82`、Footer 留白 `94fc2a8`），並授權合入 main 觸發 Production 自動部署。依要求於部署觸發後停止，Production 組建、部署完成及人工驗收待確認。
+
+- 首頁「今晚，與誰相伴」、店員主掛軸與相簿依載入圖片的 `naturalWidth`／`naturalHeight` 判定方向，直式（含正方）固定 4:5、橫式固定 16:9。首頁人物照寬度上限直／橫 420／620px，掛軸 380／460px，相簿含紙框 344／440px；實際寬度隨可用欄位縮放。等比例 `object-fit:cover`，直式焦點置中偏上 30%、橫式置中；保留柔邊及立可拍效果。
+- 菜單品項照片統一 1:1、寬度上限 180px，隨欄位縮放並置中裁切。原始媒體、上傳及 API 資料不變，方向判定不新增請求。
+- 公開五頁 Footer 取消原 320／290px 最小高度，桌面上下內距 30／24px、手機 24／18px，品牌下方間距 12px。1440／390px 實測高約 217／198px，保留品牌、分隔線、地址、店休及 favicon 五連點入口的 44×44px 觸控區。
+- 本機以 Staging 公開快照及替換成既有直式相簿照的隔離測試，檢查 Chromium 1440／390px 首頁、店員主照／相簿與菜單：圖片比例、等比例裁切、水平溢出皆符合預期；照片提交前 client／worker／tools strict TypeScript 與受影響 ESLint 通過。Footer 以首頁及店員頁兩種寬度檢查高度、溢出、觸控區與畫面，純 CSS 不重跑全套 CI。未另測完整掛軸切換、實機或 Safari；Staging 人工驗收採使用者回報；本輪未另查雲端組建或重跑裝置測試。
+
+實作集中於 `design-public.tsx`、`homepage.css`、`staff-night.css`、`menu-night.css`，無新套件、資料、API、權限或 migration 變更。詳見 [公開 Design System](design/PUBLIC_DESIGN_SYSTEM.md) 與 [部署紀錄](DEPLOYMENT.md)。
+
 [C] 本輪正式發布範圍為使用者確認的 Staging 版本 `01cb7ca`（含 `e1d5098` 公開五頁全面改版、`b82ee51` 固定 Navbar／月光／全部後台深色介面、`01cb7ca` 測試資料隔離修正）。已授權快轉 main 並觸發 Production 自動組建／部署；文件更新僅同步驗收及授權紀錄，正式站部署完成與人工驗收待確認。以下各階段的本機試作及候選狀態為歷史紀錄。
 
 ## 公開五頁固定導覽與月光背景（Staging 已驗收／授權 Production）
