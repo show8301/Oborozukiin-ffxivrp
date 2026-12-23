@@ -11,9 +11,9 @@
 - 本機隔離排序／版本衝突測試已通過，CI／Staging 狀態見 [本輪紀錄](PERSONAL_SERVICE_ORDER.md)。
 
 
-## 公開五頁字級微調（本機已確認）
+## 公開五頁字級微調（Staging 已驗收）
 
-依客戶回饋，提高公開正文、資訊標籤、服務金額、導覽與頁尾字級，標題及後台／POS 維持。使用者本機確認通過，Chromium 1440／390／320px 抽查五頁及 client／worker／tools strict TypeScript 通過。已授權 dev 推送觸發 Staging；組建、部署及人工驗收待確認，尚未授權 main／Production。詳 [UIUX 紀錄](UI_DESIGN.md#公開五頁第二次字級調整本機已確認staging-待驗收)。
+依客戶回饋，提高公開正文、資訊標籤、服務金額、導覽與頁尾字級，標題及後台／POS 維持。使用者本機確認通過，Chromium 1440／390／320px 抽查五頁及 client／worker／tools strict TypeScript 通過。使用者回報 dev `9c65305` Staging 人工驗收通過且授權合入 main；已合至 `495a087`，程式與驗收版本相同，本次推送 main 觸發 Production，組建、部署完成與人工驗收待確認。詳 [UIUX 紀錄](UI_DESIGN.md#公開五頁第二次字級調整staging-已驗收)。
 
 ## 圖片編輯接續任務（MEDIA-01～MEDIA-03）
 
