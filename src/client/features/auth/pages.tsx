@@ -61,9 +61,14 @@ export function ChangePasswordPage() {
   async function change(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked.current) return;
-    locked.current = true;
     const form = event.currentTarget;
     const data = new FormData(event.currentTarget);
+    if (data.get("newPassword") !== data.get("confirmPassword")) {
+      setError("兩次輸入的新密碼不一致，請重新確認。");
+      form.querySelector<HTMLInputElement>('input[name="confirmPassword"]')?.focus();
+      return;
+    }
+    locked.current = true;
     setBusy(true);
     setError("");
     try {
@@ -89,6 +94,7 @@ export function ChangePasswordPage() {
         <label>新密碼（{PASSWORD_HINT}）
           <input name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={32} pattern={PASSWORD_PATTERN} required />
         </label>
+        <label>確認密碼<input name="confirmPassword" type="password" autoComplete="new-password" maxLength={32} required /></label>
         {error && <Feedback kind="error">{error}</Feedback>}
         <button className="portal-primary" disabled={busy}>儲存並重新登入</button>
       </form></div>

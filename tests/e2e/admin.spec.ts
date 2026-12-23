@@ -91,7 +91,8 @@ test("creates staff/account, requires password change, updates self, resets, dis
   await worker.goto("/admin/users");
   await expect(worker).toHaveURL("/change-password");
   await worker.getByLabel("目前密碼").fill("SyntheticInitial1!");
-  await worker.getByLabel(/新密碼/).fill("SyntheticChanged1!");
+  await worker.getByLabel(/^新密碼/).fill("SyntheticChanged1!");
+  await worker.getByLabel("確認密碼", { exact: true }).fill("SyntheticChanged1!");
   await worker.getByRole("button", { name: "儲存並重新登入" }).click();
   await expect(worker).toHaveURL("/login");
   await login(worker, "e2e-worker", "SyntheticChanged1!");
@@ -172,7 +173,8 @@ test("removes admin access on the next request and handles an expired-session re
   await login(actor, "e2e-roles", "SyntheticRole1!");
   await expect(actor).toHaveURL("/change-password");
   await actor.getByLabel("目前密碼").fill("SyntheticRole1!");
-  await actor.getByLabel(/新密碼/).fill("SyntheticRole2!");
+  await actor.getByLabel(/^新密碼/).fill("SyntheticRole2!");
+  await actor.getByLabel("確認密碼", { exact: true }).fill("SyntheticRole2!");
   await actor.getByRole("button", { name: "儲存並重新登入" }).click();
   await expect(actor).toHaveURL("/login");
   await login(actor, "e2e-roles", "SyntheticRole2!"); await expect(actor).toHaveURL("/admin/users");
