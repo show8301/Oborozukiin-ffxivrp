@@ -2,6 +2,22 @@ import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { Profile } from './public-pages';
 import { PublicPageReadyContext } from '../../components/ui/public-page-ready';
 
+// Decode the same image element that will be displayed. Pending portraits are
+// mounted with eager loading when a selection is made, during the closing roll.
+function waitForImage(image: HTMLImageElement, signal: AbortSignal): Promise<boolean> {
+  return new Promise(resolve => {
+    const finish = (loaded: boolean) => {
+      window.clearTimeout(timeout);
+      signal.removeEventListener('abort', abort);
+      resolve(loaded);
+    };
+    const abort = () => finish(false);
+    const timeout = window.setTimeout(() => finish(false), 8000);
+    signal.addEventListener('abort', abort, { once: true });
+    void image.decode().then(() => finish(image.naturalWidth > 0), () => finish(false));
+  });
+}
+
 // Only the paper window moves. Its stage reserves the existing layout until
 // the new profile has opened, then settles to the new content's natural height.
 export function useScrollProfile(person: Profile) {
@@ -10,6 +26,9 @@ export function useScrollProfile(person: Profile) {
   const [displayed, setDisplayed] = useState(person);
   const [settled, setSettled] = useState(person);
   const [switching, setSwitching] = useState(false);
+  const [waitingForPortrait, setWaitingForPortrait] = useState(false);
+  const [unavailablePortrait, setUnavailablePortrait] = useState(false);
+  const imageWait = useRef<AbortController | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
@@ -24,13 +43,15 @@ export function useScrollProfile(person: Profile) {
     shown.current = displayed;
     committed.current?.();
     committed.current = undefined;
-  }, [displayed]);
+  }, [displayed, unavailablePortrait]);
 
   useLayoutEffect(() => {
     mounted.current = true;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reset = () => {
       sequence.current++;
+      imageWait.current?.abort();
+      imageWait.current = null;
       animations.current.forEach(animation => animation.cancel());
       animations.current = [];
       committed.current?.();
@@ -47,10 +68,12 @@ export function useScrollProfile(person: Profile) {
       setDisplayed(desired.current);
       setSettled(desired.current);
       setSwitching(false);
+      setWaitingForPortrait(false);
+      setUnavailablePortrait(false);
     };
     media.addEventListener('change', preference);
     // Changing viewport mid-roll must not leave a stale pixel height behind.
-    const resize = () => { reset(); setDisplayed(desired.current); setSettled(desired.current); setSwitching(false); };
+    const resize = () => { reset(); setDisplayed(desired.current); setSettled(desired.current); setSwitching(false); setWaitingForPortrait(false); setUnavailablePortrait(false); };
     window.addEventListener('resize', resize);
     return () => {
       mounted.current = false;
@@ -73,7 +96,7 @@ export function useScrollProfile(person: Profile) {
       outer.dataset.opening = ready ? 'opening' : 'waiting';
       setSwitching(true);
       if (!ready) {
-        // Leave full geometry beneath the opaque cover so the existing lazy
+        // Leave full geometry beneath the opaque cover so the existing eager
         // portrait can load and contribute its natural aspect ratio.
         setDisplayed(person); setSettled(person);
         return;
@@ -88,6 +111,10 @@ export function useScrollProfile(person: Profile) {
       return;
     }
     const ticket = ++sequence.current;
+    imageWait.current?.abort();
+    const controller = new AbortController();
+    imageWait.current = controller;
+    setWaitingForPortrait(false);
     // Capture the current visual size before cancelling an interrupted roll.
     const reservedHeight = outer.getBoundingClientRect().height;
     const currentHeight = viewport.getBoundingClientRect().height;
@@ -100,6 +127,7 @@ export function useScrollProfile(person: Profile) {
       outer.removeAttribute('data-switching');
       outer.removeAttribute('data-opening');
       setDisplayed(person); setSettled(person); setSwitching(false);
+      setUnavailablePortrait(false);
       return;
     }
     outer.style.height = `${reservedHeight}px`;
@@ -115,11 +143,32 @@ export function useScrollProfile(person: Profile) {
       animations.current.push(animation);
       try { await animation.finished; } catch { /* Superseded selection or unmount. */ }
     };
+    const nextImage = Array.from(sheet.querySelectorAll<HTMLImageElement>('img[data-portrait-id]'))
+      .find(image => image.dataset.portraitId === person.id);
+    let imageReady = !person.avatarId || !nextImage;
+    const decoded = nextImage ? waitForImage(nextImage, controller.signal).then(loaded => {
+      imageReady = loaded;
+      return loaded;
+    }) : Promise.resolve(!person.avatarId);
+    // Decode the pending gallery independently, so a slow album cannot delay
+    // the portrait opening. Initial albums retain their lazy loading behavior.
+    const nextAlbum = Array.from(outer.closest('article')?.querySelectorAll<HTMLElement>('.staff-album[hidden]') ?? [])
+      .find(album => album.dataset.albumId === person.id);
+    const albumDecoded = Promise.all(Array.from(nextAlbum?.querySelectorAll('img') ?? [], image => waitForImage(image, controller.signal)));
     void (async () => {
       if (!entrance) await animateHeight(viewport, currentHeight, 58, 450);
       if (!live()) return;
-      if (shown.current !== desired.current) {
-        await new Promise<void>(resolve => { committed.current = resolve; setDisplayed(desired.current); });
+      if (!imageReady && nextImage) setWaitingForPortrait(true);
+      const loaded = await decoded;
+      if (!live()) return;
+      setWaitingForPortrait(false);
+      const unavailable = Boolean(person.avatarId && !loaded);
+      if (shown.current !== person || unavailablePortrait !== unavailable) {
+        await new Promise<void>(resolve => {
+          committed.current = resolve;
+          setDisplayed(person);
+          setUnavailablePortrait(unavailable);
+        });
       }
       if (!live()) return;
       const naturalHeight = sheet.getBoundingClientRect().height;
@@ -137,10 +186,11 @@ export function useScrollProfile(person: Profile) {
       outer.removeAttribute('data-switching');
       outer.removeAttribute('data-opening');
       animations.current = [];
-      setSettled(desired.current);
       setSwitching(false);
+      await albumDecoded;
+      if (live()) setSettled(person);
     })();
   }, [person, ready]);
 
-  return { displayed, settled, switching, stage, windowRef, paper };
+  return { displayed, settled, switching, waitingForPortrait, unavailablePortrait, stage, windowRef, paper };
 }

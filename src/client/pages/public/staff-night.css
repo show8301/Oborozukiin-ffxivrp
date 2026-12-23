@@ -135,3 +135,32 @@
  .design-site .staff-night .staff-album {margin-top:46px}
  .design-site .staff-night .staff-album > h3 {margin-bottom:36px}
 }
+
+/* Let the old photographs recede during the roll. The replacement cards are
+   already mounted but hidden, and reveal in reading order when in view. */
+.design-site .staff-night .staff-portrait-wait {
+ position:absolute;inset:72px 0 auto;margin:0;padding:16px;text-align:center;
+ font-size:var(--text-public-detail);color:var(--staff-muted);pointer-events:none;
+}
+@media(prefers-reduced-motion:no-preference) {
+ .design-site .staff-night .staff-album .photo-pair {
+  transition:opacity 260ms ease-in,translate 260ms ease-in;
+ }
+ .design-site .staff-night .staff-album[data-leaving] .photo-pair {
+  opacity:0;translate:0 8px;pointer-events:none;
+ }
+ .design-site .staff-night .staff-album:not([hidden]) .album-print.is-revealed,
+ .design-site .staff-night .staff-album:not([hidden]) .photo-pair > .ui-feedback {
+  animation:staff-album-arrive 420ms cubic-bezier(.16,1,.3,1) backwards;
+ }
+ .design-site .staff-night .staff-album:not([hidden]) .album-print.is-revealed:nth-child(2) {animation-delay:65ms}
+ .design-site .staff-night .staff-album:not([hidden]) .album-print.is-revealed:nth-child(3) {animation-delay:130ms}
+ .design-site .staff-night .staff-album:not([hidden]) .album-print.is-revealed:nth-child(4) {animation-delay:195ms}
+ .design-site .staff-night .staff-album:not([hidden]) .album-print.is-revealed:nth-child(n+5) {animation-delay:260ms}
+}
+@keyframes staff-album-arrive {
+ from {opacity:0;translate:0 10px}
+ to {opacity:1;translate:0 0}
+}
+.design-site .staff-night .staff-album {position:relative}
+.design-site .staff-night .staff-album-wait {position:absolute;inset:80px 0 auto;margin:0;text-align:center;color:var(--staff-muted)}
