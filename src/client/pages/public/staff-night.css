@@ -41,7 +41,10 @@
   filter:brightness(1.7) saturate(.8);
 }
 .design-site .staff-night .person-portrait {width:calc((100% - 30px) * .48);margin:0 30px 24px 0}
-.design-site .staff-night .person-photo:not(.photo-empty) {aspect-ratio:auto;height:auto;object-fit:contain;object-position:center}
+.design-site .staff-night .person-portrait:not(:has(.photo-empty)) {max-width:380px}
+.design-site .staff-night .person-portrait:has(img[data-orientation=landscape]) {max-width:460px}
+.design-site .staff-night .person-photo:not(.photo-empty) {aspect-ratio:4/5;height:auto;object-fit:cover;object-position:center 30%}
+.design-site .staff-night .person-photo[data-orientation=landscape] {aspect-ratio:16/9;object-position:center}
 .design-site .staff-night .person-copy h2 {font-size:clamp(2rem,3vw,2.75rem);color:var(--staff-ink);letter-spacing:.06em;line-height:1.5;margin:0 0 12px}
 .design-site .staff-night .person-copy > p {font-size:1.1875rem;line-height:2;color:var(--staff-ink);margin:0 0 18px}
 .design-site .staff-night .person-copy .person-role {color:var(--staff-accent);margin:0 0 24px}
@@ -84,7 +87,10 @@
 .design-site .staff-night .ui-feedback--error .ui-feedback-title {color:#ffc0b8}
 .design-site .staff-night .ui-feedback-detail button {background:#eee7db0d;color:var(--staff-ink);border-color:#cba0aa77}
 .design-site .staff-night .ui-feedback-detail button:hover {background:#eee7db18}
-.design-site .staff-night .album-print {box-shadow:0 9px 22px #0004}
+.design-site .staff-night .album-print {box-shadow:0 9px 22px #0004;width:min(100%,344px);justify-self:center}
+.design-site .staff-night .album-print:has(img[data-orientation=landscape]) {width:min(100%,440px)}
+.design-site .staff-night .album-print img {aspect-ratio:4/5;object-fit:cover;object-position:center 30%}
+.design-site .staff-night .album-print img[data-orientation=landscape] {aspect-ratio:16/9;object-position:center}
 /* Keep the tape, paper and photograph together. Individual rotation composes
    with the existing scroll-reveal transform instead of replacing it. */
 @media(min-width:768px) and (hover:hover) and (pointer:fine) {
@@ -121,7 +127,7 @@
  .design-site .staff-night .person-top {border-width:32px 12px;padding:16px 16px 26px}
  .design-site .staff-night .person-top::before {inset:-28px -8px}
  .design-site .staff-night .person-top::after {inset:-32px -12px;background-size:100% 17px}
- .design-site .staff-night .person-portrait {float:none;width:100%;margin:0 0 28px}
+ .design-site .staff-night .person-portrait {float:none;width:100%;margin:0 auto 28px}
  .design-site .staff-night .person-copy h2 {font-size:2rem}
  .design-site .staff-night .person-copy > p {line-height:1.95}
  .design-site .staff-night .staff-service-list li {display:block}

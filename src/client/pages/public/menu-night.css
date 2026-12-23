@@ -1,5 +1,5 @@
-/* A continuous menu on the renewed night surface. Images and copy use their
-   actual content dimensions; no decorative paper is stretched per item. */
+/* A continuous menu on the renewed night surface, with square product photos
+   and content-driven item heights. */
 .design-site .menu-night {
   position:relative;isolation:isolate;width:min(86%,1080px);margin:auto;
   padding:54px 0 90px;color:#eee7db;
@@ -74,7 +74,7 @@
 }
 .menu-night-item:has(>img) {grid-template-columns:minmax(0,32%) minmax(0,1fr);align-items:center}
 .menu-night-item>img {
-  display:block;max-width:100%;max-height:180px;width:auto;height:auto;justify-self:center;
+  display:block;width:min(100%,180px);height:auto;aspect-ratio:1;object-fit:cover;object-position:center;justify-self:center;
   mask:url('/design/photo-brush-soft-mask.webp') center/100% 100% no-repeat;
 }
 .menu-night-item-copy {min-width:0}
