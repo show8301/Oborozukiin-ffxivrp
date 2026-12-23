@@ -46,25 +46,25 @@
 .design-site .staff-night .person-photo:not(.photo-empty) {aspect-ratio:4/5;height:auto;object-fit:cover;object-position:center 30%}
 .design-site .staff-night .person-photo[data-orientation=landscape] {aspect-ratio:16/9;object-position:center}
 .design-site .staff-night .person-copy h2 {font-size:clamp(2rem,3vw,2.75rem);color:var(--staff-ink);letter-spacing:.06em;line-height:1.5;margin:0 0 12px}
-.design-site .staff-night .person-copy > p {font-size:1.1875rem;line-height:2;color:var(--staff-ink);margin:0 0 18px}
+.design-site .staff-night .person-copy > p {font-size:1.3125rem;line-height:2;color:var(--staff-ink);margin:0 0 18px}
 .design-site .staff-night .person-copy .person-role {color:var(--staff-accent);margin:0 0 24px}
-.design-site .staff-night .person-copy .person-keywords {font-size:1.125rem;line-height:1.9;color:var(--staff-muted);margin-bottom:28px}
+.design-site .staff-night .person-copy .person-keywords {font-size:1.25rem;line-height:1.9;color:var(--staff-muted);margin-bottom:28px}
 .design-site .staff-night .person-keywords > span {color:var(--staff-accent);font-weight:400}
 .design-site .staff-night .person-copy > h3 {font-size:1.375rem;line-height:1.6;color:var(--staff-accent);margin:28px 0 16px}
 .design-site .staff-night .staff-scroll-services {clear:both;border-color:#cba0aa45;padding-top:12px;margin-top:32px}
 .design-site .staff-night .staff-scroll-services h3 {font-size:1.375rem;line-height:1.6;color:var(--staff-accent);margin:28px 0 16px}
 .design-site .staff-night .staff-service-tags {gap:8px 22px}
-.design-site .staff-night .staff-service-tags span {padding:0;border:0;background:none;color:var(--staff-ink);font-size:1.125rem;line-height:1.9}
+.design-site .staff-night .staff-service-tags span {padding:0;border:0;background:none;color:var(--staff-ink);font-size:1.25rem;line-height:1.9}
 .design-site .staff-night .staff-service-list li {border-color:#cba0aa3d;padding:18px 0;gap:8px 20px}
-.design-site .staff-night .staff-service-name {font-size:1.1875rem;flex-basis:12rem}
-.design-site .staff-night .staff-service-price {color:var(--staff-accent);font-size:1.25rem}
-.design-site .staff-night .staff-service-price small,.design-site .staff-night .staff-service-unit {color:var(--staff-muted);font-size:1.0625rem}
-.design-site .staff-night .staff-service-empty {color:var(--staff-muted);font-size:1.125rem;line-height:1.9}
+.design-site .staff-night .staff-service-name {font-size:1.3125rem;flex-basis:12rem}
+.design-site .staff-night .staff-service-price {color:var(--staff-accent);font-size:1.375rem}
+.design-site .staff-night .staff-service-price small,.design-site .staff-night .staff-service-unit {color:var(--staff-muted);font-size:1.1875rem}
+.design-site .staff-night .staff-service-empty {color:var(--staff-muted);font-size:1.25rem;line-height:1.9}
 .design-site .staff-night .person-photo.photo-empty {background:#eee7d80a;border-color:#cba0aa55;color:var(--staff-muted);min-height:110px}
 .design-site .staff-night .desktop-roster {padding-left:24px;border-color:#cba0aa38}
 .design-site .staff-night .desktop-roster h2 {font-size:1.625rem;line-height:1.6;letter-spacing:.08em;color:var(--staff-ink);margin:0 0 30px}
 .design-site .staff-night .desktop-roster .roster-groups section {display:flex;flex-wrap:wrap;align-items:start;gap:8px 4px;margin:0 0 28px}
-.design-site .staff-night .desktop-roster .roster-groups h3 {width:100%;font-size:1.125rem;line-height:1.6;color:var(--staff-muted);margin:0 0 6px}
+.design-site .staff-night .desktop-roster .roster-groups h3 {width:100%;font-size:1.25rem;line-height:1.6;color:var(--staff-muted);margin:0 0 6px}
 .design-site .staff-night .desktop-roster .ema {position:relative;flex:none;margin:0;color:#382423;filter:none}
 .design-site .staff-night .desktop-roster .ema[aria-pressed=true] {filter:drop-shadow(0 5px 5px #0007)}
 .design-site .staff-night .desktop-roster .ema[aria-pressed=true]::after {
@@ -82,8 +82,8 @@
 .design-site .staff-night .staff-album {margin-top:64px}
 .design-site .staff-night .staff-album > h3 {font-size:1.75rem;line-height:1.5;color:var(--staff-ink);margin:0 0 40px}
 .design-site .staff-night .staff-album > h3::after {border-color:#cba0aa45}
-.design-site .staff-night .ui-feedback:not(.sr-only) {color:var(--staff-muted);background:#eee7db08;border:1px solid #cba0aa45;border-radius:0;font-size:1.125rem;padding:20px}
-.design-site .staff-night .ui-feedback .ui-feedback-title {color:var(--staff-ink);font-size:1.1875rem;font-weight:400}
+.design-site .staff-night .ui-feedback:not(.sr-only) {color:var(--staff-muted);background:#eee7db08;border:1px solid #cba0aa45;border-radius:0;font-size:1.25rem;padding:20px}
+.design-site .staff-night .ui-feedback .ui-feedback-title {color:var(--staff-ink);font-size:1.3125rem;font-weight:400}
 .design-site .staff-night .ui-feedback--error .ui-feedback-title {color:#ffc0b8}
 .design-site .staff-night .ui-feedback-detail button {background:#eee7db0d;color:var(--staff-ink);border-color:#cba0aa77}
 .design-site .staff-night .ui-feedback-detail button:hover {background:#eee7db18}
