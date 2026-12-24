@@ -101,7 +101,7 @@ html:has(.menu-night) {scroll-behavior:smooth}
 }
 /* Reveal the category controls with the heading. The brush itself stays
    permanent; only hovering an individual control replays its stroke. */
-.menu-night[data-ready=true] .menu-night-opening-controls {
+.menu-night[data-ready=true] :is(.menu-night-opening-controls,.song-request-note) {
   animation:menu-surface-in 450ms ease-out 60ms both;
 }
 .menu-night[data-ready=true] .menu-night-minimum {
@@ -193,7 +193,8 @@ html:has(.menu-night) {scroll-behavior:smooth}
 .menu-song-footer-link {display:flex;justify-content:flex-end;padding-top:18px}
 /* A compact listening-room arrangement: separate image layers move inside a
    stable stage while the adjacent catalogue keeps native, bounded scrolling. */
-.menu-songs .menu-night-opening {margin-bottom:22px}
+.menu-songs .menu-night-opening {margin-bottom:8px}
+.design-site .menu-songs .song-request-note {margin:0 0 22px;color:#d6c7bd;font-size:1rem;line-height:1.65;text-wrap:balance}
 .song-player {display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);align-items:start;gap:30px;min-width:0;--song-arc-room:88px;--song-arc-inset:22px}
 /* The lit platter stays fixed while its vinyl grain and label turn together. */
 .song-record-stage {min-width:0}
@@ -289,7 +290,7 @@ html:has(.menu-night) {scroll-behavior:smooth}
   .menu-night-opening-controls {gap:12px;width:100%}
   .design-site .menu-night .menu-song-link {min-height:44px;font-size:1.1875rem;padding:10px 18px}
   .menu-song-footer-link {justify-content:center}
-  .menu-songs .menu-night-opening {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px}
+  .menu-songs .menu-night-opening {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:8px}
   .design-site .menu-songs .menu-night-opening h1 {margin:0}
   .menu-songs .menu-night-opening-controls {width:auto;flex:1;justify-content:flex-end}
   .song-player {display:block;--song-arc-room:0px}

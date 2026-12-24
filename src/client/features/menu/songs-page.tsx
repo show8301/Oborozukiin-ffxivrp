@@ -113,6 +113,7 @@ export function PublicSongsPage() {
   const resetSongs = () => { clearSearch(); setCategory(null); };
 
   return <PublicMenuLayout title="歌單" action={<SongMenuLink returning />} className="menu-songs" rootRef={root}>
+    <p className="song-request-note" data-menu-reveal>此為樂團範例歌單；僅限有現場樂團的營業日可點歌，亦可向樂手詢問歌單外曲目。</p>
     <div className="song-player">
       <SongRecordPlayer categories={categories} current={recordCategory} selection={category} onSelect={selectCategory} />
       <section className="song-catalog" aria-label="曲目清單">
