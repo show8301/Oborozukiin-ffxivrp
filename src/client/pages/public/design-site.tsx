@@ -4,6 +4,8 @@ import { api,message } from '../../features/api';
 import { DesignStaffPage } from '../../features/staff/design-public';
 import { HomePage as Home } from './home';
 import { PublicMenuPage } from "../../features/menu/pages";
+import { PublicSongsPage } from "../../features/menu/songs-page";
+import type { MenuReturnPosition } from "../../features/menu/public-menu-layout";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction, type MouseEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import "./public-fonts.css";
@@ -170,7 +172,7 @@ function PublicHeader({menuOpen,setMenuOpen,transitioning,renewed,setCompactHead
   return <header className="site-header"><div className="container header-inner"><Link className="site-brand" to="/" aria-label="朧月館首頁"><BrandMark /></Link>
       <button type="button" className="site-menu-toggle" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "收起選單" : "選單"}</button>
       <nav id="site-nav" className={menuOpen ? "site-nav is-open" : "site-nav"} aria-label="網站導覽">{navigation.map(([path, label]) =>
-        <NavLink key={path} to={path} end onClick={event => { if (!event.defaultPrevented) setMenuOpen(false); }}>{label}</NavLink>)}</nav>
+        <NavLink key={path} to={path} end={path !== "/menu"} onClick={event => { if (!event.defaultPrevented) setMenuOpen(false); }}>{label}</NavLink>)}</nav>
     </div></header>;
 }
 
@@ -179,8 +181,18 @@ export function DesignSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const [closing, setClosing] = useState<{path:string;height:number;trigger:HTMLElement;covered:boolean} | null>(null);
+  const [menuReturn, setMenuReturn] = useState<MenuReturnPosition>();
   const [doorClosed, setDoorClosed] = useState(false);
   const [compactHeader, setCompactHeader] = useState(() => window.scrollY > 80);
+
+  useLayoutEffect(() => {
+    if (pathname === '/menu/songs') window.scrollTo({ top:0, left:0, behavior:'instant' });
+    if (pathname !== '/menu' && pathname !== '/menu/songs') { setMenuReturn(undefined); return; }
+    // Keep native history restoration from racing against asynchronous menu content.
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = previous; };
+  }, [pathname]);
 
   const finishClosing = useCallback(() => {
     setClosing(previous => previous && !previous.covered ? {...previous, covered:true} : previous);
@@ -218,16 +230,17 @@ export function DesignSite() {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
     const anchor = event.target.closest<HTMLAnchorElement>('a');
     const path = anchor?.getAttribute('href');
-    if (!anchor || anchor.target || anchor.hasAttribute('download') || !navigation.some(([route]) => route === path) || path === pathname) return;
+    if (!anchor || anchor.target || anchor.hasAttribute('download') || !(path === '/menu/songs' || navigation.some(([route]) => route === path)) || path === pathname) return;
+    if (pathname === '/menu' && path === '/menu/songs') setMenuReturn({scrollY:window.scrollY,entry:anchor.dataset.menuSongEntry ?? 'opening'});
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setDoorClosed(false); window.scrollTo({top:0,left:0,behavior:'instant'}); return; }
     event.preventDefault();
     if (closing) return;
     setClosing({path:path!,height:publicHeaderBottom(),trigger:anchor,covered:false});
   };
-  const title = navigation.find(([path]) => path === pathname)?.[1];
-  const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="staff-night"><div className="staff-night-opening"><h1>店員介紹</h1></div><DesignStaffPage /></div>, "/menu": <PublicMenuPage />, "/rankings": <Rankings /> };
+  const title = pathname === "/menu/songs" ? "歌單" : navigation.find(([path]) => path === pathname)?.[1];
+  const pages: Record<string, React.ReactNode> = { "/": <Home />, "/about": <About />, "/staff": <div className="staff-night"><div className="staff-night-opening"><h1>店員介紹</h1></div><DesignStaffPage /></div>, "/menu": <PublicMenuPage returnPosition={menuReturn} />, "/menu/songs": <PublicSongsPage />, "/rankings": <Rankings /> };
   const home = pathname === '/';
-  const renewed = home || pathname === '/about' || pathname === '/staff' || pathname === '/menu' || pathname === '/rankings';
+  const renewed = home || pathname === '/about' || pathname === '/staff' || pathname === '/menu' || pathname === '/menu/songs' || pathname === '/rankings';
   return <>{title && <SakuraPetals />}<div onClickCapture={closeBeforeNavigate} inert={Boolean(closing)}><PublicExperience key={pathname} doorClosed={doorClosed}><div className={'design-site'+(renewed?' home-renewal':'')} data-header-compact={renewed&&compactHeader}>
     <PublicHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} transitioning={Boolean(closing)} renewed={renewed} setCompactHeader={setCompactHeader} />
     <main tabIndex={-1}>{!renewed && <section className={"page-banner " + (pathname === "/menu" ? "tea-banner" : "")}><div className="container"><h1>{title ?? "找不到此頁"}</h1></div></section>}

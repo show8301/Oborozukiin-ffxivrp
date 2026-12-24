@@ -1,5 +1,10 @@
 # 開發 Roadmap 與驗收閘門
 
+## 維護期新增需求：公開靜態歌單
+
+- [C] MENU-08：菜單子頁 `/menu/songs` 已使用獨立 TypeScript 靜態資料呈現 126 首曲目、6 個分類，可搜尋、分類及返回原菜單位置。實際點歌於遊戲內進行。
+- 本機已確認 Coverflow 選片、唱針與原生捲動換類。使用者已確認 dev `01adc98` 通過 Staging 人工驗收，並授權合入 main 觸發 Production 自動部署。正式組建、部署及人工驗收待確認；實機 Safari 未在本輪驗證。詳 [UIUX](UI_DESIGN.md#公開歌單menu-08)、[SRS](SRS.md#4-菜單menu)。
+
 ## 店員形象照預讀與相簿切換動畫（Staging 已驗收）
 
 使用者已確認 dev `8d5af24` Staging 人工驗收通過，授權將相同程式合入 main `753fab6` 並推送觸發 Production。形象照解碼完成再展卷，正常保留 1.2 秒切換；相簿獨立預讀與交錯淡入，無 API、權限、資料或 migration 變更。本機 client strict TS、相關 ESLint 與受影響流程通過。本次停止於部署觸發，Production 組建、部署完成及人工驗收待確認。詳 [UIUX 紀錄](UI_DESIGN.md#店員形象照預讀與相簿切換動畫staging-已驗收)。
