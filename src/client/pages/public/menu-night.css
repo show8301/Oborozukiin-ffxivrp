@@ -18,26 +18,27 @@
   display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;
   width:auto;padding:0;margin:0;min-width:0;background:none;border:0;box-shadow:none;
 }
-.design-site .menu-night-categories a {
+.design-site :is(.menu-night-categories :is(a,button),.menu-song-link) {
   display:grid;place-items:center;position:relative;isolation:isolate;min-height:48px;
   max-width:100%;padding:12px 24px;color:#fff3e9;text-decoration:none;
-  font-size:1.375rem;line-height:1.5;text-align:center;overflow-wrap:anywhere;
+  font:inherit;font-size:1.375rem;line-height:1.5;text-align:center;overflow-wrap:anywhere;
+  background:none;border:0;
 }
-.menu-night-categories a::before,.menu-night-categories a::after {
+:is(.menu-night-categories :is(a,button),.menu-song-link)::before,:is(.menu-night-categories :is(a,button),.menu-song-link)::after {
   content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:url('/design/category-brush.webp') center/100% 100% no-repeat;
   filter:brightness(1.32) saturate(.75);
 }
-.menu-night-categories a::before {opacity:.78}
-.menu-night-categories a::after {opacity:0;clip-path:inset(0 100% 0 0)}
-.menu-night-categories a[aria-current]::before {opacity:.95}
-.design-site .menu-night-categories a:focus-visible {color:#fff3e9}
+:is(.menu-night-categories :is(a,button),.menu-song-link)::before {opacity:.78}
+:is(.menu-night-categories :is(a,button),.menu-song-link)::after {opacity:0;clip-path:inset(0 100% 0 0)}
+:is(.menu-night-categories :is(a,button),.menu-song-link):is([aria-current],[aria-pressed=true])::before {opacity:.95}
+.design-site :is(.menu-night-categories :is(a,button),.menu-song-link):focus-visible {color:#fff3e9}
 /* All categories have a permanent brush. Only pointer entry replays the
    decorative stroke; scroll position and pointer exit restore it instantly. */
 @media(hover:hover) and (pointer:fine) {
-  .design-site .menu-night-categories a:hover {color:#fff3e9}
-  .menu-night-categories a:hover::before {opacity:.16}
-  .menu-night-categories a:hover::after {
+  .design-site :is(.menu-night-categories :is(a,button),.menu-song-link):hover {color:#fff3e9}
+  :is(.menu-night-categories :is(a,button),.menu-song-link):hover::before {opacity:.16}
+  :is(.menu-night-categories :is(a,button),.menu-song-link):hover::after {
     opacity:.95;clip-path:inset(0);
     animation:menu-brush-in 450ms cubic-bezier(.35,.1,.35,1) both;
   }
@@ -100,7 +101,7 @@ html:has(.menu-night) {scroll-behavior:smooth}
 }
 /* Reveal the category controls with the heading. The brush itself stays
    permanent; only hovering an individual control replays its stroke. */
-.menu-night[data-ready=true] .menu-night-categories {
+.menu-night[data-ready=true] .menu-night-opening-controls {
   animation:menu-surface-in 450ms ease-out 60ms both;
 }
 .menu-night[data-ready=true] .menu-night-minimum {
@@ -118,7 +119,7 @@ html:has(.menu-night) {scroll-behavior:smooth}
 .menu-night[data-ready=true] .menu-night-section {
   animation:menu-surface-in 420ms ease-out 450ms both;
 }
-.menu-night[data-ready=true] :is(.menu-night-categories:focus-within,.menu-night-section:focus-visible,.menu-night-section:focus-within) {animation:none}
+.menu-night[data-ready=true] :is(.menu-night-opening-controls:focus-within,.menu-night-section:focus-visible,.menu-night-section:focus-within) {animation:none}
 
 .menu-night .menu-reveal {opacity:0}
 .menu-night .menu-reveal.is-menu-visible {opacity:1;animation:menu-reading-in 550ms cubic-bezier(.2,.65,.3,1) both}
@@ -152,7 +153,7 @@ html:has(.menu-night) {scroll-behavior:smooth}
   .menu-night-opening {display:block;margin-bottom:27px}
   .design-site .menu-night-opening h1 {font-size:2.5rem;margin-bottom:17px}
   .design-site .menu-night-categories {justify-content:space-between;gap:0 4px}
-  .design-site .menu-night-categories a {padding:10px 12px;font-size:1.1875rem;min-height:44px}
+  .design-site :is(.menu-night-categories :is(a,button),.menu-song-link) {padding:10px 12px;font-size:1.1875rem;min-height:44px}
   .design-site .menu-night-minimum {display:block;padding:19px 15px 22px;margin-bottom:39px}
   .design-site .menu-night-minimum-price {font-size:1.9375rem;margin-bottom:12px}
   .design-site .menu-night-minimum h3 {font-size:1.125rem;margin-bottom:7px}
@@ -169,14 +170,149 @@ html:has(.menu-night) {scroll-behavior:smooth}
 }
 @media(max-width:359px) {
   .design-site .menu-night {width:calc(100% - 36px)}
-  .design-site .menu-night-categories a {padding-inline:8px}
+  .design-site :is(.menu-night-categories :is(a,button),.menu-song-link) {padding-inline:8px}
 }
 @media(prefers-reduced-motion:reduce),print {
   html:has(.menu-night) {scroll-behavior:auto}
   .menu-night[data-ready] [data-menu-reveal],.menu-night[data-ready] .menu-night-section {opacity:1;clip-path:none;animation:none!important}
-  .menu-night-categories a::before,.menu-night-categories a::after,
+  :is(.menu-night-categories :is(a,button),.menu-song-link)::before,:is(.menu-night-categories :is(a,button),.menu-song-link)::after,
   .menu-night-minimum::before,.menu-night-minimum::after,
   .menu-night-minimum>div,.menu-night-section>h2>span,.menu-night-section>h2::after {
     animation:none!important;transition:none;
   }
+}
+
+/* The song catalogue inherits the public menu's type scale, paper surface,
+   ink-brush controls and entry treatment. */
+.menu-night-opening-controls {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px 24px;min-width:0}
+.design-site .menu-night .menu-song-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  white-space:nowrap;padding-inline:24px;
+}
+.menu-song-link svg,.song-search-field svg {width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.menu-song-footer-link {display:flex;justify-content:flex-end;padding-top:18px}
+/* A compact listening-room arrangement: separate image layers move inside a
+   stable stage while the adjacent catalogue keeps native, bounded scrolling. */
+.menu-songs .menu-night-opening {margin-bottom:22px}
+.song-player {display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);align-items:start;gap:30px;min-width:0;--song-arc-room:88px;--song-arc-inset:22px}
+/* The lit platter stays fixed while its vinyl grain and label turn together. */
+.song-record-stage {min-width:0}
+.song-coverflow {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;--cover-slot:clamp(64px,5.25vw,74px)}
+.design-site .song-cover-arrow {display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#f2cec0}
+.song-cover-arrow svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.design-site .song-cover-arrow[aria-disabled=true] {color:#908283;cursor:default}
+.song-record-shelf {position:relative;display:flex;overflow-x:auto;overflow-y:hidden;padding:8px 0 7px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#a7838970 transparent}
+.song-record-shelf::before,.song-record-shelf::after {content:'';flex:0 0 max(0px,calc((100% - var(--cover-slot))/2));pointer-events:none}
+.design-site .song-record-choice {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 2.7em;justify-items:center;align-items:start;gap:6px;flex:0 0 var(--cover-slot);min-width:0;padding:4px 0 0;border:0;background:none;color:#d6c7bd;scroll-snap-align:center}
+.song-choice-art {display:block;width:clamp(78px,6.6vw,94px);aspect-ratio:1;position:relative;z-index:var(--cover-depth,0);transform:perspective(250px) translateY(var(--cover-drop,0px)) rotateY(var(--cover-angle,0deg)) scale(var(--cover-scale,1));filter:drop-shadow(3px 5px 4px #090a13d9);pointer-events:none}
+.song-choice-disc,.song-choice-gramophone {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 220ms ease,transform 260ms cubic-bezier(.16,1,.3,1)}
+.song-choice-disc {opacity:.8}
+.song-choice-disc img {display:block;width:100%;height:auto}
+.song-choice-disc > span {position:absolute;inset:33%;border-radius:50%;background:#ac7778;filter:hue-rotate(var(--record-hue,0deg));mix-blend-mode:color}
+.song-choice-gramophone {opacity:0;transform:translateY(4px) scale(.82)}
+.song-record-choice[aria-pressed=true] .song-choice-disc {opacity:0;transform:translateY(-4px) scale(.86)}
+.song-record-choice[aria-pressed=true] .song-choice-gramophone {opacity:1;transform:none}
+.song-choice-name {max-width:100%;padding:0 3px 2px;border-bottom:1px solid transparent;line-height:1.25;font-size:1.0625rem;overflow-wrap:anywhere;text-wrap:balance}
+.song-record-choice[aria-pressed=true] .song-choice-name {color:#fff3e9;border-bottom-color:#dfaaa6}
+.design-site.home-renewal .song-record-choice:focus-visible {outline:none}
+.song-record-choice:focus-visible .song-choice-art {outline:2px solid #dfaaa6;outline-offset:3px;border-radius:50%}
+@media(hover:hover) and (pointer:fine) {
+  .song-record-choice[aria-pressed=false]:hover .song-choice-disc {opacity:1;transform:translateY(-3px)}
+}
+.song-record-platform {position:relative;height:clamp(300px,30vw,400px);isolation:isolate}
+.song-record-platform::before {content:'';position:absolute;inset:2% 1% 1%;z-index:-2;background:linear-gradient(#201921b8,#201921d0),url('/design/wood.webp') center/80px auto;mask-image:radial-gradient(ellipse 50% 50% at 48% 49%,#000 35%,#000a 65%,transparent 100%);opacity:.9;pointer-events:none}
+.song-record-platter {position:absolute;top:50%;left:45%;width:min(77%,372px);aspect-ratio:1;transform:translate(-50%,-50%);isolation:isolate;filter:drop-shadow(0 15px 22px #090b1080)}
+.song-record-platter::before {content:'';position:absolute;inset:-2.3%;border-radius:50%;background:#151c25;border:1px solid #8b73624c;box-shadow:inset 0 0 12px #080a10;z-index:-1}
+.song-record-vinyl,.song-record-paper img:first-child {display:block;width:100%;height:100%;object-fit:contain}
+.song-record-vinyl,.song-record-light {clip-path:circle(49.5%)}
+.song-record-light,.song-record-texture,.song-record-center,.song-record-paper {position:absolute;inset:0}
+.song-record-light,.song-record-texture {width:100%;height:100%;visibility:hidden}
+.song-record-platter[data-separated=true] .song-record-vinyl {visibility:hidden}
+.song-record-platter[data-separated=true] :is(.song-record-light,.song-record-texture) {visibility:visible}
+.song-record-texture {mix-blend-mode:hard-light}
+.song-record-center {clip-path:circle(17.15% at 50% 50%)}
+@property --song-idle-angle {
+  syntax:"<angle>";
+  initial-value:0deg;
+  inherits:true;
+}
+.song-record-platter {animation:song-idle-turn 35s linear infinite}
+.song-record-spin {transform:rotate(var(--record-rotation,0deg));rotate:var(--song-idle-angle,0deg)}
+@keyframes song-idle-turn {to{--song-idle-angle:360deg}}
+.song-record-paper {animation:song-ink-label 260ms ease-out both}
+.song-record-paper img:first-child {filter:hue-rotate(var(--record-hue,0deg))}
+.song-record-seal {position:absolute;width:12%;height:auto;aspect-ratio:1;object-fit:contain;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9}
+.song-record-needle {position:absolute;z-index:2;width:42%;height:auto;left:61%;top:22%;transform:rotate(-32deg);transform-origin:91% 50%;transition:transform 210ms cubic-bezier(.22,.8,.25,1);pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+.song-record-needle[data-lifted=true] {transform:rotate(-94deg);transition-duration:160ms}
+.design-site .song-record-state {position:absolute;right:0;bottom:0;margin:0;min-width:75px;padding:5px 16px;color:#fff3e9;letter-spacing:.08em;text-align:center;font-size:var(--text-public-detail);background:url('/design/category-brush.webp') center/100% 100% no-repeat}
+@keyframes song-ink-label {from{opacity:.48}to{opacity:1}}
+.song-catalog {min-width:0;padding:8px 0 0}
+.song-search {min-width:0;margin-bottom:18px}
+.design-site .song-search-label {display:block;margin-bottom:4px;font-size:var(--text-public-detail);color:#d6c7bd;line-height:1.6}
+.song-search-field {display:flex;align-items:center;gap:10px;border-bottom:1px solid #a78389;background:linear-gradient(0deg,#cba0aa0c,transparent);min-height:48px;padding-inline:8px;color:#dfaaa6;transition:border-color 180ms,background-color 180ms}
+.song-search-field:focus-within {outline:2px solid #dfaaa6;outline-offset:3px;border-color:#e4bcb1;background:#10182559}
+.design-site .song-search-field input {font:inherit;font-size:var(--text-public-detail);color:#eee7db;background:none;border:0;outline:none;flex:1;min-width:0;padding:10px 0;box-shadow:none}
+.song-search-field input::placeholder {color:#c8b5af;opacity:1}
+.song-search-field input::-webkit-search-cancel-button {display:none}
+.design-site .song-search-field button,.design-site .song-reset {background:none;border:0;color:#f2cec0;font-size:var(--text-public-detail);padding:7px 0;min-height:44px;flex:none}
+.design-site .song-search-field button:disabled {color:#a39a98;cursor:default}
+.design-site .song-search-field button:not(:disabled):hover,.design-site .song-reset:hover {text-decoration:underline;text-underline-offset:4px}
+.song-list-scroll {position:relative;height:clamp(380px,57vh,550px);overflow-y:auto;overflow-x:hidden;overflow-anchor:none;padding:4px 10px 12px 0;scrollbar-width:thin;scrollbar-color:#a78389a0 transparent;outline:none;scroll-behavior:auto}
+.song-list-viewport {position:relative;overflow:clip;mask-image:linear-gradient(to bottom,transparent,#000 var(--song-fade-top,0px),#000 calc(100% - var(--song-fade-bottom,0px)),transparent)}
+@media(prefers-reduced-motion:no-preference) {
+  .song-list-viewport[data-rolling=true] {mask-image:linear-gradient(to bottom,transparent,#000 min(12%,64px),#000 max(88%,100% - 64px),transparent)}
+}
+@media(min-width:768px) and (prefers-reduced-motion:no-preference) {
+  .song-list-window {margin-inline-start:calc(-1 * var(--song-arc-inset))}
+}
+.song-list-window:has(.song-list-scroll:focus-visible) {outline:2px solid #dfaaa6;outline-offset:4px}
+.song-groups {min-width:0;padding-right:var(--song-arc-room)}
+.song-list {list-style:none;margin:0;padding:0;min-width:0}
+.song-row {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:8px 18px;padding:14px 0;border-bottom:1px solid #b2919331;overflow-wrap:anywhere;transform:translateX(var(--song-arc,0px));min-width:0}
+.song-row:last-child {border-bottom:0}
+.song-title {min-width:0;font-size:1.3125rem;line-height:1.5;color:#eee7db}
+.song-artist {min-width:0;font-size:1.125rem;color:#d6c7bd;line-height:1.5;text-align:right}
+.design-site .menu-songs .ui-feedback--empty:not(.sr-only) {background:none;border:0;padding:24px 0;color:#d6c7bd}
+.design-site .menu-songs .ui-feedback-title {font-size:1.25rem;color:#eee7db;font-weight:400}
+.design-site .menu-songs .ui-feedback-detail .song-reset {background:none;border:0;color:#f2cec0;padding:7px 0;margin:4px 0;font-size:var(--text-public-detail)}
+.design-site .menu-songs .ui-feedback-detail .song-reset:hover {background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+.menu-songs[data-ready=false] .song-player {opacity:0}
+.menu-songs[data-ready=true] .song-player {animation:menu-surface-in 420ms ease-out both}
+.menu-songs[data-ready=true] .song-record-platform {animation:menu-surface-in 480ms ease-out 100ms both}
+.menu-songs[data-ready=true] .song-search {animation:menu-surface-in 380ms ease-out 120ms both}
+@media(max-width:950px) {
+  .menu-night-opening-controls {justify-content:flex-start}
+  .song-player {grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:22px;--song-arc-room:62px;--song-arc-inset:16px}
+  .song-record-platform {height:clamp(270px,33vw,350px)}
+}
+@media(max-width:767px) {
+  .menu-night-opening-controls {gap:12px;width:100%}
+  .design-site .menu-night .menu-song-link {min-height:44px;font-size:1.1875rem;padding:10px 18px}
+  .menu-song-footer-link {justify-content:center}
+  .menu-songs .menu-night-opening {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:14px}
+  .design-site .menu-songs .menu-night-opening h1 {margin:0}
+  .menu-songs .menu-night-opening-controls {width:auto;flex:1;justify-content:flex-end}
+  .song-player {display:block;--song-arc-room:0px}
+  .song-record-stage {max-width:460px;margin:0 auto 13px}
+  .song-coverflow {--cover-slot:56px}
+  .design-site .song-record-choice {gap:4px}
+  .song-choice-art {width:70px}
+  .song-choice-name {font-size:1rem}
+  .song-record-platform {height:clamp(175px,54vw,240px)}
+  .song-record-platter {width:min(57%,220px);left:45%}
+  .design-site .song-record-state {margin:-5px 0 0}
+  .song-catalog {padding:0}
+  .song-search {margin-bottom:10px}
+  .song-search-field {padding-inline:4px}
+  .song-list-scroll {height:clamp(295px,49svh,460px);padding-inline:0 6px}
+  .song-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:12px 0;transform:none}
+  .song-title {font-size:1.25rem}
+  .song-artist {font-size:1.125rem}
+}
+@media(prefers-reduced-motion:reduce),print {
+  .menu-songs[data-ready] :is(.song-player,.song-record-platform,.song-search) {animation:none!important;opacity:1}
+  .menu-songs :is(.song-record-platter,.song-record-paper,.song-choice-disc,.song-choice-gramophone,.song-search-field,.song-record-needle) {animation:none!important;transition:none!important}
+  .song-record-spin {rotate:none!important}
+  .song-record-spin,.song-row,.song-choice-art,.song-choice-disc,.song-choice-gramophone {transform:none!important}
+  .song-record-needle[data-lifted=true] {transform:rotate(-32deg)}
 }
