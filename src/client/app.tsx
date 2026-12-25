@@ -1,3 +1,6 @@
+import { useLayoutEffect } from 'react';
+import { useLocation } from 'react-router';
+import { syncPublicHead } from './public-head';
 import { PayrollPage } from './features/payroll/pages';
 import { RecordsPage } from './features/pos/records-page';
 import { PosPage } from './features/pos/pages';
@@ -12,6 +15,8 @@ import { PublicStaffDetailPage } from "./features/staff/public-pages";
 import { DesignSite } from "./pages/public/design-site";
 
 export function App() {
+  const { pathname } = useLocation();
+  useLayoutEffect(syncPublicHead, [pathname]);
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

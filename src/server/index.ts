@@ -1,3 +1,5 @@
+import { publicMetadata } from '../shared/public-metadata';
+import { publicHead } from './http/public-head';
 import { payrollRoutes } from './modules/payroll/routes';
 import { adminOrderRoutes,adminCustomerRoutes,publicRankingRoutes } from './modules/pos/admin-routes';
 import { posRoutes } from './modules/pos/routes';
@@ -46,7 +48,7 @@ for (const { method, path } of app.routes) {
   if (method !== "ALL") methods.add("ALL", path, method);
 }
 
-app.notFound((context) => {
+app.notFound(async (context) => {
   const { method, path } = context.req;
   if (path === "/api" || path.startsWith("/api/")) {
     const allow = new Set(methods.match("GET", path)[0].map(([registered]) => registered));
@@ -56,6 +58,17 @@ app.notFound((context) => {
       return errorResponse(context, new ApiError("METHOD_NOT_ALLOWED"));
     }
     return errorResponse(context, new ApiError("NOT_FOUND"));
+  }
+
+  if (method === 'GET' || method === 'HEAD') {
+    const url = new URL(context.req.url);
+    const metadata = publicMetadata(url);
+    if (metadata) {
+      const shell = await context.env.STATIC_CONTENT.fetch(new URL('/', url));
+      if (!shell.ok) return shell;
+      const page = publicHead(shell, metadata);
+      return method === 'HEAD' ? new Response(null, page) : page;
+    }
   }
 
   const fetchMode = context.req.header("Sec-Fetch-Mode");
