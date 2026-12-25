@@ -120,3 +120,37 @@ it('unchanged unavailable draft can be saved for explicit checkout removal, term
  await env.DB.prepare('UPDATE menu_items SET is_active=1,is_appointment=1,version=version+1 WHERE id=?').bind(itemId).run();expect((await cart(id,[line(2)])).status).toBe(204);expect((await order(id)).lines[0]?.unitMinutes).toBeNull();expect((await check(id)).changes[0]?.newPrice).toBeNull();
  await request(root+'/orders/'+id+'/cancel','POST',{operationId:op(),version:(await order(id)).version},pos);await assertCode(await cart(id,[]),409,'CONFLICT');
 });
+
+it('seat fee toggles, persists, replays once and survives removal of the last item',async()=>{
+ const id=op(),body={id,operationId:op(),characterName:'合成席料',server:'伊弗利特',scheduleId,lines:[line()],note:'',seatFee:true};
+ for(const invalid of [{minimumCharge:30000},{seatFee:30000}])
+  await assertCode(await request(root+'/drafts','POST',{...body,...invalid},pos),400,'VALIDATION_FAILED');
+ for(let i=0;i<2;i++)expect((await request(root+'/drafts','POST',body,pos)).status).toBe(204);
+ expect(await order(id)).toMatchObject({chargeKind:'SEAT',minimumCharge:30000,total:30123});
+ for(const seatFee of [false,true]){
+  const update={operationId:op(),version:(await order(id)).version,lines:[line()],note:'',seatFee};
+  for(let i=0;i<2;i++)expect((await request(root+'/orders/'+id+'/cart','PUT',update,pos)).status).toBe(204);
+  expect((await order(id)).total).toBe(seatFee?30123:123);
+ }
+ await env.DB.prepare('UPDATE menu_items SET is_active=0,version=version+1 WHERE id=?').bind(itemId).run();
+ const c=await check(id);expect(c.updatedTotal).toBe(30000);expect(c.changes).toHaveLength(1);
+ await assertCode(await complete(id),409,'CONFLICT');
+ expect((await request(root+'/orders/'+id+'/sync','POST',{operationId:op(),version:c.order.version,token:c.token},pos)).status).toBe(204);
+ expect(await order(id)).toMatchObject({status:'OPEN',lines:[],total:30000});
+ const ready=await check(id),payment={operationId:op(),version:ready.order.version,expectedTotal:30000,token:ready.token};
+ for(let i=0;i<2;i++)expect((await request(root+'/orders/'+id+'/complete','POST',payment,pos)).status).toBe(204);
+ expect((await rankings(env.DB)).entries[0]?.amount).toBe(30000);
+});
+it('legacy 30000 stays distinct until explicit conversion, even if amount stays equal',async()=>{
+ for(const seatFee of [true,false]){
+  const id=await open();
+  await env.DB.prepare("UPDATE orders SET charge_kind='MINIMUM',minimum_charge=30000,total=30000 WHERE id=?").bind(id).run();
+  expect((await order(id)).chargeKind).toBe('MINIMUM');
+  await assertCode(await cart(id,[line()]),400,'VALIDATION_FAILED');
+  await assertCode(await complete(id),409,'CONFLICT');
+  const body={operationId:op(),version:(await order(id)).version,lines:[line()],note:'',seatFee};
+  for(let i=0;i<2;i++)expect((await request(root+'/orders/'+id+'/cart','PUT',body,pos)).status).toBe(204);
+  expect(await order(id)).toMatchObject({chargeKind:'SEAT',minimumCharge:seatFee?30000:0,total:seatFee?30123:123});
+  expect((await complete(id)).status).toBe(204);
+ }
+});

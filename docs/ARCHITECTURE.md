@@ -71,3 +71,9 @@ Orders 使用 Customers/Menu；Rankings/Records 讀 Orders；Scheduling 使用 S
 - https://developers.cloudflare.com/workers/static-assets/
 - https://developers.cloudflare.com/workers/local-development/
 - https://developers.cloudflare.com/workers/platform/pricing/
+
+### 公開頁分享預覽（本機開發）
+
+六個公開路徑 /、/about、/staff、/menu、/menu/songs、/rankings 共用 `src/shared/public-metadata.ts`。首頁在 Wrangler 與託管設定中優先交給 Worker，其餘沿用靜態資源未命中時的入口。Worker 直接讀取靜態首頁，以 HTMLRewriter 寫入各頁標籤，HTML 設為 no-store，圖片獨立供應。網址取請求 origin 與白名單路徑，捨去查詢參數。React Router 切頁時同步 head，離開清單時清除分享資訊。無額外 D1 或業務 API 請求。
+
+本機以通用 Accept 交錯檢查六頁原始 HTML 與共用 JPEG。待 Staging 公開後核對根路徑、各頁 canonical、圖片可讀性及 Discord、LINE、Facebook 卡片，再於正式環境核對正式網域。

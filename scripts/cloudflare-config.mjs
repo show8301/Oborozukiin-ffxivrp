@@ -68,7 +68,7 @@ async function prepareConfig() {
       directory: "../client",
       binding: "STATIC_CONTENT",
       not_found_handling: "none",
-      run_worker_first: ["/api", "/api/*"],
+      run_worker_first: ["/", "/api", "/api/*"],
     },
     d1_databases: [{
       binding: "DB",

@@ -71,9 +71,11 @@ it('hot request skips aggregation/writes, TTL expires, CAS rejects stale hidden 
 it('real complete/void invalidate both boards; nickname/avatar updates and hiding revoke anonymous photos',async()=>{
  const a=await staff();await env.DB.prepare('UPDATE menu_items SET is_active=1,price=123 WHERE id=?').bind(menu).run();
  const blank=await staffRankings(env.DB);expect(blank.entries).toEqual([]);
- const order=id();expect((await request('/api/pos/drafts','POST',{id:order,operationId:id(),characterName:'合成真成交',server:'澳丁',scheduleId:schedule,lines:[{menuItemId:menu,staffId:a,quantity:2}],note:'',minimumCharge:999},cookie)).status).toBe(204);
+ const order=id();expect((await request('/api/pos/drafts','POST',{id:order,operationId:id(),characterName:'合成真成交',server:'澳丁',scheduleId:schedule,lines:[{menuItemId:menu,staffId:a,quantity:2}],note:'',seatFee:true},cookie)).status).toBe(204);
  const check=(await (await request('/api/pos/orders/'+order+'/check','GET',undefined,cookie)).json<{data:CheckoutCheck}>()).data;
  expect((await request('/api/pos/orders/'+order+'/complete','POST',{operationId:id(),version:check.order.version,token:check.token,expectedTotal:check.order.total},cookie)).status).toBe(204);
+ expect(check.order.total).toBe(30246);
+ expect(await env.DB.prepare('SELECT amount FROM appointment_sources WHERE order_id=?').bind(order).first('amount')).toBe(246);
  expect((await staffRankings(env.DB)).entries.map(e=>e.staffId)).toEqual([a]);
  const media=await request('/api/admin/staff/'+a,'GET',undefined,cookie);expect(media.status).toBe(200);
  const {exports}=await import('cloudflare:workers');const image=await exports.default.fetch('http://127.0.0.1:5173/api/admin/staff/'+a+'/avatar',{method:'PUT',headers:{Origin:'http://127.0.0.1:5173',Cookie:cookie,'Content-Type':'image/webp','Idempotency-Key':id()},body:tinyWebp()});expect(image.status).toBe(201);

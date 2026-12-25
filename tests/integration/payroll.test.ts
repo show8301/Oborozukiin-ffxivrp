@@ -8,7 +8,18 @@ async function data<T>(path:string,cookie=mgr){const r=await request(path,'GET',
 const preview=(id:string)=>data<PayrollPreview>('/api/payroll/schedules/'+id);
 const post=(path:string,body:object,cookie=mgr)=>request(path,'POST',body,cookie);
 async function attendance(s:string,ids:string[]){const p=await preview(s);const body={operationId:uuid(),token:p.token,staffIds:ids};const r=await request('/api/payroll/schedules/'+s+'/attendance','PUT',body,mgr);expect(r.status).toBe(204);return body;}
-async function draft(s:string,charge=0,lines:object[]=[{menuItemId:'00000000-0000-4000-8000-000000000024',staffId:null,quantity:1}]){const id=uuid(),body={operationId:uuid(),id,characterName:'合成薪資 '+id,server:'澳丁',scheduleId:s,lines,note:'合成第五批',minimumCharge:charge};expect((await post('/api/pos/drafts',body,pos)).status).toBe(204);return id;}
+async function draft(s:string,charge=0,lines?:object[]){
+ // Use ordinary merchandise for arbitrary public income in rounding and debt cases.
+ const id=uuid(),seatFee=charge===30000;
+ if(!lines){
+  const item=uuid();
+  await env.DB.prepare("INSERT INTO menu_items(id,category_id,name,price,is_appointment,created_at,updated_at) VALUES(?,'00000000-0000-4000-8000-000000000002',?,?,0,0,0)").bind(item,'合成茶點'+id,charge).run();
+  lines=[{menuItemId:item,staffId:null,quantity:1}];
+ }
+ const body={operationId:uuid(),id,characterName:'合成薪資 '+id,server:'澳丁',scheduleId:s,lines,note:'合成第五批',seatFee};
+ expect((await post('/api/pos/drafts',body,pos)).status).toBe(204);
+ return id;
+}
 async function complete(id:string){const p=await data<CheckoutCheck>('/api/pos/orders/'+id+'/check',pos);expect((await post('/api/pos/orders/'+id+'/complete',{operationId:uuid(),version:p.order.version,token:p.token,expectedTotal:p.order.total},pos)).status).toBe(204);}
 async function settle(s:string){const p=await preview(s),body={operationId:uuid(),token:p.token};expect((await post('/api/payroll/schedules/'+s+'/settle',body)).status).toBe(204);return body;}
 async function voidOrder(id:string){const o=await data<Order>('/api/pos/orders/'+id,pos);const body={operationId:uuid(),version:o.version,reason:'合成錯單'};expect((await post('/api/admin/orders/'+id+'/void',body,admin)).status).toBe(204);expect((await post('/api/admin/orders/'+id+'/void',body,admin)).status).toBe(204);}
@@ -17,8 +28,6 @@ beforeAll(async()=>{
  // These fixtures use explicit historical sessions; keep live calendar defaults out of the isolated database.
  await env.DB.prepare("UPDATE calendar_policy SET effective_date='2099-01-01'").run();
  a=uuid();b=uuid();c=uuid();for(const [id,name,position] of [[a,'合成現場經理','MANAGER'],[b,'合成兼職','PART_TIME'],[c,'合成指名','APPOINTMENT']])await env.DB.prepare("INSERT INTO staff_profiles(id,character_name,nickname,position,rp_levels_json,created_at,updated_at) VALUES(?,?,?,?, '[\"LIGHT\"]',0,0)").bind(id!,name!,name!,position!).run();await seedUser('pay-admin',['ADMIN']);await seedUser('pay-mgr',['STAFF'],a);await seedUser('pay-own',['STAFF'],b);await seedUser('pay-pos',['POS_OPERATOR']);admin=await signin('pay-admin');mgr=await signin('pay-mgr');own=await signin('pay-own');pos=await signin('pay-pos');s1=uuid();s2=uuid();s3=uuid();for(const [id,day,start,end] of [[s1,'2026-10-10','2026-10-10T22:00:00+08:00','2026-10-11T02:00:00+08:00'],[s2,'2026-10-11','2026-10-11T21:00:00+08:00','2026-10-11T23:59:00+08:00'],[s3,'2026-10-11','2026-10-11T10:00:00+08:00','2026-10-11T12:00:00+08:00']])await env.DB.prepare("INSERT INTO business_dates(id,business_date,starts_at,ends_at,response_deadline,status,created_by,created_at,updated_at) VALUES(?,?,?,?,0,'CONFIRMED',(SELECT id FROM users WHERE username='pay-admin'),0,0)").bind(id!,day!,Date.parse(start!),Date.parse(end!)).run();
- // known free ordinary product to isolate actual minimum-charge public income
- await env.DB.prepare("INSERT INTO menu_items(id,category_id,name,price,is_appointment,created_at,updated_at) VALUES('00000000-0000-4000-8000-000000000024','00000000-0000-4000-8000-000000000002','合成免費茶點',0,0,0,0)").run();
 });
 it('position-scoped manager without ADMIN, self-only privacy and permission changes on next request',async()=>{
  const me=await data<{payrollManager:boolean}>('/api/auth/me');expect(me.payrollManager).toBe(true);
@@ -69,4 +78,21 @@ it('attendance/finalize and creation/finalize races have one consistent outcome,
  const latest=await preview(id);if(!latest.settled)await settle(id);const settled=await preview(id);expect(settled.rows.length).toBe(settled.attendance.length);
  const other=uuid();await env.DB.prepare("INSERT INTO business_dates(id,business_date,starts_at,ends_at,response_deadline,status,created_by,created_at,updated_at) VALUES(?,'2026-12-03',3000,4000,0,'CONFIRMED',(SELECT id FROM users WHERE username='pay-admin'),0,0)").bind(other).run();await attendance(other,[a]);const q=await preview(other),order=uuid(),key=uuid();const race=await Promise.all([post('/api/payroll/schedules/'+other+'/settle',{operationId:uuid(),token:q.token}),post('/api/pos/drafts',{operationId:key,id:order,characterName:'合成競爭',server:'澳丁',scheduleId:other,lines:[],note:''},pos)]);expect(race.map(r=>r.status).sort()).toEqual([204,409]);const final=await preview(other);expect(final.settled?final.orders.length===0:final.openOrders===1).toBe(true);
  expect((await env.DB.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
+});
+
+it('seat fee is public only and void reverses both shares using the settled snapshot',async()=>{
+ const s=uuid(),menu='00000000-0000-4000-8000-000000000011';
+ await env.DB.prepare("INSERT INTO business_dates(id,business_date,starts_at,ends_at,response_deadline,status,created_by,created_at,updated_at) VALUES(?,'2027-04-03',5000,6000,0,'CONFIRMED',(SELECT id FROM users WHERE username='pay-admin'),0,0)").bind(s).run();
+ await env.DB.prepare('UPDATE menu_items SET price=100000 WHERE id=?').bind(menu).run();
+ const id=await draft(s,30000,[{menuItemId:menu,staffId:c,quantity:1}]);
+ await complete(id);await attendance(s,[c]);
+ const p=await preview(s);
+ expect(p.orders[0]).toMatchObject({total:130000,chargeKind:'SEAT',minimumCharge:30000});
+ expect(p.publicAmount).toBe('30000');expect(p.rows[0]?.personalAmount).toBe('100000');
+ const {rankings}=await import('../../src/server/modules/pos/records');
+ expect((await rankings(env.DB)).entries.find(e=>e.characterName.endsWith(id))?.amount).toBe(130000);
+ expect(await env.DB.prepare('SELECT amount FROM appointment_sources WHERE order_id=? AND staff_id=?').bind(id,c).first('amount')).toBe(100000);
+ await settle(s);await voidOrder(id);
+ expect((await rankings(env.DB)).entries.some(e=>e.characterName.endsWith(id))).toBe(false);
+ expect(await env.DB.prepare('SELECT amount FROM payroll_debts WHERE order_id=?').bind(id).first('amount')).toBe(91000);
 });

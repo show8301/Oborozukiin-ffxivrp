@@ -7,8 +7,8 @@ import { ApiError } from '../../http/api';
 import { audit,guardedWrite } from '../../db/writes';
 import { managedMenu } from '../menu/service';
 import { digest } from '../auth/password';
-import type { CheckoutCheck, Customer, LineInput, OrderLine, PosCatalog, OrderList, OrderSummary } from '../../../shared/pos';
-import { lineKey,safeTotal } from '../../../shared/pos';
+import type { CheckoutCheck, Customer, LineInput, Order, OrderLine, PosCatalog, OrderList, OrderSummary } from '../../../shared/pos';
+import { canCheckout,SEAT_FEE,lineKey,safeTotal } from '../../../shared/pos';
 import { customerColumns,customerDto,guard,orderDto,orderGuard,readOrder } from './repository';
 import type { OrderRow } from './repository';
 type ServiceCatalog=PosCatalog&{serviceVersions:{id:string;version:number}[]};
@@ -51,8 +51,8 @@ export async function createOrder(db:D1Database,actor:Actor,key:string,id:string
     materialize(db,actor,schedule),
     guard(db,"EXISTS(SELECT 1 FROM customers WHERE id=? AND version=?)",[customer.id,customer.version]),
     guard(db,"EXISTS(SELECT 1 FROM business_dates WHERE id=? AND status='CONFIRMED') AND NOT EXISTS(SELECT 1 FROM business_dates WHERE status='CONFIRMED' AND starts_at<=? AND ends_at>? AND id<>? AND NOT EXISTS(SELECT 1 FROM payroll_settlements WHERE schedule_id=business_dates.id))",[scheduleId,now,now,scheduleId]),
-    db.prepare('INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,customerId,scheduleId,JSON.stringify({businessDate:schedule.businessDate,startsAt:schedule.startsAt,endsAt:schedule.endsAt}),JSON.stringify({characterName:customer.characterName,server:customer.server}),actor.id,now,now),
-    event(db,actor,id,'OPENED',{customerId,scheduleId},requestId),
+    db.prepare('INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,charge_kind,created_by,created_at,updated_at) VALUES(?,?,?,?,?,\'SEAT\',?,?,?)').bind(id,customerId,scheduleId,JSON.stringify({businessDate:schedule.businessDate,startsAt:schedule.startsAt,endsAt:schedule.endsAt}),JSON.stringify({characterName:customer.characterName,server:customer.server}),actor.id,now,now),
+    event(db,actor,id,'OPENED',{customerId,scheduleId,chargeKind:'SEAT',minimumCharge:0},requestId),
   ]);
 }
 function event(db:D1Database,actor:Actor,id:string,action:string,detail:unknown,requestId:string){return db.prepare('INSERT INTO order_events VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),id,actor.id,action,JSON.stringify({requestId,detail}),Date.now());}
@@ -85,13 +85,13 @@ function cartLines(c:ServiceCatalog,inputs:LineInput[],previousLines:OrderLine[]
   return previous?{...previous,quantity:l.quantity}:current!;
  });total(lines);return lines;
 }
-export async function saveCart(db:D1Database,actor:Actor,id:string,key:string,version:number,inputs:LineInput[],note:string,requestId:string,minimumCharge?:number){
-  const payload=JSON.stringify({cart:{id,version,inputs,note,minimumCharge}});if(await replay(db,actor,key,payload))return;
-  const order=await needOrder(db,id),c=await catalog(db,false),lines=cartLines(c,inputs,order.lines),charge=minimumCharge??order.minimumCharge??0;const amount=totalWithCharge(lines,charge);
+export async function saveCart(db:D1Database,actor:Actor,id:string,key:string,version:number,inputs:LineInput[],note:string,requestId:string,minimumCharge?:number,seatFee?:boolean){
+  const payload=JSON.stringify({cart:{id,version,inputs,note,minimumCharge,seatFee}});if(await replay(db,actor,key,payload))return;
+  const order=await needOrder(db,id),c=await catalog(db,false),lines=cartLines(c,inputs,order.lines),charge=resolveCharge(order,minimumCharge,seatFee);const amount=totalWithCharge(lines,charge);
   await commit(db,actor,key,payload,id,[orderGuard(db,id,version),...sourceGuards(db,c,lines),
     // A staff member may depart between catalog read and transaction; new attribution must still exist and be active.
     guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN staff_profiles p ON p.id=e.value WHERE p.id IS NULL OR p.employment_status<>'ACTIVE')`,[JSON.stringify(lines.filter(l=>l.staffId&&!order.lines.some(old=>lineKey(old)===lineKey(l))).map(l=>l.staffId))]),
-    db.prepare('UPDATE orders SET cart_json=?,note=?,total=?,minimum_charge=?,version=version+1,updated_at=? WHERE id=?').bind(JSON.stringify(lines),note,amount,charge,Date.now(),id),event(db,actor,id,'CART_UPDATED',{lines,note,minimumCharge:charge},requestId)]);
+    db.prepare('UPDATE orders SET cart_json=?,note=?,total=?,minimum_charge=?,charge_kind=\'SEAT\',version=version+1,updated_at=? WHERE id=?').bind(JSON.stringify(lines),note,amount,charge,Date.now(),id),event(db,actor,id,'CART_UPDATED',{lines,note,minimumCharge:charge,chargeKind:'SEAT',...(order.chargeKind==='MINIMUM'?{previous:{chargeKind:order.chargeKind,minimumCharge:order.minimumCharge}}:{})},requestId)]);
 }
 export async function needOrder(db:D1Database,id:string){const o=await readOrder(db,id);if(!o)throw new ApiError('NOT_FOUND');return o;}
 async function checkWithCatalog(db:D1Database,id:string){
@@ -112,9 +112,10 @@ export async function finalize(db:D1Database,actor:Actor,id:string,key:string,ve
     const {check:c,c:catalogue}=await checkWithCatalog(db,id);
     if(c.order.version!==order.version||token!==c.token)throw new ApiError('CONFLICT','menu');
     statements.push(...sourceGuards(db,catalogue,order.lines));
+    if(order.chargeKind==='MINIMUM')throw new ApiError('CONFLICT','seatFee');
     if(action==='sync')statements.push(db.prepare('UPDATE orders SET cart_json=?,total=?,version=version+1,updated_at=? WHERE id=?').bind(JSON.stringify(c.updatedLines),c.updatedTotal,now,id));
     else{
-      if(c.changes.length||!order.lines.length||expectedTotal!==order.total)throw new ApiError('CONFLICT','checkout');
+      if(c.changes.length||!canCheckout(order)||c.updatedTotal!==order.total||expectedTotal!==order.total)throw new ApiError('CONFLICT','checkout');
       const customer=await db.prepare(`SELECT ${customerColumns} FROM customers WHERE id=?`).bind(order.customerId).first<Customer>();if(!customer)throw new ApiError('CONFLICT');
       statements.push(guard(db,'EXISTS(SELECT 1 FROM customers WHERE id=? AND version=?)',[customer.id,customer.version]));
       statements.push(db.prepare("UPDATE orders SET status='COMPLETED',customer_json=?,completed_by=?,completed_at=?,version=version+1,updated_at=? WHERE id=?").bind(JSON.stringify({characterName:customer.characterName,server:customer.server}),actor.id,now,now,id));
@@ -129,10 +130,11 @@ export async function finalize(db:D1Database,actor:Actor,id:string,key:string,ve
 }
 
 // Single transaction resolves customer identity and creates the complete draft, never an empty partial order.
-export async function createDraft(db:D1Database,actor:Actor,key:string,id:string,characterName:string,server:string,scheduleId:string,inputs:LineInput[],note:string,requestId:string,minimumCharge=0){
- const payload=JSON.stringify({draft:{id,characterName,server,scheduleId,inputs,note,minimumCharge}});if(await replay(db,actor,key,payload))return;
+export async function createDraft(db:D1Database,actor:Actor,key:string,id:string,characterName:string,server:string,scheduleId:string,inputs:LineInput[],note:string,requestId:string,minimumCharge?:number,seatFee?:boolean){
+ const payload=JSON.stringify({draft:{id,characterName,server,scheduleId,inputs,note,minimumCharge:minimumCharge??0,seatFee}});if(await replay(db,actor,key,payload))return;
  const c=await catalog(db),schedule=c.schedules.find(s=>s.id===scheduleId);if(!schedule)throw new ApiError('CONFLICT','scheduleId');
- const lines=cartLines(c,inputs),amount=totalWithCharge(lines,minimumCharge),now=Date.now(),nameKey=characterName.normalize('NFKC').toLocaleLowerCase('en-US'),candidate=crypto.randomUUID();
+ const charge=resolveCharge(undefined,minimumCharge,seatFee);
+ const lines=cartLines(c,inputs),amount=totalWithCharge(lines,charge),now=Date.now(),nameKey=characterName.normalize('NFKC').toLocaleLowerCase('en-US'),candidate=crypto.randomUUID();
  const current=c.schedules.find(s=>s.id===c.currentScheduleId);
  await commit(db,actor,key,payload,id,[
   ...(current?[materialize(db,actor,{...current,status:'CONFIRMED',version:0,responseDeadline:current.startsAt})]:[]),
@@ -141,8 +143,8 @@ export async function createDraft(db:D1Database,actor:Actor,key:string,id:string
   ...sourceGuards(db,c,lines),
   guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN staff_profiles p ON p.id=e.value WHERE p.id IS NULL OR p.employment_status<>'ACTIVE')`,[JSON.stringify(lines.filter(l=>l.staffId).map(l=>l.staffId))]),
   db.prepare('INSERT INTO customers(id,character_name,name_key,server,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(name_key,server) DO NOTHING').bind(candidate,characterName,nameKey,server,now,now),
-  db.prepare("INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,cart_json,note,total,minimum_charge,created_by,created_at,updated_at) SELECT ?,id,?,?,json_object('characterName',character_name,'server',server),?,?,?,?,?,?,? FROM customers WHERE name_key=? AND server=?").bind(id,scheduleId,JSON.stringify(schedule),JSON.stringify(lines),note,amount,minimumCharge,actor.id,now,now,nameKey,server),
-  event(db,actor,id,'OPENED',{scheduleId,lines,note,minimumCharge},requestId),audit(db,actor.id,'ORDER_CREATED',id,now,requestId),
+  db.prepare("INSERT INTO orders(id,customer_id,schedule_id,schedule_json,customer_json,cart_json,note,total,minimum_charge,charge_kind,created_by,created_at,updated_at) SELECT ?,id,?,?,json_object('characterName',character_name,'server',server),?,?,?,?,'SEAT',?,?,? FROM customers WHERE name_key=? AND server=?").bind(id,scheduleId,JSON.stringify(schedule),JSON.stringify(lines),note,amount,charge,actor.id,now,now,nameKey,server),
+  event(db,actor,id,'OPENED',{scheduleId,lines,note,minimumCharge:charge,chargeKind:'SEAT'},requestId),audit(db,actor.id,'ORDER_CREATED',id,now,requestId),
  ]);
 }
 export async function listOrders(db:D1Database,scheduleId:string,search:string,otherOpen:boolean,offset:number):Promise<OrderList>{
@@ -151,4 +153,12 @@ export async function listOrders(db:D1Database,scheduleId:string,search:string,o
  return {orders:rows.results.slice(0,100).map(r=>({id:r.id,customer:JSON.parse(r.customer_json) as OrderSummary['customer'],scheduleId:r.schedule_id,schedule:JSON.parse(r.schedule_json) as OrderSummary['schedule'],status:r.status,total:r.total})),hasMore:rows.results.length>100};
 }
 
+function resolveCharge(order:Order|undefined,minimumCharge?:number,seatFee?:boolean){
+  if(order?.chargeKind==='MINIMUM' && seatFee===undefined)
+    throw new ApiError('VALIDATION_FAILED','seatFee');
+  if(minimumCharge!==undefined && (minimumCharge!==0 || seatFee!==undefined || order?.minimumCharge))
+    throw new ApiError('VALIDATION_FAILED','minimumCharge');
+  if(seatFee===undefined)return order?.minimumCharge??0;
+  return seatFee?SEAT_FEE:0;
+}
 function totalWithCharge(lines:OrderLine[],charge:number){const amount=total(lines)+charge;if(!Number.isSafeInteger(charge)||charge<0||!Number.isSafeInteger(amount))throw new ApiError('VALIDATION_FAILED','minimumCharge');return amount;}
