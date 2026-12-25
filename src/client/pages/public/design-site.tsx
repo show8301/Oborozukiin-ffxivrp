@@ -31,7 +31,7 @@ function About() {
     <section id="story" tabIndex={-1} className="booklet-section booklet-story" aria-labelledby="about-story-title">
       <h2 id="about-story-title">本院故事</h2>
       <div className="story-row">
-        <img src={asset("tatami")} alt="日式紙門與榻榻米茶席示意" width="344" height="169" loading="lazy" />
+        <img src={asset("story-entrance")} alt="兩側櫻花與成排紙燈籠簇擁著本院正門" width="344" height="169" loading="lazy" />
         <div className="about-story-copy">
           <p className="about-story-name">🌙朧月院 — おぼろつきいん</p>
           <p className="about-story-motto">「月隱朧夜，燈映歸人。」</p>
