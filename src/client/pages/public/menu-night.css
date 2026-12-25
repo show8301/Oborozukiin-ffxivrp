@@ -54,8 +54,9 @@
 }
 .menu-night-minimum::before {top:-1px}
 .menu-night-minimum::after {bottom:-1px}
+.design-site .menu-night-minimum > div:last-child {text-align:right}
 .design-site .menu-night-minimum h2 {font-size:1.0625rem;color:#dfaaa6;letter-spacing:.14em;margin:0;line-height:1.7}
-.design-site .menu-night-minimum-price {font-size:2.1875rem;color:#f2cec0;line-height:1.35;overflow-wrap:anywhere}
+.design-site .menu-night-minimum-price {font-size:2.1875rem;color:#f2cec0;line-height:1.35;white-space:nowrap}
 .design-site .menu-night-minimum-price small {font-size:1.25rem;color:#cfb6ae}
 .design-site .menu-night-minimum h3 {font-size:1.25rem;color:#eee7db;margin:0 0 4px;line-height:1.7}
 .design-site .menu-night-minimum p:not(.menu-night-minimum-price) {font-size:1.25rem;color:#d6c7bd;line-height:1.85}
@@ -155,7 +156,7 @@ html:has(.menu-night) {scroll-behavior:smooth}
   .design-site .menu-night-categories {justify-content:space-between;gap:0 4px}
   .design-site :is(.menu-night-categories :is(a,button),.menu-song-link) {padding:10px 12px;font-size:1.1875rem;min-height:44px}
   .design-site .menu-night-minimum {display:block;padding:19px 15px 22px;margin-bottom:39px}
-  .design-site .menu-night-minimum-price {font-size:1.9375rem;margin-bottom:12px}
+  .design-site .menu-night-minimum-price {font-size:min(1.9375rem,8.5vw);margin-bottom:12px}
   .design-site .menu-night-minimum h3 {font-size:1.125rem;margin-bottom:7px}
   .design-site .menu-night-minimum p:not(.menu-night-minimum-price) {font-size:1.1875rem}
   .design-site .menu-night-section {margin-bottom:36px;scroll-margin-top:calc(var(--public-header-reserved) + 14px)}

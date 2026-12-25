@@ -37,8 +37,8 @@ export function PublicMenuPage({ returnPosition }: { returnPosition?: MenuReturn
     {!data && !error && <Feedback kind="loading" title="菜單載入中…" />}{error && <Feedback kind="error" title="菜單暫時無法讀取">{error} <button onClick={() => setRetry(v => v+1)}>重試</button></Feedback>}
     {data?.categories.length === 0 && <Feedback kind="empty" title="菜單準備中">菜單公開後，會在此顯示餐飲與服務內容。</Feedback>}
     <section className="menu-night-minimum" aria-labelledby="menu-minimum-title" data-menu-reveal>
-      <div><h2 id="menu-minimum-title">入席低消</h2><p className="menu-night-minimum-price">50,000 <small>Gil</small></p></div>
-      <div><h3>將一席月夜，留給相伴的時光</h3><p>低消 5 萬 Gil 可折抵店內其他服務項目；使用折抵時，不另收取低消。</p></div>
+      <div><h2 id="menu-minimum-title">席料</h2><p className="menu-night-minimum-price"><small>每人</small> 30,000 <small>Gil</small></p></div>
+      <div><h3>將一席月夜，留給相伴的時光</h3><p>茶點與各項服務另計。</p></div>
     </section>
     {data?.categories.map(category => <section className="menu-night-section" key={category.id} id={'category-' + category.id}
       tabIndex={-1} aria-labelledby={'menu-heading-' + category.id}>
