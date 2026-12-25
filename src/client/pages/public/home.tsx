@@ -3,13 +3,24 @@ import { FeaturedStaff } from '../../features/staff/design-public';
 import { NextBusinessDate } from '../../features/schedules/pages';
 import './homepage.css';
 
+type BusinessHoursMode = 'trial' | 'auto';
+const businessHoursMode: BusinessHoursMode = 'trial';
+
+function HomeBusinessHours({ mode }: { mode: BusinessHoursMode }) {
+  if (mode === 'auto') return <NextBusinessDate />;
+  return <>
+    試營運規劃中
+    <span className="home2-trial-detail">正式營業時間請留意最新公告</span>
+  </>;
+}
+
 export function HomePage() {
   return <>
     <section className="home2-hero" data-home-scene="hero" aria-labelledby="home-title">
       <div className="home2-garden" data-home-part="hero-image" role="img" aria-label="月夜下的日式庭院與櫻花" />
       <div className="home2-hero-content" data-home-part="hero-copy">
         <h1 id="home-title" className="home2-emblem"><img className="home2-emblem-circle" src="/brand/ozi-logo.png" alt="" width="256" height="256" /><img className="home2-vertical" src="/brand/ozi-brand-vertical.png" alt="朧月館" width="500" height="1000" /></h1>
-        <div className="home2-visit"><p className="home2-slogan">月色深處，留一席給你</p><dl><div><dt>營業時間</dt><dd><NextBusinessDate /></dd></div><div><dt>地址</dt><dd>鳳凰 穹頂皓天<br />7-52</dd></div></dl></div>
+        <div className="home2-visit"><p className="home2-slogan">月色深處，留一席給你</p><dl><div><dt>營業時間</dt><dd><HomeBusinessHours mode={businessHoursMode} /></dd></div><div><dt>地址</dt><dd>鳳凰 穹頂皓天<br />7-52</dd></div></dl></div>
       </div>
     </section>
     <div className="home2-reading-space">

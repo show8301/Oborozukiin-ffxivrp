@@ -38,6 +38,16 @@
 .home2-visit dd{font-size:1.4375rem;line-height:1.6;letter-spacing:.03em;text-shadow:0 2px 10px #080f19;margin:0}
 .design-site.home-renewal .home2-visit .next-business-date{display:block;font-size:inherit;line-height:inherit;white-space:normal}
 .home2-visit .next-business-date span{display:block}
+.home2-trial-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.125rem;
+  color: #d2c0b5;
+  text-wrap: balance;
+}
+@media (max-width: 767px) {
+  .home2-trial-detail { font-size: 1.0625rem; }
+}
 .home2-about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:8.5%;max-width:1440px;margin:auto;padding:100px 8% 110px 2.5%;min-height:700px}
 .home2-room img{width:100%;height:510px;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 13%,#000 85%,transparent);mask-composite:intersect;opacity:.78}
 .home2-about-copy{max-width:430px;min-width:0}
