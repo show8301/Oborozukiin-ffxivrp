@@ -1,3 +1,4 @@
+import type { ChargeKind } from '../../../shared/pos';
 import { materialize,resolveSchedule } from '../schedules/calendar';
 import { scheduleGuard } from '../schedules/repository';
 import { BASES,calculatePay,isPayrollManager,safeGil } from '../../../shared/payroll';
@@ -27,11 +28,11 @@ export async function preview(db:D1Database,scheduleId:string):Promise<PayrollPr
  db.prepare('SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt,status,version FROM business_dates WHERE id=?').bind(scheduleId),
  db.prepare('SELECT staff_json FROM payroll_attendance WHERE schedule_id=?').bind(scheduleId),
  db.prepare("SELECT id,nickname,position,employment_status AS employmentStatus FROM staff_profiles ORDER BY sort_order,id"),
- db.prepare('SELECT id,version,status,total,cart_json,minimum_charge FROM orders WHERE schedule_id=? ORDER BY id').bind(scheduleId),
+ db.prepare('SELECT id,version,status,total,cart_json,charge_kind,minimum_charge FROM orders WHERE schedule_id=? ORDER BY id').bind(scheduleId),
  ]);
  const schedule=(results[0]!.results[0] as (PayrollPreview['schedule']&{version:number})|undefined)??await resolveSchedule(db,scheduleId);if(!schedule)throw new ApiError('NOT_FOUND');
  const staff=results[2]!.results as (PayrollPreview['staff'][number]&{employmentStatus:string})[],att=results[1]!.results[0] as {staff_json:string}|undefined,attendance=att?JSON.parse(att.staff_json) as string[]:[];
- const orders=(results[3]!.results as {id:string;version:number;status:string;total:number;cart_json:string;minimum_charge:number}[]).map(o=>({id:o.id,version:o.version,status:o.status,total:o.total,lines:JSON.parse(o.cart_json) as {staffId:string|null;isAppointment:boolean;quantity:number;unitPrice:number}[],minimumCharge:o.minimum_charge}));
+ const orders=(results[3]!.results as {id:string;version:number;status:string;total:number;cart_json:string;charge_kind:ChargeKind;minimum_charge:number}[]).map(o=>({id:o.id,version:o.version,status:o.status,total:o.total,lines:JSON.parse(o.cart_json) as {staffId:string|null;isAppointment:boolean;quantity:number;unitPrice:number}[],chargeKind:o.charge_kind,minimumCharge:o.minimum_charge}));
  const current=await settlement(db,scheduleId);if(current){const f=parseFrozen(current);return {...f,revision,scheduleVersion:schedule.version,token:await digest(JSON.stringify({revision,settlement:current.id})),settled:true};}
  let publicAmount=0n;const personal=new Map<string,bigint>();
  for(const o of orders.filter(o=>o.status==='COMPLETED')){publicAmount+=BigInt(o.minimumCharge);for(const l of o.lines){const amount=BigInt(l.quantity)*BigInt(l.unitPrice);if(l.isAppointment&&l.staffId)personal.set(l.staffId,(personal.get(l.staffId)??0n)+amount);else publicAmount+=amount;}}

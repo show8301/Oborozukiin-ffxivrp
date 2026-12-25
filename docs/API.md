@@ -1,5 +1,11 @@
 # API 與權限草案
 
+## POS 席料（本機，PAY-10）
+
+- `POST /api/pos/drafts` 及 `PUT /api/pos/orders/:id/cart` 可傳 `seatFee: boolean`。新單省略為 false，新版編修省略沿用。後端只計 0／30,000 Gil；不跨單查重。原 `POST /api/pos/orders` 建立未勾新單。
+- 訂單與結帳檢查回傳 `chargeKind`（SEAT／MINIMUM），沿用 `minimumCharge` 表示該種費用實收額。舊請求可省略費用或單傳 0（不得清掉已收席料）；自訂非零、混傳、非布林會被拒絕。舊 OPEN 首次 PUT 必傳 seatFee，未轉換不可 sync／complete。沿用 version、operationId、token 與 expectedTotal。
+- 無品項時只有勾選席料可完成；同步下架保留席料，需再次確認。薪資預覽 orders 新增 chargeKind，歷史快照缺欄位視為舊制。以下第五批自由金額輸入為歷史合約。
+
 ## 個人服務排序（本輪更新）
 
 - 本人／ADMIN 店員 PATCH 沿用 `personalServices` 陣列，陣列位置為保存的排列順序；DTO 不新增必填欄位，不變更服務 ID。

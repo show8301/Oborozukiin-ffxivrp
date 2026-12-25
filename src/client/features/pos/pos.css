@@ -8,3 +8,6 @@
 .pos-page .pos-order-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
 .pos-order-dialog > .menu-dialog-header{flex:0 0 auto}
 .pos-order-dialog > .menu-dialog-body{flex:1 1 0;min-height:0;overflow-y:auto}
+
+.pos-cart-pane label.pos-seat-fee { display:flex; align-items:center; gap:.5rem; }
+.pos-cart-pane .pos-seat-fee input { flex:none; width:1.2rem; height:1.2rem; min-height:0; }

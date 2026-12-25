@@ -23,6 +23,7 @@ it('0012 upgrades populated 0011 preserving accounts, orders, images, payroll an
  const before=await Promise.all(tables.map(async t=>(await env.DB.prepare('SELECT * FROM '+t).all()).results));
  await applyD1Migrations(env.DB,env.APP_MIGRATIONS);await applyD1Migrations(env.DB,env.APP_MIGRATIONS);
  for(let i=0;i<tables.length;i++){const after=(await env.DB.prepare('SELECT * FROM '+tables[i]).all()).results;expect(after.map((row,j)=>Object.fromEntries(Object.keys(before[i]![j]??{}).map(k=>[k,row[k]])))).toEqual(before[i]);}
+ expect(await env.DB.prepare('SELECT charge_kind,minimum_charge,total FROM orders WHERE id=?').bind(order).first()).toEqual({charge_kind:'MINIMUM',minimum_charge:23,total:123});
  expect(await env.DB.prepare('SELECT calendar_date FROM business_dates WHERE id=?').bind(scene).first('calendar_date')).toBeNull();
  expect(await env.DB.prepare('SELECT count(*) n FROM calendar_policy').first('n')).toBe(1);
  expect(await env.DB.prepare("SELECT count(*) n FROM business_dates WHERE business_date='2032-12-01'").first('n')).toBe(2);

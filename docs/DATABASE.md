@@ -1,5 +1,11 @@
 # D1 資料庫設計草案（非 migration）
 
+## 0014 席料（僅本機）
+
+`0014_seat_fee.sql` 只新增 orders.charge_kind。既有列預設 MINIMUM，不依金額猜測；新開單明寫 SEAT，CHECK 限制此類 minimum_charge 只能 0 或 30000。舊 OPEN 第一次明確選擇後，以同一筆版本保護更新種類、金額及總額，事件保存前額。成交、作廢與既有薪資快照不回填。新快照包含種類及原欄位金額。公共盈利加一次，客榜用 total，指名來源不含席料。
+
+升級先核對環境、舊單與快照，先套欄位再發布，切換期間暫停 POS 寫入。未產生新制資料時可保留欄位回退舊程式；已有新制寫入時須用識別種類的相容版本修復，避免舊程式誤標或改價。不可直接刪欄、反算或覆蓋後續成交。
+
 ## 0013 個人服務排序（相容升級）
 
 - `personal_services.sort_order INTEGER NOT NULL DEFAULT 0 CHECK(sort_order >= 0)`；新增 `(staff_id, deleted_at, sort_order, id)` 索引。

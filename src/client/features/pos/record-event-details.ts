@@ -23,7 +23,9 @@ export function describeRecordEvent(raw:unknown,customer=false) {
       const line=object(rawLine);
       changes.push(`${text(line.name)||'未記載品名'}${text(line.staffName)?'／'+text(line.staffName):''} × ${typeof line.quantity==='number'?line.quantity:'—'}${text(line.unitLabel)?' '+text(line.unitLabel):''} · 單價 ${gil(line.unitPrice)||'未記載'}`);
     }
-    if(gil(detail.minimumCharge))changes.push(`補低消差額：${gil(detail.minimumCharge)}`);
+    if(previous.chargeKind==='MINIMUM' && detail.chargeKind==='SEAT')changes.push(`原補低消差額：${gil(previous.minimumCharge)}`);
+    const fee=detail.minimumCharge===undefined?previous:detail;
+    if(gil(fee.minimumCharge))changes.push(`${fee.chargeKind==='SEAT'?'席料':'補低消差額'}：${gil(fee.minimumCharge)}`);
     if(typeof detail.note==='string')changes.push(`記錄的備註：${detail.note||'無'}`);
     if(text(detail.reason))changes.push(`原因：${text(detail.reason)}`);
   }
