@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 112" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#efba80"/>
+      <stop offset=".45" stop-color="#ffe1af"/>
+      <stop offset="1" stop-color="#ebbc85"/>
+    </linearGradient>
+    <path id="board" d="M1 42L80 24 159 42V101Q159 103 157 103H3Q1 103 1 101Z"/>
+    <!-- 叶結び：上環、左右耳與穿疊的口字結 -->
+    <path id="cord" d="M77 20C77 14 74 2 80 2S83 14 83 20
+      M75 19C68 13 56 12 57 19S70 25 75 22
+      M85 19C92 13 104 12 103 19S90 25 85 22
+      M78 25Q78 30 68 37M82 25Q82 30 92 37"/>
+    <path id="square" d="M74 16H86 M85 15V27 M86 26H74 M75 27V15"/>
+    <g id="feather">
+      <path d="M0 0Q-5-6-2-16L1-19Q5-11 0 0" stroke="#753e2c" stroke-width=".65"/>
+      <path d="M0-1V-15" stroke="#ffe4b5" stroke-width=".8"/>
+    </g>
+  </defs>
+  <use href="#board" fill="url(#wood)" stroke="#995634" stroke-width="2"/>
+  <path d="M6 46L80 29 154 46V98H6Z" fill="none" stroke="#ad633d"/>
+  <path d="M8 52L130 46M7 85L153 80M33 94L152 88M8 58L154 53" stroke="#b16c41" opacity=".19"/>
+  <circle cx="80" cy="32" r="4" fill="#612e21"/>
+  <g fill="none" stroke-linecap="round">
+    <use href="#cord" stroke="#781f26" stroke-width="3.9"/>
+    <use href="#cord" stroke="#e04942" stroke-width="2.2"/>
+    <path d="M80 34V27" stroke="#a72428" stroke-width="3"/>
+    <use href="#square" stroke="#772028" stroke-width="4.4"/>
+    <use href="#square" stroke="#d63934" stroke-width="2.8"/>
+    <path d="M74 15H83M84 16V24M86 25H77M74 27V18" stroke="#ff9771" stroke-width=".9"/>
+  </g>
+  <!-- 羽根つき：花紋羽子板與彩羽 -->
+  <g style="filter:drop-shadow(1px 1px 1px #49211588)">
+  <g transform="translate(139 109) rotate(39) scale(1.04)" stroke="#87472e" stroke-linejoin="round">
+    <path d="M-2 0V-8L-7-10 -9-32H9L7-10 2-8V0Z" fill="#a64235"/>
+    <path d="M-6-29H6L5-13H-5Z" fill="#ffe0aa" stroke="#ce8a50"/>
+    <g fill="#be493f" stroke="none">
+      <ellipse cy="-24" rx="1.6" ry="2.6"/>
+      <ellipse cy="-18" rx="1.6" ry="2.6"/>
+      <ellipse cx="-3" cy="-21" rx="2.6" ry="1.6"/>
+      <ellipse cx="3" cy="-21" rx="2.6" ry="1.6"/>
+      <circle cy="-21" r="1.4" fill="#eeba63"/>
+    </g>
+  </g>
+  <g transform="translate(165 99) rotate(6) scale(.94)">
+    <use href="#feather" transform="rotate(-48)" fill="#b83337"/>
+    <use href="#feather" transform="rotate(10)" fill="#456557"/>
+    <use href="#feather" transform="rotate(-18)" fill="#dc8640"/>
+    <circle r="3.6" fill="#472d24"/>
+  </g>
+  </g>
+</svg>
