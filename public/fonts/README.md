@@ -1,15 +1,13 @@
 # Public typography
 
-Public pages prefer The Peak Font (隨峰體), Beta 0.102. Iansui (芫荽) and Noto Serif TC provide missing-glyph fallbacks. These fonts are self-hosted; no runtime package or third-party font request is required.
+Public pages prefer The Peak Font Plus (隨峰體 Plus) 1.002. Iansui (芫荽) and Noto Serif TC provide missing-glyph fallbacks. These fonts are self-hosted.
 
-## The Peak Font
+## The Peak Font Plus
 
-- Official source: https://cjkfonts.io/blog/ThePeakFont
-- Download: https://cjkfonts.io/downloadfont?font_id=cjkfonts_003&v=0.02
-- Downloaded 2026-12-19; TTF metadata identifies SIL Open Font License 1.1.
-- Retain the adjacent `the-peak-OFL.txt` when distributing.
-- Maps 6,234 Unicode characters. Homepage character 謐 falls back to Iansui.
-- The approved Staging preview retains the original 7,313,996-byte TTF. WOFF2 conversion/subsetting and cold mobile loading performance remain pending before Production release; this change does not add tooling dependencies.
+- Official source: https://cjkfonts.io/blog/ThePeakFontPlus
+- Download: https://cjkfonts.io/downloadfont?font_id=cjkfonts_004&v=0.02
+- Source `ThePeakFontPlus-Regular.ttf` (15,798,916 bytes), SIL Open Font License 1.1. Retain `the-peak-OFL.txt`.
+- FontTools WOFF2 subsets `the-peak-plus-1.002-00.woff2` through `-31.woff2` cover all 16,739 mapped characters (including 茜、彾、謐) without overlap. The first file holds common UI text, others group remaining code points in ascending blocks of 512. Keep the matching unicode ranges in `src/client/pages/public/public-fonts.css`. Copy and staff updates require no regeneration. Rebuild and verify coverage when replacing the source font. Local preview pending approval.
 
 ## Fallback fonts
 
