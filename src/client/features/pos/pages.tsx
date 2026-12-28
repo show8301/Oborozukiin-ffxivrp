@@ -15,6 +15,22 @@ export function PosPage(){
  const [catalog,setCatalog]=useState<PosCatalog>(),[schedule,setSchedule]=useState(''),[search,setSearch]=useState(''),[query,setQuery]=useState(''),[other,setOther]=useState(false),[list,setList]=useState<OrderList>({orders:[],hasMore:false}),[selected,setSelected]=useState<Order|'new'>(),[error,setError]=useState(''),[loading,setLoading]=useState(false),[revision,setRevision]=useState(0);
  const admin=useSession()?.roles.includes('ADMIN');
  const [queue,setQueue]=useState<{id:string;businessDate:string;customer:string;total:number;applicant:string;reason:string;requestedAt:number}[]>();
+ const [reading,setReading]=useState(false),[opening,setOpening]=useState('');
+ const reviewButton=useRef<HTMLButtonElement>(null);
+ const reviewOrigin=useRef<HTMLButtonElement | null>(null);
+ useEffect(()=>{
+   if(!selected&&reviewOrigin.current){
+     const opener=reviewOrigin.current;
+     reviewOrigin.current=null;
+     (opener.isConnected?opener:reviewButton.current)?.focus();
+   }
+ },[selected]);
+ async function readQueue(){
+   setReading(true);setError('');
+   try{setQueue(await api<NonNullable<typeof queue>>('/admin/orders/void-requests'));}
+   catch(e){setQueue(undefined);setError(message(e));}
+   finally{setReading(false);}
+ }
  const sequence=useRef(0),appendLock=useRef<number|null>(null);
  const [appending,setAppending]=useState(false),[appendNotice,setAppendNotice]=useState('');
  async function loadCatalog(){const c=await api<PosCatalog>('/pos/catalog');setCatalog(c);return c;}
@@ -34,11 +50,25 @@ export function PosPage(){
  }
  async function open(id:string){setError('');try{const [o]=await Promise.all([api<Order>('/pos/orders/'+id),loadCatalog()]);setSelected(o);}catch(e){setError(message(e));}}
  return <section className="pos-page"><header className="pos-heading"><div><p className="portal-eyebrow">館務作業 / 點餐結帳</p><h1>POS 訂單管理</h1><p>逐單點餐與結帳；場次營業日期依 Asia/Taipei 開始日。</p></div><button className="portal-primary" disabled={!catalog?.schedules.length||loading} onClick={()=>{setError('');void loadCatalog().then(()=>setSelected('new'),e=>setError(message(e)));}}>開新訂單</button></header>
- {admin&&<section className="portal-card">
-   <button onClick={()=>{setError('');void api<NonNullable<typeof queue>>('/admin/orders/void-requests').then(setQueue,e=>setError(message(e)));}}>查看跨場次待審作廢申請</button>
-   {queue?.length===0&&<p>沒有待審申請</p>}
-   {queue?.map(q=><div className="pos-row" key={q.id}><span>{q.businessDate} · {q.customer} · {fmt(q.total)} Gil · {q.applicant}（{when(q.requestedAt)}）｜{q.reason}</span>
-     <button onClick={()=>void open(q.id)}>查看與審核</button></div>)}
+ {admin&&<section className="portal-card pos-review" aria-labelledby="void-heading">
+   <div className="void-heading">
+     <div><h2 id="void-heading">待審作廢申請 {queue&&<span className="void-tag">{queue.length} 筆</span>}</h2>
+       <p>跨場次 · 依申請時間由早到晚，待審訂單仍為已結帳。</p></div>
+     <button ref={reviewButton} disabled={reading||!!opening} onClick={()=>void readQueue()}>
+       {reading?'讀取中…':queue?'更新待審清單':'查看待審清單'}
+     </button>
+   </div>
+   {queue?.length===0&&<Feedback kind="empty" title="目前沒有待審作廢申請" compact/>}
+   {queue&&queue.length>0&&<ul className="void-queue" aria-label="跨場次待審清單">{queue.map(q=><li key={q.id}>
+     <div><strong>{q.customer}</strong><small>場次 {q.businessDate} · {q.id.slice(0,8)}</small></div>
+     <div><small>{q.applicant} · {when(q.requestedAt)} 申請</small><p>{q.reason}</p></div>
+     <strong>{fmt(q.total)} Gil</strong>
+     <button aria-label={'查看與審核 '+q.customer+' '+q.businessDate+' '+q.id.slice(0,8)} disabled={!!opening||reading||!catalog} onClick={async event=>{
+       reviewOrigin.current=event.currentTarget;
+       setOpening(q.id);
+       try{await open(q.id);}finally{setOpening('');}
+     }}>{opening===q.id?'開啟中…':'查看與審核'}</button>
+   </li>)}</ul>}
  </section>}
  {error&&<Feedback kind="error">{error}</Feedback>}
  {catalog?.schedules.length===0&&<p>尚未設定可用營業場次，請聯絡店長；既有訂單仍可查看。</p>}
