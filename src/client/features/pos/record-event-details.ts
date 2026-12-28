@@ -1,7 +1,7 @@
 const object = (value:unknown):Record<string,unknown> => value && typeof value==='object' && !Array.isArray(value)?value as Record<string,unknown>:{};
 const text = (value:unknown) => typeof value==='string'?value:'';
 const gil = (value:unknown) => typeof value==='number'?`${value.toLocaleString('zh-TW')} Gil`:null;
-const actions:Record<string,string> = {OPENED:'建立訂單',CART_UPDATED:'更新訂單明細',SYNC:'套用菜單變更',COMPLETE:'完成結帳',CANCEL:'取消未結單',VOID:'整筆作廢'};
+const actions:Record<string,string> = {OPENED:'建立訂單',CART_UPDATED:'更新訂單明細',SYNC:'套用菜單變更',COMPLETE:'完成結帳',CANCEL:'取消未結單',VOID_REQUEST:'申請作廢',VOID_REVIEW:'審核作廢',VOID:'整筆作廢'};
 const visibility = (value:unknown) => value===true||value===1?'不公開':'公開';
 
 // Historic payloads have several shapes. Unknown fields remain in original details.
@@ -27,6 +27,7 @@ export function describeRecordEvent(raw:unknown,customer=false) {
     const fee=detail.minimumCharge===undefined?previous:detail;
     if(gil(fee.minimumCharge))changes.push(`${fee.chargeKind==='SEAT'?'席料':'補低消差額'}：${gil(fee.minimumCharge)}`);
     if(typeof detail.note==='string')changes.push(`記錄的備註：${detail.note||'無'}`);
+    if(detail.decision)changes.push(detail.decision==='APPROVED'?'核准':'駁回');
     if(text(detail.reason))changes.push(`原因：${text(detail.reason)}`);
   }
   return {title:customer?'更正客人資料':actions[text(event.action)]??'其他訂單異動',actor:text(event.actor)||'未記載操作者',time:typeof event.occurred_at==='number'?new Date(event.occurred_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'未記載時間',changes};

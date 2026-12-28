@@ -12,6 +12,11 @@ import { canCheckout,SEAT_FEE,lineKey,safeTotal } from '../../../shared/pos';
 import { customerColumns,customerDto,guard,orderDto,orderGuard,readOrder } from './repository';
 import type { OrderRow } from './repository';
 type ServiceCatalog=PosCatalog&{serviceVersions:{id:string;version:number}[]};
+export function schedulePriority(now:number){
+  type Slot=PosCatalog['schedules'][number];
+  const active=(s:Slot)=>Number(s.startsAt<=now&&now<s.endsAt);
+  return (a:Slot,b:Slot)=>active(b)-active(a)||Math.abs(a.startsAt-now)-Math.abs(b.startsAt-now)||a.startsAt-b.startsAt||a.id.localeCompare(b.id);
+}
 export async function catalog(db:D1Database,includeSchedules=true):Promise<ServiceCatalog>{
   const [menu,results]=await Promise.all([managedMenu(db),db.batch([
     db.prepare("SELECT id,nickname,position,version,rp_levels_json,offerings_json FROM staff_profiles WHERE employment_status='ACTIVE' ORDER BY sort_order,id"),
@@ -23,6 +28,8 @@ export async function catalog(db:D1Database,includeSchedules=true):Promise<Servi
   const services=results[1]!.results as (PersonalService&{staffId:string;version:number})[];
   const staff=(results[0]!.results as {id:string;nickname:string;position:string;version:number;rp_levels_json:string;offerings_json:string}[]).map(r=>({id:r.id,nickname:r.nickname,position:r.position,version:r.version,rpLevels:JSON.parse(r.rp_levels_json) as string[],offerings:JSON.parse(r.offerings_json) as ExtraService[],personalServices:services.filter(s=>s.staffId===r.id).map(({id,name,price,unitLabel,version})=>({id,name,price,unitLabel,version}))}));
   const serviceCategoryId=menu.categories.find(c=>c.id==='00000000-0000-4000-8000-000000000001')?.id??menu.items.find(i=>i.serviceCode?.startsWith('RP_'))?.categoryId??menu.items.find(i=>i.isAppointment)?.categoryId??null;
+  orderSchedules.sort(schedulePriority(now));
+  schedules.sort(schedulePriority(now));
   return {...menu,serviceCategoryId,serviceVersions:services.map(({id,version})=>({id,version})),orderSchedules,staff,schedules,currentScheduleId:schedules.find(s=>s.startsAt<=now&&now<s.endsAt)?.id??null};
 }
 export async function customers(db:D1Database,search:string){return (await db.prepare(`SELECT ${customerColumns} FROM customers WHERE instr(character_name,?)>0 ORDER BY character_name,server LIMIT 50`).bind(search).all<Customer>()).results.map(customerDto);}
@@ -93,7 +100,12 @@ export async function saveCart(db:D1Database,actor:Actor,id:string,key:string,ve
     guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN staff_profiles p ON p.id=e.value WHERE p.id IS NULL OR p.employment_status<>'ACTIVE')`,[JSON.stringify(lines.filter(l=>l.staffId&&!order.lines.some(old=>lineKey(old)===lineKey(l))).map(l=>l.staffId))]),
     db.prepare('UPDATE orders SET cart_json=?,note=?,total=?,minimum_charge=?,charge_kind=\'SEAT\',version=version+1,updated_at=? WHERE id=?').bind(JSON.stringify(lines),note,amount,charge,Date.now(),id),event(db,actor,id,'CART_UPDATED',{lines,note,minimumCharge:charge,chargeKind:'SEAT',...(order.chargeKind==='MINIMUM'?{previous:{chargeKind:order.chargeKind,minimumCharge:order.minimumCharge}}:{})},requestId)]);
 }
-export async function needOrder(db:D1Database,id:string){const o=await readOrder(db,id);if(!o)throw new ApiError('NOT_FOUND');return o;}
+export async function needOrder(db:D1Database,id:string){const o=await readOrder(db,id);if(!o)throw new ApiError('NOT_FOUND');
+  if(o.status==='COMPLETED'||o.status==='VOIDED'){
+    o.voidRequests=(await db.prepare(requestRows+` WHERE r.order_id=? AND r.action='VOID_REQUEST' ORDER BY r.occurred_at DESC,r.id`)
+      .bind(id).all<import('../../../shared/pos').VoidRequest>()).results;
+  }
+  return o;}
 async function checkWithCatalog(db:D1Database,id:string){
  const order=await needOrder(db,id),c=await catalog(db,false),changes:CheckoutCheck['changes']=[],updatedLines:OrderLine[]=[];
  for(const line of order.lines){const latest=currentLine(c,line);
@@ -105,8 +117,44 @@ async function checkWithCatalog(db:D1Database,id:string){
  const check:CheckoutCheck={order,changes,updatedLines,updatedTotal:totalWithCharge(updatedLines,order.minimumCharge??0),token};return {check,c};
 }
 export async function checkoutCheck(db:D1Database,id:string):Promise<CheckoutCheck>{return (await checkWithCatalog(db,id)).check;}
-export async function finalize(db:D1Database,actor:Actor,id:string,key:string,version:number,action:'sync'|'complete'|'cancel'|'void',expectedTotal:number|null,token:string|null,reason:string,requestId:string){
-  const payload=JSON.stringify({id,version,action,expectedTotal,token,reason});if(await replay(db,actor,key,payload))return;
+// Immutable event pairs. The request event ID is also the operation ID.
+const requestRows=`SELECT r.id,r.occurred_at AS requestedAt,json_extract(r.detail_json,'$.detail.reason') AS reason,
+  v.occurred_at AS reviewedAt,json_extract(v.detail_json,'$.detail.decision') AS decision,
+  json_extract(v.detail_json,'$.detail.reason') AS reviewReason
+  FROM order_events r LEFT JOIN order_events v ON v.order_id=r.order_id AND v.action='VOID_REVIEW'
+  AND json_extract(v.detail_json,'$.detail.application')=r.id`;
+const pendingSql=`SELECT 1 FROM order_events r WHERE r.order_id=? AND r.action='VOID_REQUEST'
+  AND NOT EXISTS(SELECT 1 FROM order_events v WHERE v.order_id=r.order_id AND v.action='VOID_REVIEW'
+    AND json_extract(v.detail_json,'$.detail.application')=r.id)`;
+
+export async function pendingVoids(db:D1Database){
+  return (await db.prepare(`SELECT o.id,o.version,o.total,o.schedule_id AS scheduleId,
+    json_extract(o.schedule_json,'$.businessDate') AS businessDate,
+    json_extract(o.customer_json,'$.characterName') AS customer,r.occurred_at AS requestedAt,
+    u.username AS applicant,json_extract(r.detail_json,'$.detail.reason') AS reason
+    FROM order_events r JOIN orders o ON o.id=r.order_id JOIN users u ON u.id=r.actor_id
+    WHERE r.action='VOID_REQUEST' AND o.status='COMPLETED' AND NOT EXISTS(
+      SELECT 1 FROM order_events v WHERE v.order_id=r.order_id AND v.action='VOID_REVIEW'
+      AND json_extract(v.detail_json,'$.detail.application')=r.id)
+    ORDER BY r.occurred_at,r.id`).all()).results;
+}
+
+type Review={application:string;decision:'APPROVED'|'REJECTED';reason:string};
+export async function requestVoid(db:D1Database,actor:Actor,id:string,key:string,version:number,reason:string,requestId:string){
+  if(actor.roles.includes('ADMIN')||!actor.roles.includes('POS_OPERATOR'))throw new ApiError('FORBIDDEN');
+  const now=Date.now();
+  await commit(db,actor,key,JSON.stringify({id,version,reason,action:'requestVoid'}),id,[
+    guard(db,"NOT EXISTS(SELECT 1 FROM user_roles WHERE user_id=? AND role_code='ADMIN')",[actor.id]),
+    orderGuard(db,id,version,'COMPLETED'),
+    guard(db,'NOT EXISTS('+pendingSql+')',[id]),
+    db.prepare("INSERT INTO order_events VALUES(?,?,?,'VOID_REQUEST',?,?)").bind(key,id,actor.id,JSON.stringify({requestId,detail:{reason}}),now),
+    db.prepare('UPDATE orders SET version=version+1 WHERE id=?').bind(id),
+    audit(db,actor.id,'ORDER_VOID_REQUEST',id,now,requestId),
+  ]);
+}
+
+export async function finalize(db:D1Database,actor:Actor,id:string,key:string,version:number,action:'sync'|'complete'|'cancel'|'void',expectedTotal:number|null,token:string|null,reason:string,requestId:string,review?:Review){
+  const payload=JSON.stringify({id,version,action,expectedTotal,token,reason,review});if(await replay(db,actor,key,payload))return;
   const order=await needOrder(db,id),now=Date.now(),statements=[orderGuard(db,id,version,action==='void'?'COMPLETED':'OPEN')];
   if(action==='sync'||action==='complete'){
     const {check:c,c:catalogue}=await checkWithCatalog(db,id);
@@ -123,7 +171,17 @@ export async function finalize(db:D1Database,actor:Actor,id:string,key:string,ve
 
     }
   }else if(action==='cancel')statements.push(db.prepare("UPDATE orders SET status='CANCELLED',cancelled_by=?,cancelled_at=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,now,id));
-  else {statements.push(...await voidAdjustments(db,id,order.scheduleId));statements.push(db.prepare("UPDATE orders SET status='VOIDED',voided_by=?,voided_at=?,void_reason=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,reason,now,id));}
+  else {
+    if(review){
+      statements.push(guard(db,`EXISTS(${pendingSql} AND r.id=? AND json_extract(r.detail_json,'$.detail.reason')=?)`,[id,review.application,reason]),
+        event(db,actor,id,'VOID_REVIEW',review,requestId));
+      if(review.decision==='REJECTED'){
+        statements.push(db.prepare('UPDATE orders SET version=version+1 WHERE id=?').bind(id),
+          audit(db,actor.id,'ORDER_VOID_REJECT',id,now,requestId));
+        return commit(db,actor,key,payload,id,statements,true);
+      }
+    }else statements.push(guard(db,'NOT EXISTS('+pendingSql+')',[id]));
+    statements.push(...await voidAdjustments(db,id,order.scheduleId));statements.push(db.prepare("UPDATE orders SET status='VOIDED',voided_by=?,voided_at=?,void_reason=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,reason,now,id));}
   if(action==='complete'||action==='void')statements.push(db.prepare('UPDATE ranking_state SET revision=revision+1 WHERE id=1'));
   statements.push(event(db,actor,id,action.toUpperCase(),{reason,previous:order},requestId),audit(db,actor.id,'ORDER_'+action.toUpperCase(),id,now,requestId));
   await commit(db,actor,key,payload,id,statements,action==='void');

@@ -122,7 +122,39 @@ function StaffRankingBoard(){
 function Rankings() {
  const [kind,setKind]=useState<'guest'|'staff'>('guest');
  const ready = useContext(PublicPageReadyContext);
- return <div className="container ranking-content ranking-night" data-ready={ready}><div className="ranking-intro"><h1>排行榜</h1><p className="ranking-inscription">月下留名</p><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div><div className="ranking-tabs" role="group" aria-label="選擇排行榜"><button aria-pressed={kind==='guest'} onClick={()=>setKind('guest')}>客人消費榜</button><button aria-pressed={kind==='staff'} onClick={()=>setKind('staff')}>店員熱門榜</button></div><section aria-labelledby="ranking-title"><h2 id="ranking-title">{kind==='guest'?'客人消費榜':'店員熱門榜'}</h2>{kind==='guest'?<GuestRanking/>:<StaffRankingBoard/>}</section></div>;
+ const [tabsShown,setTabsShown] = useState(false);
+ const [entered,setEntered] = useState(false);
+ const selectedTab = useRef<HTMLButtonElement | null>(null);
+ useEffect(()=>{
+   if(!ready) return;
+   setEntered(true);
+   // The shared loading cover returns focus to main after a slow switch.
+   const tab = selectedTab.current;
+   selectedTab.current=null;
+   if(!tab) return;
+   const frame=requestAnimationFrame(()=>{
+     if(document.activeElement===tab.closest("main")) tab.focus({preventScroll:true});
+   });
+   return ()=>cancelAnimationFrame(frame);
+ },[ready]);
+ function selectBoard(button:HTMLButtonElement, next:typeof kind) {
+   if(kind===next) return;
+   selectedTab.current=button;
+   setKind(next);
+ }
+ return <div className="container ranking-content ranking-night" data-ready={entered || ready} data-tabs-shown={tabsShown && ready}>
+   <div className="ranking-intro"><h1>排行榜</h1><p className="ranking-inscription">月下留名</p><p>謝謝每一份相伴，讓朧月館的燈火更加溫暖。</p></div>
+   <div className="ranking-tabs" onFocus={()=>setTabsShown(true)} onAnimationEnd={event=>{
+     if(event.animationName==='rank-tabs-in') setTabsShown(true);
+   }} role="group" aria-label="選擇排行榜">
+     <button aria-pressed={kind==='guest'} onClick={event=>selectBoard(event.currentTarget,'guest')}>客人消費榜</button>
+     <button aria-pressed={kind==='staff'} onClick={event=>selectBoard(event.currentTarget,'staff')}>店員熱門榜</button>
+   </div>
+   <section aria-labelledby="ranking-title">
+     <h2 id="ranking-title">{kind==='guest'?'客人消費榜':'店員熱門榜'}</h2>
+     {kind==='guest'?<GuestRanking/>:<StaffRankingBoard/>}
+   </section>
+ </div>;
 }
 
 
