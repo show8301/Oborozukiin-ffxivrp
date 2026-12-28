@@ -1,6 +1,6 @@
 .design-site{
   --night:#242b39;
-  --font-public-body:"The Peak","Iansui","Noto Serif TC",serif;
+  --font-public-body:"The Peak Font Plus","Iansui","Noto Serif TC",serif;
   --font-public-heading:var(--font-public-body);
   --text-public-body:1.25rem;
   --text-public-detail:1.125rem;

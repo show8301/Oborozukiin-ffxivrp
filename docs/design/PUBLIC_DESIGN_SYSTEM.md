@@ -1,5 +1,11 @@
 # 朧月館公開網站 Design System｜月庭迎客
 
+## 公開頁字型｜隨峰體 Plus 1.002
+
+dev `6925031` 已通過 Staging 人工驗收，使用者已授權合入 main 觸發 Production 自動部署。正式部署結果與驗收待確認。
+
+公開頁與讀取畫面使用隨峰體 Plus 1.002，沿用芫荽、Noto Serif TC、serif 備援順序與原字級。32 個 WOFF2 分包涵蓋全部 16,739 個字元，依 CSS unicode-range 按需下載，更新文案或店員資料無須重分包。詳見[字型來源與授權](../../public/fonts/README.md)。
+
 ## 店員介紹｜橫掛繪馬（STF-01～03）
 
 dev `ee4ca46` 已通過 Staging 人工驗收，獲授權合入 main 觸發 Production 自動部署。正式站部署結果與驗收待確認。
