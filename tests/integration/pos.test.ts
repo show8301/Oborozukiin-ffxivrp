@@ -154,3 +154,56 @@ it('legacy 30000 stays distinct until explicit conversion, even if amount stays 
   expect((await complete(id)).status).toBe(204);
  }
 });
+
+it('void review is exclusive, preserves completed orders until approval and rolls back failed writes',async()=>{
+ const id=await open();await cart(id,[line()]);await complete(id);
+ const path='/api/pos/orders/'+id+'/void-requests';
+ const submit=(body:object,cookie=pos)=>request(path,'POST',body,cookie);
+ const body={operationId:op(),version:(await order(id)).version,reason:'錯單'};
+ expect((await submit(body,admin)).status).toBe(403);
+ expect((await submit({...body,reason:'  '})).status).toBe(400);
+ expect((await submit(body)).status).toBe(204);
+ expect((await submit(body)).status).toBe(204);
+ const pending=await order(id);
+ expect(pending.status).toBe('COMPLETED');
+ expect(pending.voidRequests).toHaveLength(1);
+ expect((await submit({...body,version:pending.version,operationId:op()})).status).toBe(409);
+ const queue='/api/admin/orders/void-requests';
+ expect((await request(queue,'GET',undefined,pos)).status).toBe(403);
+ expect(await data<{id:string}[]>(queue,admin)).toMatchObject([{id}]);
+ const direct=(version:number)=>request('/api/admin/orders/'+id+'/void','POST',{operationId:op(),version,reason:'繞過'},admin);
+ expect((await direct(pending.version)).status).toBe(409);
+ const review=(application:string,version:number,decision='APPROVED',cookie=admin,key=op())=>request(queue+'/'+application+'/review','POST',{operationId:key,version,decision,reason:decision==='REJECTED'?'有效訂單':''},cookie);
+ expect((await review(body.operationId,pending.version,'APPROVED',pos)).status).toBe(403);
+ expect((await review(body.operationId,pending.version,'REJECTED')).status).toBe(204);
+ const rejected=await order(id);
+ expect(rejected.voidRequests?.[0]?.reviewReason).toBe('有效訂單');
+ const again={...body,version:rejected.version,operationId:op()};
+ expect((await submit(again)).status).toBe(204);
+ const v=(await order(id)).version;
+ expect((await review(body.operationId,v)).status).toBe(409);
+ await env.DB.exec("CREATE TRIGGER synthetic_pos_audit BEFORE INSERT ON order_events WHEN NEW.action='VOID' BEGIN SELECT RAISE(ABORT,'SYNTHETIC_FAIL'); END");
+ expect((await review(again.operationId,v)).status).toBe(500);
+ await env.DB.exec('DROP TRIGGER synthetic_pos_audit');
+ expect((await order(id)).version).toBe(v);
+ expect(await data<object[]>(queue,admin)).toHaveLength(1);
+ const keys=[op(),op()];
+ const results=await Promise.all(keys.map(k=>review(again.operationId,v,'APPROVED',admin,k)));
+ expect(results.map(r=>r.status).sort()).toEqual([204,409]);
+ expect((await review(again.operationId,v,'APPROVED',admin,keys[results.findIndex(r=>r.status===204)])).status).toBe(204);
+ expect(await order(id)).toMatchObject({status:'VOIDED',voidReason:'錯單'});
+ expect(await data<object[]>(queue,admin)).toHaveLength(0);
+ const race=await open();await cart(race,[line()]);await complete(race);
+ const version=(await order(race)).version;
+ const attempts=await Promise.all(['/api/admin/orders/'+race+'/void','/api/pos/orders/'+race+'/void-requests'].map((url,i)=>request(url,'POST',{operationId:op(),version,reason:'競爭'},i?pos:admin)));
+ expect(attempts.map(r=>r.status).sort()).toEqual([204,409]);
+});
+
+it('POS active first, then distance, past first and stable id on both sets',async()=>{
+ const {schedulePriority}=await import('../../src/server/modules/pos/service');
+ const slot=(id:string,startsAt:number,endsAt=startsAt+1)=>({id,startsAt,endsAt,businessDate:'2026-12-01'});
+ const mixed=[slot('z',101),slot('past',99),slot('active',50,101),slot('a',101),slot('older',96)];
+ expect(mixed.sort(schedulePriority(100)).map(s=>s.id)).toEqual(['active','past','a','z','older']);
+ const catalog=await data<PosCatalog>('/api/pos/catalog');
+ for(const list of [catalog.schedules,catalog.orderSchedules])expect(list[0]?.id).toBe(scheduleId);
+});

@@ -1,5 +1,9 @@
 # D1 資料庫設計草案（非 migration）
 
+## POS 作廢審核（沿用 0014）
+
+沿用 order_events 的 actor_id、occurred_at 及 detail_json.detail。VOID_REQUEST 的事件 ID 為申請 operationId，VOID_REVIEW 以 application 關聯原事件，保留 decision 及駁回 reason。尚無對應審核事件者為待審。申請與駁回只增加訂單版本並記錄事件、收據與稽核。寫入同一 D1 batch 核對資格、版本、成交及待審狀態，核准併入 VOID 交易。沿用訂單事件索引；跨場次清單由 ADMIN 手動載入，需篩查歷史事件，沒有輪詢。
+
 ## 0014 席料（僅本機）
 
 `0014_seat_fee.sql` 只新增 orders.charge_kind。既有列預設 MINIMUM，不依金額猜測；新開單明寫 SEAT，CHECK 限制此類 minimum_charge 只能 0 或 30000。舊 OPEN 第一次明確選擇後，以同一筆版本保護更新種類、金額及總額，事件保存前額。成交、作廢與既有薪資快照不回填。新快照包含種類及原欄位金額。公共盈利加一次，客榜用 total，指名來源不含席料。

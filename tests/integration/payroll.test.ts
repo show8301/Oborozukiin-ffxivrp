@@ -92,7 +92,19 @@ it('seat fee is public only and void reverses both shares using the settled snap
  const {rankings}=await import('../../src/server/modules/pos/records');
  expect((await rankings(env.DB)).entries.find(e=>e.characterName.endsWith(id))?.amount).toBe(130000);
  expect(await env.DB.prepare('SELECT amount FROM appointment_sources WHERE order_id=? AND staff_id=?').bind(id,c).first('amount')).toBe(100000);
- await settle(s);await voidOrder(id);
+ await settle(s);
+ const path='/api/pos/orders/'+id;
+ const application=uuid(),key=uuid();
+ const original=await data<Order>(path,pos);
+ expect((await post(path+'/void-requests',{operationId:application,version:original.version,reason:'測試沖銷'},pos)).status).toBe(204);
+ expect((await rankings(env.DB)).entries.find(e=>e.characterName.endsWith(id))?.amount).toBe(130000);
+ expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM payroll_debts WHERE order_id=?').bind(id).first('n')).toBe(0);
+ const version=(await data<Order>(path,pos)).version;
+ const approve=()=>post('/api/admin/orders/void-requests/'+application+'/review',{operationId:key,version,decision:'APPROVED'},admin);
+ expect((await approve()).status).toBe(204);
+ expect((await approve()).status).toBe(204);
+ expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM payroll_debts WHERE order_id=?').bind(id).first('n')).toBe(1);
+
  expect((await rankings(env.DB)).entries.some(e=>e.characterName.endsWith(id))).toBe(false);
  expect(await env.DB.prepare('SELECT amount FROM payroll_debts WHERE order_id=?').bind(id).first('amount')).toBe(91000);
 });

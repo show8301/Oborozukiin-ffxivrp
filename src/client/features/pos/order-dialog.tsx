@@ -18,6 +18,8 @@ export function PosOrderDialog({initial,catalog,initialSchedule,close,changed}:{
  const needsChoice=legacyOpen&&conversion===undefined;
  const chargeKind=legacyOpen&&!needsChoice?'SEAT':order?.chargeKind??'SEAT';
  const feeInput=chargeKind==='SEAT'?{seatFee:minimumCharge>0}:{};
+ const admin=session?.roles.includes('ADMIN');
+ const application=order?.voidRequests?.find(r=>!r.decision);
  const signature=JSON.stringify({name,server,schedule,lines,note,minimumCharge,conversion}),[baseline,setBaseline]=useState(signature),pending=useRef<{signature:string;key:string}|undefined>(undefined),lock=useRef(false);
  const dirty=signature!==baseline,editable=!order||order.status==='OPEN';
  const serviceCategory=catalog.serviceCategoryId??catalog.categories.find(c=>catalog.items.some(i=>i.categoryId===c.id&&i.isAppointment&&i.serviceCode?.startsWith('RP_')))?.id??catalog.categories.find(c=>catalog.items.some(i=>i.categoryId===c.id&&i.isAppointment))?.id;
@@ -76,7 +78,26 @@ export function PosOrderDialog({initial,catalog,initialSchedule,close,changed}:{
  {editable&&<div className="pos-save-actions"><button disabled={busy||needsChoice||!name.trim()||!schedule} onClick={()=>void run(async()=>{await save();})}>儲存訂單</button><button className="portal-primary" disabled={busy||needsChoice||!name.trim()||!schedule} onClick={()=>void run(async()=>{const saved=await save();const latest=await api<CheckoutCheck>('/pos/orders/'+saved.id+'/check');adopt(latest.order);if(latest.order.status==='OPEN')setCheck(latest);else setError('訂單狀態已變更，請查看最新明細。');})}>前往結帳</button></div>}
  </section></div>
  <footer className="pos-order-actions"><button disabled={busy} onClick={()=>void run(async()=>{await navigator.clipboard.writeText(checkoutText(display));setStatus('已複製明細'+(dirty?'（未儲存草稿）':''));})}>複製遊戲用明細</button>{order?.status==='OPEN'&&<button disabled={busy} onClick={()=>{if(window.confirm('確定取消這張未結單？未儲存草稿將放棄，保留已儲存紀錄。'))void run(async()=>{await api('/pos/orders/'+id+'/cancel',jsonRequest('POST',{operationId:crypto.randomUUID(),version:order.version}));const latest=await api<Order>('/pos/orders/'+id);adopt(latest);changed(latest);setStatus('訂單已取消');});}}>取消未結單</button>}
- {order?.status==='COMPLETED'&&session?.roles.includes('ADMIN')&&<form className="pos-row" onSubmit={e=>{e.preventDefault();if(window.confirm('確定整筆作廢？此操作保留原明細，不可復原。'))void run(async()=>{await api('/admin/orders/'+id+'/void',jsonRequest('POST',{operationId:crypto.randomUUID(),version:order.version,reason}));const latest=await api<Order>('/pos/orders/'+id);adopt(latest);changed(latest);setStatus('已作廢');});}}><label>作廢原因<input value={reason} onChange={e=>setReason(e.target.value)} required maxLength={2000}/></label><button disabled={busy||!reason.trim()}>整筆作廢</button></form>}
+ {order?.voidRequests?.map(r=><p key={r.id} className="pos-order-meta">
+   {new Date(r.requestedAt).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})} · 作廢申請{r.decision==='APPROVED'?'已核准':r.decision==='REJECTED'?'已駁回':'待審'}｜{r.reason}
+   {r.reviewReason&&<strong> · 駁回原因：{r.reviewReason}</strong>}
+ </p>)}
+ {order?.status==='COMPLETED'&&(!application||admin)&&<form className="pos-row" onSubmit={e=>{
+   e.preventDefault();
+   const approve=application&&new FormData(e.currentTarget,(e.nativeEvent as SubmitEvent).submitter).get('review')==='approve';
+   const label=application?(approve?'核准並整筆作廢':'駁回申請'):admin?'整筆作廢':'申請作廢';
+   if(!window.confirm('確定'+label+'？'))return;
+   void run(async()=>{
+     const path=application?'/admin/orders/void-requests/'+application.id+'/review':admin?'/admin/orders/'+id+'/void':'/pos/orders/'+id+'/void-requests';
+     await api(path,jsonRequest('POST',{operationId:crypto.randomUUID(),version:order.version,reason,...(application?{decision:approve?'APPROVED':'REJECTED'}:{})}));
+     const latest=await api<Order>('/pos/orders/'+id);
+     adopt(latest);changed(latest);setReason('');setStatus('已'+label);
+   });
+ }}>
+   {application&&<button type="submit" disabled={busy} name="review" value="approve" formNoValidate>核准並整筆作廢</button>}
+   <label>{application?'駁回原因':'作廢原因'}<input value={reason} onChange={e=>setReason(e.target.value)} required maxLength={2000}/></label>
+   <button disabled={busy||!reason.trim()}>{application?'駁回申請':admin?'整筆作廢':'申請作廢'}</button>
+ </form>}
  </footer><details><summary>檢視可複製文字</summary><label htmlFor={copyId}>遊戲用結帳明細（可選取複製）</label><textarea id={copyId} readOnly value={checkoutText(display)} rows={6}/></details>
  </>}
  </MenuDialog>;

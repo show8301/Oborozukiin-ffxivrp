@@ -5,7 +5,7 @@ import { requireSession } from '../auth/session';
 import { booleanField,choice,idField,integer,jsonObject,textField } from '../../http/validation';
 import type { LineInput } from '../../../shared/pos';
 import { SERVERS } from '../../../shared/pos';
-import { catalog,checkoutCheck,createCustomer,createOrder,customers,finalize,needOrder,openOrders,saveCart,createDraft,listOrders } from './service';
+import { requestVoid,catalog,checkoutCheck,createCustomer,createOrder,customers,finalize,needOrder,openOrders,saveCart,createDraft,listOrders } from './service';
 export const posRoutes=new Hono<AppEnv>();
 posRoutes.use('*',requireLocalPhaseTwo,requireSession(),async(c,next)=>{if(!c.get('actor').roles.some(r=>r==='ADMIN'||r==='POS_OPERATOR'))throw new ApiError('FORBIDDEN');await next();});
 posRoutes.get('/catalog',async c=>{const {serviceVersions,...data}=await catalog(c.env.DB);void serviceVersions;return c.json({data});});
@@ -20,6 +20,13 @@ posRoutes.get('/orders/:id',async c=>c.json({data:await needOrder(c.env.DB,idFie
 posRoutes.put('/orders/:id/cart',sameOrigin,async c=>{
  const b=await jsonObject(c.req.raw,['operationId','version','lines','note','minimumCharge','seatFee']);const lines=parseLines(b.lines);
  await saveCart(c.env.DB,c.get('actor'),idField(c.req.param('id')),idField(b.operationId),integer(b.version,'version',1),lines,textField(b.note,'note',0,2000),c.get('requestId'),b.minimumCharge===undefined?undefined:integer(b.minimumCharge,'minimumCharge'),b.seatFee===undefined?undefined:Boolean(booleanField(b.seatFee,'seatFee')));return c.body(null,204);
+});
+posRoutes.post('/orders/:id/void-requests',sameOrigin,async c=>{
+  const b=await jsonObject(c.req.raw,['operationId','version','reason']);
+  const reason=textField(b.reason,'reason',1,2000).trim();
+  if(!reason)throw new ApiError('VALIDATION_FAILED','reason');
+  await requestVoid(c.env.DB,c.get('actor'),idField(c.req.param('id')),idField(b.operationId),integer(b.version,'version',1),reason,c.get('requestId'));
+  return c.body(null,204);
 });
 posRoutes.get('/orders/:id/check',async c=>c.json({data:await checkoutCheck(c.env.DB,idField(c.req.param('id')))}));
 for(const action of ['sync','complete','cancel'] as const)posRoutes.post('/orders/:id/'+action,sameOrigin,async c=>{

@@ -1,5 +1,17 @@
 # API 與權限草案
 
+## POS 場次與作廢審核
+
+- GET /api/pos/catalog 的 schedules、orderSchedules 各自按 POS-07a 排序。GET /api/pos/orders/:id 對成交及作廢單附 voidRequests（申請 id、reason、requestedAt、decision、reviewReason、reviewedAt），decision 為 null 表待審。
+- POST /api/pos/orders/:id/void-requests 傳 operationId、version、reason。GET /api/admin/orders/void-requests 回傳待審訂單摘要（id 為訂單 ID）。開啟明細後用申請 ID 呼叫 POST /api/admin/orders/void-requests/:id/review，傳 operationId、訂單 version、decision（APPROVED／REJECTED），駁回須另傳 reason。原因去空白後必填，輸入最多 2000 字元。
+- 寫入成功 204，版號或待審狀態衝突 409，重讀後再決定。ADMIN 直接作廢遇待審必須改走審核。兼任 ADMIN 走管理流程。
+
+| 路徑 | 權限 | 說明 |
+|---|---|---|
+| POST /pos/orders/:id/void-requests | POS_OPERATOR 且無 ADMIN | 已結帳整單申請，原因必填，訂單查詢提供申請結果 |
+| GET /admin/orders/void-requests | A | 跨場次待審清單 |
+| POST /admin/orders/void-requests/:id/review | A | 核准或駁回，駁回原因必填 |
+
 ## POS 席料（本機，PAY-10）
 
 - `POST /api/pos/drafts` 及 `PUT /api/pos/orders/:id/cart` 可傳 `seatFee: boolean`。新單省略為 false，新版編修省略沿用。後端只計 0／30,000 Gil；不跨單查重。原 `POST /api/pos/orders` 建立未勾新單。

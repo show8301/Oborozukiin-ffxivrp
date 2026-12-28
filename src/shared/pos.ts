@@ -12,7 +12,11 @@ export function chargeLabel(kind?:ChargeKind){return kind==='SEAT'?'席料':'補
 export function canCheckout(order:Order){
   return order.lines.length>0 || (order.chargeKind==='SEAT' && order.minimumCharge===SEAT_FEE);
 }
-export type Order = {id:string;customerId:string;customer:Pick<Customer,'characterName'|'server'>;scheduleId:string;schedule:{businessDate:string;startsAt:number;endsAt:number};status:OrderStatus;lines:OrderLine[];note:string;total:number;chargeKind?:ChargeKind;minimumCharge?:number;version:number;createdAt:number;completedAt:number|null;createdBy:string;completedBy:string|null;voidReason:string|null};
+export type VoidRequest = {
+  id:string; reason:string; requestedAt:number;
+  decision:'APPROVED'|'REJECTED'|null; reviewReason:string|null; reviewedAt:number|null;
+};
+export type Order = {voidRequests?:VoidRequest[];id:string;customerId:string;customer:Pick<Customer,'characterName'|'server'>;scheduleId:string;schedule:{businessDate:string;startsAt:number;endsAt:number};status:OrderStatus;lines:OrderLine[];note:string;total:number;chargeKind?:ChargeKind;minimumCharge?:number;version:number;createdAt:number;completedAt:number|null;createdBy:string;completedBy:string|null;voidReason:string|null};
 export type PosCatalog = ManagedMenu & {serviceCategoryId?:string|null;staff:{id:string;nickname:string;position:string;version?:number;rpLevels?:string[];offerings?:ExtraService[];personalServices?:(PersonalService&{version?:number})[]}[];schedules:{id:string;businessDate:string;startsAt:number;endsAt:number}[];orderSchedules:{id:string;businessDate:string;startsAt:number;endsAt:number}[];currentScheduleId:string|null};
 export type CheckoutCheck = {order:Order;changes:{menuItemId:string|null;personalServiceId?:string|null;name:string;oldPrice:number;newPrice:number|null;reason:string}[];token:string;updatedLines:OrderLine[];updatedTotal:number};
 export function lineKey(line:LineInput){return (line.personalServiceId?'PERSONAL:'+line.personalServiceId:'MENU:'+line.menuItemId)+':'+(line.staffId??'');}
