@@ -56,3 +56,31 @@ it('closing versus POS opening commits one compatible result; explicit payroll a
  expect((await request('/api/payroll/schedules/'+id+'/attendance','PUT',{operationId:crypto.randomUUID(),token:p.token,staffIds:[staffId]},admin)).status).toBe(204);
  expect((await change('2030-01-09',2,{open:false})).status).toBe(409);
 });
+
+it('public duty uses Taiwan today, public active YES only and fresh replies',async()=>{
+ const {dutyRoster}=await import('../../src/server/modules/schedules/calendar');
+ const read=()=>dutyRoster(env.DB,'2030-01-18');
+ const update=(sql:string)=>env.DB.prepare('UPDATE staff_profiles SET '+sql).run();
+ const closed=()=>dutyRoster(env.DB,'2030-01-17');
+ expect(await read()).toEqual({date:'2030-01-18',isToday:true,people:[]});
+ await update('is_public=1');
+ expect((await closed()).people).toHaveLength(2);
+ expect((await change('2030-01-18',0,{willing:true},staff)).status).toBe(204);
+ expect((await read()).people).toHaveLength(1);
+ expect((await closed()).people).toHaveLength(2);
+ expect((await change('2030-01-18',2,{willing:true,staffId})).status).toBe(204);
+ const roster=await read();
+ expect(roster.people).toHaveLength(2);
+ expect(Object.keys(roster.people[0]!).sort()).toEqual(['avatarId','characterName','id','keywords','nickname']);
+ expect((await change('2030-01-18',3,{willing:false},staff)).status).toBe(204);
+ expect((await read()).people.map(p=>p.id)).toEqual([staffId]);
+ await update("employment_status='DEPARTED' WHERE position='SERVER'");
+ await update("is_public=0 WHERE position='DEPUTY'");
+ expect(await read()).toEqual({date:'2030-01-18',isToday:true,people:[]});
+ expect(await closed()).toEqual({date:null,isToday:false,people:[]});
+ await update("employment_status='ACTIVE',is_public=1");
+ expect((await change('2030-01-18',4,{open:false})).status).toBe(204);
+ expect(await read()).toEqual({date:null,isToday:false,people:roster.people});
+ expect((await change('2030-01-17',0,{open:true})).status).toBe(204);
+ expect(await closed()).toEqual({date:'2030-01-17',isToday:true,people:[]});
+});

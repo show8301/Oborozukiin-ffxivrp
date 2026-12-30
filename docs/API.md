@@ -85,6 +85,7 @@ T08 最新已核准 Canvas 產出 WebP，三用途長邊 ≤4096 px，品質 95�
 | GET /public/staff/:id | P | 公開個人資料 |
 | GET /public/menu | P | 公開分類與商品 |
 | GET /public/rankings | P | 本月消費榜，快取 300s |
+| GET /public/duty | P | 首頁值班，no-store。僅依 Asia/Taipei 今日月曆（含預設及人工例外）。營業時 isToday=true、date=今日 YYYY-MM-DD，people 僅列今日已確認場次願意出勤的在職公開店員，依 ID 去重，零人仍為營業。店休時 isToday=false、date=null，people 為全部在職公開店員，供前端隨機展示。兩者都可能為空，依 isToday 分流。每人限 id、nickname、characterName、avatarId、keywords。 |
 | GET /public/next-business-date | P | 最近未開始的已確認日期（邊界 P） |
 | GET /media/:id | P/U | 使用公開可引用的媒體 ID 查 D1，依目前公開狀態及資源權限返回圖片 |
 | GET/PATCH /staff-portal/profile | S | 本人可編輯欄位 |

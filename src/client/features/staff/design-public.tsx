@@ -1,3 +1,4 @@
+import type { DutyRoster } from '../../../shared/calendar';
 import { Feedback } from '../../components/ui/feedback';
 import { POSITION_NAMES } from '../../../shared/payroll';
 import { useEffect,useLayoutEffect,useRef,useState,type SyntheticEvent } from 'react';
@@ -20,7 +21,7 @@ function setPhotoOrientation(event: SyntheticEvent<HTMLImageElement>) {
  const image = event.currentTarget;
  image.dataset.orientation = image.naturalWidth > image.naturalHeight ? 'landscape' : 'portrait';
 }
-function Photo({profile,className,hidden=false,eager=false,unavailable=false}:{profile:Profile;className?:string;hidden?:boolean;eager?:boolean;unavailable?:boolean}) {
+function Photo({profile,className,hidden=false,eager=false,unavailable=false}:{profile:Pick<Profile,"id"|"nickname"|"avatarId">;className?:string;hidden?:boolean;eager?:boolean;unavailable?:boolean}) {
  const [failed,setFailed]=useState(false);
  const imageRef=useRef<HTMLImageElement>(null);
  useLayoutEffect(()=>{
@@ -192,9 +193,138 @@ export function StaffProfile({person:target}:{person:Profile}){
  {albums.map(profile=><StaffAlbum key={profile.id} profile={profile} hidden={profile.id!==albumPerson.id} leaving={profile.id===albumPerson.id&&profile.id!==target.id} waiting={!switching&&profile.id===albumPerson.id&&profile.id!==target.id}/>)}<p className="sr-only" role="status">{switching?'正在切換店員介紹':`目前顯示${person.nickname}的介紹`}</p></article>);
 }
 export function FeaturedStaff(){
- const {profiles,error,reload}=useRoster();const [random]=useState(Math.random);const person=profiles?.[Math.floor(random*profiles.length)];
- return <section className={'home2-staff'+(!person?.avatarId?' home2-staff-no-photo':'')} data-home-scene="staff" aria-labelledby="featured-staff-title">
-   {person?.avatarId&&<figure className="home2-staff-portrait" data-home-part="staff-image"><Photo key={person.id+person.avatarId} profile={person}/></figure>}
-   <div className="home2-staff-copy"><h2 id="featured-staff-title" data-home-part="staff-title">今晚，與誰相伴</h2><div className="home2-staff-body" data-home-part="staff-body">{error?<Feedback kind="error" title="店員資料暫時無法讀取" compact>{error} <button onClick={reload}>重試</button></Feedback>:!profiles?<Feedback kind="loading" title="載入店員資料中…" />:person?<><h3>{person.nickname}</h3><p className="home2-staff-role">{positions[person.position]} · {person.characterName}</p><p className="home2-staff-intro">{person.introduction||'尚未填寫介紹'}</p></>:<Feedback kind="empty" title="目前沒有公開的店員資料" compact />}<Link className="home2-link home2-staff-link" to="/staff"><span>店員介紹</span><span aria-hidden="true">→</span></Link></div></div>
+ const {key}=useLocation();
+ return <DutyPanel key={key}/>;
+}
+
+function DutyPanel(){
+ const [roster,setRoster]=useState<DutyRoster>();
+ const [selected,select]=useState('');
+ const [displayed,display]=useState('');
+ const switching=useRef(false);
+ const portrait=useRef<HTMLElement>(null);
+ const details=useRef<HTMLDivElement>(null);
+ const [error,setError]=useState('');
+ const [revision,retry]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  function load(){
+   setError('');
+   setRoster(undefined);
+   api<DutyRoster>('/public/duty',{signal:controller.signal,cache:'no-store'}).then(data=>{
+    if(controller.signal.aborted)return;
+    const first=data.people[Math.floor(Math.random()*data.people.length)]?.id??'';
+    switching.current=false;
+    select(first);
+    display(first);
+    setRoster(data);
+   },e=>{if(!controller.signal.aborted)setError(message(e));});
+  }
+  function restore(event:PageTransitionEvent){if(event.persisted)retry(v=>v+1);}
+  load();
+  window.addEventListener('pageshow',restore);
+  return ()=>{controller.abort();window.removeEventListener('pageshow',restore);};
+ },[revision]);
+ // Keep the outgoing profile mounted until both columns have cleared.
+ const person=roster?.people.find(p=>p.id===(displayed||selected));
+ useLayoutEffect(()=>{
+  if(!roster||!switching.current)return;
+  const photo=portrait.current?.firstElementChild;
+  const copy=details.current;
+  if(!photo||!copy||!photo.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   switching.current=false;
+   if(displayed!==selected)display(selected);
+   return;
+  }
+
+  const leaving=displayed!==selected;
+  const animate=(element:Element,x:number)=>{
+   const outside={opacity:0,transform:`translateX(${x}px)`};
+   const inside={opacity:1,transform:'translateX(0)'};
+   return element.animate(leaving?[inside,outside]:[outside,inside],{
+    duration:leaving?280:420,easing:leaving?'ease-in':'ease-out',fill:'both',
+   });
+  };
+  const image=animate(photo,-64);
+  const text=animate(copy,64);
+  if(leaving)image.onfinish=()=>display(selected);
+  else switching.current=false;
+  return ()=>{image.onfinish=null;image.cancel();text.cancel();};
+ },[roster,selected,displayed]);
+ const closed=roster&&!roster.isToday;
+ const rail=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{
+  const active=rail.current?.querySelector('button[aria-pressed="true"]');
+  const list=rail.current;
+  if(!list||!active)return;
+  const item=active.getBoundingClientRect(), bounds=list.getBoundingClientRect();
+  if(item.left<bounds.left+6)list.scrollLeft+=item.left-bounds.left-6;
+  else if(item.right>bounds.right-6)list.scrollLeft+=item.right-bounds.right+6;
+ },[selected]);
+
+ const [edges,setEdges]=useState({start:true,end:true});
+ useLayoutEffect(()=>{
+  const list=rail.current;
+  if(!list)return;
+  const measure=()=>{
+   const start=list.scrollLeft<=1, end=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;
+   setEdges(old=>old.start===start&&old.end===end?old:{start,end});
+  };
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(list);
+  list.addEventListener('scroll',measure);
+  return ()=>{observer.disconnect();list.removeEventListener('scroll',measure);};
+ },[roster]);
+
+ function choose(id:string){
+  if(selected===id)return;
+  switching.current=true;
+  select(id);
+ }
+
+ function pageRail(direction:number){
+  const list=rail.current;
+  if(list)list.scrollBy({left:direction*list.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+
+ return <section className={'home2-staff'+(!person?' home2-staff-empty':'')} data-home-scene="staff" aria-labelledby="featured-staff-title">
+  <div className="duty-heading" data-home-part="staff-title">
+   <h2 id="featured-staff-title">{closed?'店員介紹':'今日值班人員'}</h2>
+   {closed&&<p>今日店休</p>}
+  </div>
+  {person&&roster&&<div className="duty-picker" data-home-part="staff-list">
+   <button type="button" className="duty-arrow" aria-label="向前捲動店員名單" disabled={edges.start} onClick={()=>pageRail(-1)}>‹</button>
+   <div className="duty-rail" ref={rail} role="group" aria-label="選擇店員">
+    <div className="duty-track">
+    {roster.people.map(p=><button key={p.id} type="button" aria-pressed={selected===p.id} onClick={()=>choose(p.id)}>
+     <span className="duty-avatar" aria-hidden="true">
+      {p.avatarId&&<img src={imageUrl(p.avatarId)} loading="lazy" alt="" onError={e=>{e.currentTarget.hidden=true;}}/>}
+     </span>
+     <span className="duty-name">{p.nickname}</span>
+    </button>)}
+    </div>
+   </div>
+   <button type="button" className="duty-arrow" aria-label="向後捲動店員名單" disabled={edges.end} onClick={()=>pageRail(1)}>›</button>
+  </div>}
+  <div className="home2-staff-body">
+   <div data-home-part="staff-body">
+    {error?<Feedback kind="error" title="值班名單暫時無法讀取" compact>{error} <button onClick={()=>retry(v=>v+1)}>重試</button></Feedback>
+     :!roster?<Feedback kind="loading" title="載入值班名單中…" />
+     :person?
+      <div aria-live="polite" className="duty-details">
+       <div ref={details} key={person.id}>
+        <h3>{person.nickname}</h3>
+        {person.characterName&&<p className="home2-staff-role">{person.characterName}</p>}
+        {person.keywords.length>0&&<p><span>個性｜</span>{person.keywords.join('、')}</p>}
+       </div>
+      </div>
+     :<p className="duty-unpublished" role="status">{closed?'目前尚無公開店員':'值班名單尚未公布'}</p>}
+   </div>
+   <Link data-home-part="staff-link" className="home2-link home2-staff-link" to="/staff"><span>店員介紹</span><span aria-hidden="true">→</span></Link>
+  </div>
+  {person?<figure ref={portrait} className="home2-staff-portrait" data-home-part="staff-image">
+   <Photo key={person.id} profile={person}/>
+  </figure>:<div className="duty-window" aria-hidden="true" data-home-part="staff-image"/>}
  </section>;
 }

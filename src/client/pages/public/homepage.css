@@ -72,19 +72,7 @@
 .home2-news-copy{max-width:580px;min-width:0}
 .design-site.home-renewal .home2-news h3{font-size:1.875rem;line-height:1.8;letter-spacing:.07em;margin:0 0 25px;color:inherit;text-wrap:balance}
 .design-site.home-renewal .home2-news p{line-height:2.1;color:#d8cec5;max-width:510px}
-.home2-staff{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:7%;align-items:center;max-width:1380px;margin:auto;padding:90px 5% 130px;min-height:720px}
-.home2-staff-portrait{align-self:center;justify-self:center;width:min(100%,420px)}
-.home2-staff-portrait:has(img[data-orientation=landscape]){width:min(100%,620px)}
-.home2-staff-portrait img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 30%;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 10%,#000 93%,transparent);mask-composite:intersect}
-.home2-staff-portrait img[data-orientation=landscape]{aspect-ratio:16/9;object-position:center}
-.home2-staff-copy{min-width:0}
-.design-site.home-renewal .home2-staff-copy h2{font-size:clamp(1.75rem,2.8vw,2.5rem);letter-spacing:.04em;white-space:nowrap;margin-bottom:34px}
-.design-site.home-renewal .home2-staff-copy h3{font-size:2.375rem;letter-spacing:.15em;margin:0 0 4px;color:inherit;overflow-wrap:anywhere}
-.design-site.home-renewal .home2-staff-role{color:var(--home-muted);font-size:1.1875rem;margin-bottom:24px}
-.design-site.home-renewal .home2-staff-intro{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.1}
-.home2-staff .home2-staff-link{margin:36px 0 0 auto}
-.home2-staff-no-photo{grid-template-columns:1fr;max-width:1000px}
-.home2-staff-no-photo .home2-staff-copy{width:100%}
+
 .design-site.home-renewal .ui-feedback{background:#142131;color:var(--home-ink);border-color:#827478}
 .design-site.home-renewal .ui-feedback button{color:var(--home-ink);background:#253343;border:1px solid #ac9291;padding:8px 14px;min-height:44px}
 .design-site.home-renewal .site-footer{border-top:1px solid #ab858050;padding:30px 24px 24px;text-align:center;background:linear-gradient(180deg,#162332,#101825 80%)}
@@ -104,9 +92,9 @@
 .home-motion-ready .is-home-focused [data-home-part]{opacity:1!important;transform:none!important;clip-path:none!important}
 @media(min-width:768px){.home2-about,.home2-staff{min-height:max(740px,92svh)}.home2-news{min-height:max(540px,72svh);align-content:center}}
 @media(min-width:1600px){.home2-hero{min-height:800px}.home2-hero-content{padding-top:110px}.home2-about{padding-top:140px;padding-bottom:140px}}
-@media(max-width:1023px){.design-site.home-renewal .header-inner{gap:0}.design-site.home-renewal .site-menu-toggle{color:var(--home-ink);border-color:#cba0aa}.design-site.home-renewal .site-nav.is-open{padding:20px 0 10px}.home2-hero-content{padding-left:5%;gap:0}.home2-emblem{flex-basis:310px}.home2-visit{padding-bottom:55px}.home2-about{gap:6%;padding-right:6%}.home2-staff{gap:5%}.design-site.home-renewal .home2-staff-copy h2{font-size:1.6875rem}.home2-news{padding-left:7%;padding-right:7%}}
-@media(max-width:767px){.design-site.home-renewal .header-inner{width:calc(100% - 48px);min-height:86px;padding-block:18px}.design-site.home-renewal .site-brand{width:184px}.design-site.home-renewal .site-menu-toggle{border:0;padding:8px 3px;min-height:44px}.design-site.home-renewal .site-nav.is-open{display:grid;grid-template-columns:1fr;gap:0}.design-site.home-renewal .site-nav a{padding:10px 0}.home2-hero{min-height:725px}.home2-garden{inset:0 0 auto 0;height:425px;opacity:.77;background-position:43% center;mask-image:linear-gradient(to bottom,#000,#000 48%,transparent)}.home2-garden::after{background:linear-gradient(to right,#10182580,transparent 80%)}.home2-hero-content{display:block;padding:155px 24px 105px;max-width:440px;margin:auto}.home2-emblem{width:220px;height:400px;margin:0 0 0 -3px!important}.home2-vertical{width:195px;height:390px}.home2-emblem-circle{width:275px;top:76px;left:-18px}.home2-visit{padding:0;margin:-104px 0 0 209px;min-width:0;position:relative}.home2-visit dt{font-size:1.125rem;letter-spacing:.02em}.home2-visit dd{font-size:1.25rem;letter-spacing:0}.home2-visit dd>span,.home2-visit .next-business-date span{white-space:normal;overflow-wrap:anywhere}.home2-visit dl{gap:22px}.design-site.home-renewal .home2-slogan{position:absolute;left:-209px;top:auto;bottom:-60px;writing-mode:horizontal-tb;font-size:1.25rem;white-space:nowrap;letter-spacing:.1em}.home2-about{display:flex;flex-direction:column;padding:56px 0 75px;gap:0;min-height:0}.home2-about-copy{order:0;padding:0 28px;max-width:100%}.design-site.home-renewal .home2-about-copy h2{font-size:2rem;margin-bottom:24px}.design-site.home-renewal .home2-about-copy p{line-height:2}.home2-about-copy .home2-link{margin-top:22px}.home2-room{order:1;width:100%;margin-top:34px!important}.home2-room img{height:310px;object-position:54% 20%}.home2-news{display:block;padding:72px 28px 96px;min-height:0}.design-site.home-renewal .home2-news h2{font-size:2rem;margin-bottom:35px}.design-site.home-renewal .home2-news h3{font-size:1.6875rem;line-height:1.8;margin-bottom:24px}.design-site.home-renewal .home2-news p{line-height:2}.home2-staff{display:grid;grid-template-columns:1fr;gap:32px;padding:48px 24px 92px;min-height:0}.home2-staff-portrait{grid-row:2;margin:0 auto!important}.home2-staff-copy{display:contents}.design-site.home-renewal .home2-staff-copy h2{grid-row:1;font-size:1.875rem;white-space:normal;margin:0 0 0 4px;line-height:1.6}.home2-staff-body{grid-row:3;padding:0 4px}.design-site.home-renewal .home2-staff-copy h3{font-size:2.125rem;margin-bottom:8px}.design-site.home-renewal .home2-staff-role{margin-bottom:24px}.home2-staff .home2-staff-link{margin-top:28px}.design-site.home-renewal .site-footer{padding:24px 20px 18px}.design-site.home-renewal .site-footer .home2-footer-brand{width:240px}}
-@media(max-width:359px){.design-site.home-renewal .header-inner{width:calc(100% - 36px)}.design-site.home-renewal .site-brand{width:162px}.home2-hero-content{padding-left:18px;padding-right:18px}.home2-emblem{width:190px;height:360px}.home2-vertical{width:175px;height:350px}.home2-emblem-circle{width:235px;left:-12px;top:65px}.home2-visit{margin-left:165px;margin-top:-88px}.home2-visit dd{font-size:1.125rem}.home2-visit dt{font-size:1.0625rem}.design-site.home-renewal .home2-slogan{left:-165px;font-size:1.125rem}.home2-hero{min-height:690px}.home2-about-copy{padding:0 24px}.home2-news{padding-left:24px;padding-right:24px}.design-site.home-renewal .home2-staff-copy h2{font-size:1.6875rem}}
+@media(max-width:1023px){.design-site.home-renewal .header-inner{gap:0}.design-site.home-renewal .site-menu-toggle{color:var(--home-ink);border-color:#cba0aa}.design-site.home-renewal .site-nav.is-open{padding:20px 0 10px}.home2-hero-content{padding-left:5%;gap:0}.home2-emblem{flex-basis:310px}.home2-visit{padding-bottom:55px}.home2-about{gap:6%;padding-right:6%}.home2-news{padding-left:7%;padding-right:7%}}
+@media(max-width:767px){.design-site.home-renewal .header-inner{width:calc(100% - 48px);min-height:86px;padding-block:18px}.design-site.home-renewal .site-brand{width:184px}.design-site.home-renewal .site-menu-toggle{border:0;padding:8px 3px;min-height:44px}.design-site.home-renewal .site-nav.is-open{display:grid;grid-template-columns:1fr;gap:0}.design-site.home-renewal .site-nav a{padding:10px 0}.home2-hero{min-height:725px}.home2-garden{inset:0 0 auto 0;height:425px;opacity:.77;background-position:43% center;mask-image:linear-gradient(to bottom,#000,#000 48%,transparent)}.home2-garden::after{background:linear-gradient(to right,#10182580,transparent 80%)}.home2-hero-content{display:block;padding:155px 24px 105px;max-width:440px;margin:auto}.home2-emblem{width:220px;height:400px;margin:0 0 0 -3px!important}.home2-vertical{width:195px;height:390px}.home2-emblem-circle{width:275px;top:76px;left:-18px}.home2-visit{padding:0;margin:-104px 0 0 209px;min-width:0;position:relative}.home2-visit dt{font-size:1.125rem;letter-spacing:.02em}.home2-visit dd{font-size:1.25rem;letter-spacing:0}.home2-visit dd>span,.home2-visit .next-business-date span{white-space:normal;overflow-wrap:anywhere}.home2-visit dl{gap:22px}.design-site.home-renewal .home2-slogan{position:absolute;left:-209px;top:auto;bottom:-60px;writing-mode:horizontal-tb;font-size:1.25rem;white-space:nowrap;letter-spacing:.1em}.home2-about{display:flex;flex-direction:column;padding:56px 0 75px;gap:0;min-height:0}.home2-about-copy{order:0;padding:0 28px;max-width:100%}.design-site.home-renewal .home2-about-copy h2{font-size:2rem;margin-bottom:24px}.design-site.home-renewal .home2-about-copy p{line-height:2}.home2-about-copy .home2-link{margin-top:22px}.home2-room{order:1;width:100%;margin-top:34px!important}.home2-room img{height:310px;object-position:54% 20%}.home2-news{display:block;padding:72px 28px 96px;min-height:0}.design-site.home-renewal .home2-news h2{font-size:2rem;margin-bottom:35px}.design-site.home-renewal .home2-news h3{font-size:1.6875rem;line-height:1.8;margin-bottom:24px}.design-site.home-renewal .home2-news p{line-height:2}.design-site.home-renewal .site-footer{padding:24px 20px 18px}.design-site.home-renewal .site-footer .home2-footer-brand{width:240px}}
+@media(max-width:359px){.design-site.home-renewal .header-inner{width:calc(100% - 36px)}.design-site.home-renewal .site-brand{width:162px}.home2-hero-content{padding-left:18px;padding-right:18px}.home2-emblem{width:190px;height:360px}.home2-vertical{width:175px;height:350px}.home2-emblem-circle{width:235px;left:-12px;top:65px}.home2-visit{margin-left:165px;margin-top:-88px}.home2-visit dd{font-size:1.125rem}.home2-visit dt{font-size:1.0625rem}.design-site.home-renewal .home2-slogan{left:-165px;font-size:1.125rem}.home2-hero{min-height:690px}.home2-about-copy{padding:0 24px}.home2-news{padding-left:24px;padding-right:24px}}
 @media(prefers-reduced-motion:reduce),print{.home-motion-ready [data-home-part]{opacity:1!important;transform:none!important;clip-path:none!important}.home2-brush-layer{display:none}.design-site.home-renewal [data-home-ink]{opacity:1!important}}
 
 /* The expanded footprint stays in document flow, only the painted row and
@@ -134,4 +122,166 @@
 }
 @media(max-width:359px) {
   .design-site.home-renewal[data-header-compact=true] .site-brand {width:154px}
+}
+
+/* PUB-06 · 值班名單 */
+.home2-staff {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  gap:22px 6%;
+  align-content:center;
+  max-width:1220px;
+  margin:auto;
+  padding:82px 5% 100px;
+  overflow-wrap:anywhere;
+}
+.duty-heading,.duty-picker {grid-column:1/-1;min-width:0}
+.duty-heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px}
+.design-site.home-renewal .duty-heading h2 {font-size:clamp(1.75rem,2.8vw,2.5rem);letter-spacing:.06em;margin:0}
+.design-site.home-renewal .duty-heading p {color:var(--home-accent);font-size:1.125rem;margin:0}
+.home2-staff-body {grid-area:3/2;min-width:0;align-self:center}
+.home2-staff-empty .duty-heading {grid-area:1/2;align-self:end}
+.home2-staff-empty .home2-staff-body {grid-area:2/2;align-self:start}
+.duty-window {
+  position:relative;
+  grid-area:1/1/3/2;
+  width:min(85%,390px);
+  aspect-ratio:1;
+  place-self:center;
+  border-radius:50%;
+  background:linear-gradient(130deg,#0c162944,#13192915),url('/design/home-hall.webp') 57% center/cover;
+  box-shadow:inset 0 0 38px 8px #080f20,inset 0 0 0 6px #151a24,0 0 0 1px #eab79580,0 0 0 9px #101825,0 0 0 10px #d9b49542;
+}
+.duty-window::after {
+  content:'';
+  position:absolute;
+  inset:auto 0 10%;
+  height:6px;
+  background:linear-gradient(90deg,transparent,#523435 14%,#211d24 85%,transparent);
+  border-top:1px solid #cc9c7680;
+}
+.design-site.home-renewal .duty-unpublished {font-size:1.5rem;letter-spacing:.08em;color:var(--home-ink);margin:0}
+.home2-staff-empty .home2-staff-link {margin-left:0}
+.home2-staff-portrait {
+  grid-area:3/1;
+  place-self:center;
+  width:100%;
+  display:grid;
+  place-items:center;
+  margin:0!important;
+  min-height:470px;
+  background:radial-gradient(ellipse closest-side,#758ca52e,transparent);
+}
+.home2-staff-portrait img {
+  width:min(100%,420px);
+  height:auto;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  object-position:center 30%;
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 10%,#000 93%,transparent);
+  mask-composite:intersect;
+}
+.home2-staff-portrait img[data-orientation=landscape] {width:min(100%,620px);aspect-ratio:16/9;object-position:center}
+.home2-staff-portrait .photo-empty {color:var(--home-muted);text-align:center}
+.home2-staff-portrait .photo-empty::before {content:'';display:block;margin:0 auto 16px;width:112px;height:112px;background:url('/brand/ozi-logo.png') center/contain no-repeat;opacity:.55}
+.duty-picker {
+  display:flex;
+  align-items:center;
+  margin-bottom:10px;
+  border-bottom:1px solid #d6b69b45;
+}
+.duty-arrow {
+  flex:none;
+  width:44px;
+  height:52px;
+  margin-bottom:36px;
+  background:none;
+  border:0;
+  color:var(--home-accent);
+  font:2rem/1 serif;
+  cursor:pointer;
+}
+.duty-arrow:disabled {opacity:.28;cursor:default}
+.duty-picker:not(:has(.duty-rail button:nth-child(2))) .duty-arrow {display:none}
+.duty-rail {
+  display:flex;
+  flex:1;
+  min-width:0;
+  overflow-x:auto;
+  padding:12px 16px 14px;
+  scrollbar-width:none;
+  mask-image:linear-gradient(to right,var(--rail-start,transparent),#000 30px,#000 calc(100% - 30px),var(--rail-end,transparent));
+  scroll-padding-inline:16px;
+  overscroll-behavior-x:contain;
+}
+.duty-picker:has(.duty-arrow:first-child:disabled) .duty-rail {--rail-start:#ffffff55}
+.duty-picker:has(.duty-arrow:last-child:disabled) .duty-rail {--rail-end:#ffffff55}
+.duty-track {display:flex;flex:none;min-width:100%}
+.duty-rail::-webkit-scrollbar {display:none}
+.duty-rail button {
+  flex:0 0 104px;
+  min-width:0;
+  background:none;
+  border:0;
+  padding:0 4px;
+  font:inherit;
+  font-size:1.125rem;
+  line-height:1.6;
+  color:var(--home-muted);
+  cursor:pointer;
+}
+.duty-avatar {
+  display:grid;
+  place-items:center;
+  position:relative;
+  width:70px;
+  height:86px;
+  margin:0 auto 10px;
+  border-radius:40px 40px 3px 3px;
+  background:#1d293a url('/brand/ozi-logo.png') center/70% no-repeat;
+  outline:1px solid #e3c7ad55;
+  outline-offset:2px;
+}
+.duty-avatar img:not([hidden]) {width:100%;height:100%;object-fit:cover;object-position:center 30%;min-height:0;border-radius:inherit}
+.duty-name {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duty-rail button:hover,.duty-rail button[aria-pressed=true] {color:var(--home-accent)}
+.duty-rail button[aria-pressed=true] .duty-avatar {outline:2px solid #ffd6b1;outline-offset:3px;transform:translateY(-4px)}
+.duty-rail button[aria-pressed=true] .duty-avatar::after {
+  content:'';
+  position:absolute;
+  bottom:-8px;
+  width:10px;
+  height:10px;
+  background:#efb4ae;
+  border:2px solid var(--night);
+  transform:rotate(45deg);
+}
+.home2-staff .duty-picker button:focus-visible {outline:2px solid var(--home-ink);outline-offset:3px}
+.duty-details {min-height:11rem}
+.design-site.home-renewal .duty-details h3 {color:var(--home-ink);font-size:2.375rem;letter-spacing:.12em;line-height:1.45;margin:0}
+.design-site.home-renewal .home2-staff-role {color:var(--home-muted);font-size:1.1875rem;margin:4px 0 16px}
+.duty-details span {color:var(--home-accent)}
+.home2-staff .home2-staff-link {margin:22px 0 0 auto}
+@media(max-width:767px) {
+  .home2-staff {grid-template-columns:minmax(0,1fr);gap:14px;padding:80px 24px 76px}
+  .home2-staff .duty-heading,.home2-staff .home2-staff-body {grid-area:auto;grid-column:1}
+  .duty-heading {display:block}
+  .design-site.home-renewal .duty-heading h2 {font-size:clamp(1.6875rem,8vw,1.875rem)}
+  .duty-picker {margin:0 -16px}
+  .duty-track:has(button:only-child) {justify-content:center}
+  .duty-arrow {width:44px}
+  .duty-rail button {flex-basis:80px;font-size:1rem}
+  .duty-avatar {width:56px;height:68px}
+  .home2-staff-portrait {grid-area:3/1;min-height:0;height:min(85vw,380px)}
+  .home2-staff-portrait img:not([data-orientation=landscape]) {width:min(68vw,304px)}
+  .home2-staff-portrait:has(img[data-orientation=landscape]) {height:min(62vw,360px)}
+  .duty-details {min-height:0}
+  .design-site.home-renewal .duty-details h3 {font-size:2.125rem}
+  .duty-window {grid-area:2/1;width:min(66vw,270px);margin:16px auto}
+  .home2-staff-empty .duty-heading,.home2-staff-empty .home2-staff-body {text-align:center}
+  .home2-staff-empty .home2-staff-link {margin-inline:auto}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .duty-avatar {transition:transform .22s ease-out,outline-color .22s}
+  .duty-rail button:hover .duty-avatar {transform:translateY(-4px)}
 }
