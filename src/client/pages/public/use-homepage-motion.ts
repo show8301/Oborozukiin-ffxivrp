@@ -65,9 +65,14 @@ export function useHomepageMotion(content: RefObject<HTMLDivElement | null>, ena
       play(scene, layer, [{ opacity: .95 }, { opacity: 0 }], 180, delay + 320);
       play(scene, ink, [{ opacity: 0 }, { opacity: 1 }], 180, delay + 320);
     };
+    // A click leaves focus on the portrait after scrolling away. Only visible
+    // keyboard focus needs to bypass the roster reveal on a return visit.
+    const keepFocus = (scene: HTMLElement) =>
+      scene.contains(document.activeElement) &&
+      (scene.dataset.homeScene !== 'staff' || document.activeElement?.matches(':focus-visible'));
     const enter = (scene: HTMLElement) => {
       stop(scene);
-      if (scene.contains(document.activeElement)) { show(scene); return; }
+      if (keepFocus(scene)) { show(scene); return; }
       scene.classList.remove('is-home-focused');
       scene.dataset.homeVisit = String(Number(scene.dataset.homeVisit ?? 0) + 1);
       const part = (name: string) => scene.querySelector<HTMLElement>(`[data-home-part="${name}"]`);
@@ -93,18 +98,31 @@ export function useHomepageMotion(content: RefObject<HTMLDivElement | null>, ena
           brush(scene, part('news-title'), 0); brush(scene, part('news-body'), 500);
           break;
         case 'staff': {
-          const title = part('staff-title'), image = part('staff-image');
-          if (compact.matches) {
-            titleInPlace(title, 480);
-            play(scene, image, [{ opacity: 0 }, { opacity: 1 }], 360, 140);
-            play(scene, part('staff-body'), [{ opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' }, { opacity: 1, clipPath: full }], 400, 300);
-            break;
+          const distance = compact.matches ? 44 : 88;
+          const picker = part('staff-list');
+          const frameTime = compact.matches ? 200 : 260;
+          const rollTime = compact.matches ? 550 : 780;
+          const first = picker ? frameTime + rollTime : compact.matches ? 480 : 620;
+          const fromSide = (name: string, x: number, delay: number, duration: number) =>
+            play(scene, part(name), [
+              { opacity: 0, transform: `translateX(${x}px)` },
+              { opacity: 1, transform: 'translateX(0)' },
+            ], duration, delay);
+          fromSide('staff-title', -distance, 0, first);
+          // Fade the stationary frame in first, then move only its contents.
+          // Include the existing scroll offset so a late selection starts offscreen too.
+          play(scene, picker, [{ opacity: 0 }, { opacity: 1 }], frameTime);
+          const rail = picker?.querySelector<HTMLElement>('.duty-rail');
+          const track = rail?.querySelector<HTMLElement>('.duty-track');
+          if (rail && track) {
+            play(scene, track, [
+              { transform: `translateX(${rail.clientWidth + rail.scrollLeft}px)` },
+              { transform: 'none' },
+            ], rollTime, frameTime);
           }
-          titleInPlace(title, 1000, true);
-          // Reveal the portrait in its final column; viewport travel feels
-          // detached from the reading layout during native scrolling.
-          play(scene, image, [{ opacity: 0 }, { opacity: 1 }], 750, 250);
-          play(scene, part('staff-body'), [{ opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' }, { opacity: 1, clipPath: full }], 500, 500);
+          fromSide('staff-image', -distance, first, first + 100);
+          fromSide('staff-body', distance, first, first + 100);
+          fromSide('staff-link', distance, first, first + 100);
           break;
         }
         case 'footer':
@@ -112,14 +130,22 @@ export function useHomepageMotion(content: RefObject<HTMLDivElement | null>, ena
       }
     };
     const exit = (scene: HTMLElement) => {
-      if (scene.contains(document.activeElement)) { show(scene); return; }
+      if (keepFocus(scene)) { show(scene); return; }
       // Sample the displayed frame before cancellation to avoid jumps on a
       // quick reversal. Masks then clear when the scene starts its next visit.
-      const current = parts(scene).map(element => ({ element, opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform }));
+      const current = parts(scene).map(element => ({ element, opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform, clipPath:getComputedStyle(element).clipPath }));
       stop(scene); scene.classList.remove('is-home-focused');
-      for (const { element, opacity, transform } of current) {
+      for (const { element, opacity, transform, clipPath } of current) {
         const name = element.dataset.homePart ?? '';
-        if (name === 'hero-image') play(scene, element, [{ opacity, clipPath: full }, { opacity: 0, clipPath: 'inset(0% 0% 0% 100%)' }], 300);
+        if (scene.dataset.homeScene === 'staff') {
+          const image = name === 'staff-image';
+          const delay = name === 'staff-title' ? 120 : name === 'staff-list' ? 60 : 0;
+          play(scene, element, [
+            { opacity, transform, clipPath },
+            { opacity:0, transform:image?'none':'translateY(-36px)', clipPath:image?'inset(0% 50% 0% 50%)':full },
+          ], 400, delay);
+        }
+        else if (name === 'hero-image') play(scene, element, [{ opacity, clipPath: full }, { opacity: 0, clipPath: 'inset(0% 0% 0% 100%)' }], 300);
         else {
           const left = name.endsWith('image') || name === 'hero-copy' || name === 'news-title';
           const end = name === 'footer-body' ? 'translateY(64px)' : `translateX(${left ? -44 : 44}px)`;
@@ -135,13 +161,15 @@ export function useHomepageMotion(content: RefObject<HTMLDivElement | null>, ena
       observers.get(scene)?.disconnect();
       const footer = scene.dataset.homeScene === 'footer';
       const threshold = footer ? .1 : Math.min(.35, innerHeight * .28 / Math.max(1, scene.getBoundingClientRect().height));
+      // Start the farewell while the last part of the roster is still visible.
+      const exitAt = scene.dataset.homeScene === 'staff' ? threshold * .8 : 0;
       const observer = new IntersectionObserver(entries => {
         if (disposed) return;
         for (const entry of entries) {
           if (entry.isIntersecting && entry.intersectionRatio >= threshold - .001 && !visible.has(scene)) { visible.add(scene); enter(scene); }
-          else if (!entry.isIntersecting && visible.has(scene)) { visible.delete(scene); exit(scene); }
+          else if ((!entry.isIntersecting || entry.intersectionRatio < exitAt) && visible.has(scene)) { visible.delete(scene); exit(scene); }
         }
-      }, { rootMargin: footer ? '0px' : '0px 0px -8% 0px', threshold: [0, threshold] });
+      }, { rootMargin: footer ? '0px' : '0px 0px -8% 0px', threshold: exitAt ? [0, exitAt, threshold] : [0, threshold] });
       observer.observe(scene); observers.set(scene, observer);
     };
     scenes.forEach(observeScene);

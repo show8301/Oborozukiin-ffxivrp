@@ -74,6 +74,28 @@ export async function defaultPosSchedules(db:D1Database){
  const effective=(result[0]!.results[0] as {effective_date:string}).effective_date,rows=result[1]!.results as {business_date:string;starts_at:number;ends_at:number;status:string}[];
  return dates.filter(d=>d>=effective&&!rows.some(r=>r.business_date===d)).map(defaultSchedule).filter(s=>s.status==='CONFIRMED'&&!rows.some(r=>r.status!=='CANCELLED'&&r.starts_at<s.endsAt&&r.ends_at>s.startsAt));
 }
+// An unmaterialized open day has no replies. Never substitute another day's team.
+export async function dutyRoster(db:D1Database, today=businessDay(Date.now())):Promise<import('../../../shared/calendar').DutyRoster>{
+ const fallback=defaultSchedule(today);
+ const day=await db.prepare(`SELECT
+  EXISTS(SELECT 1 FROM business_dates WHERE business_date=?1) AS persisted,
+  EXISTS(SELECT 1 FROM business_dates WHERE business_date=?1 AND status='CONFIRMED') AS confirmed,
+  (SELECT effective_date FROM calendar_policy WHERE id=1)<=?1 AND NOT EXISTS(
+   SELECT 1 FROM business_dates WHERE status<>'CANCELLED' AND starts_at<?2 AND ends_at>?3
+  ) AS allowed`).bind(today,fallback.endsAt,fallback.startsAt).first<{persisted:number;confirmed:number;allowed:number}>();
+ if(!day)throw new Error('Missing calendar state');
+ const isToday=day.persisted?!!day.confirmed:!!day.allowed&&fallback.status==='CONFIRMED';
+ if(isToday&&!day.persisted)return {date:today,isToday,people:[]};
+ const attendance=isToday?`AND p.id IN (SELECT a.staff_id FROM business_dates d JOIN staff_availabilities a ON a.business_date_id=d.id
+   WHERE d.business_date=? AND d.status='CONFIRMED' AND a.availability='YES')`:'';
+ const rows=await db.prepare(`SELECT p.id,p.nickname,p.character_name AS characterName,p.keywords_json,
+  (SELECT media_id FROM staff_image_slots WHERE staff_id=p.id AND slot=0) AS avatarId
+  FROM staff_profiles p WHERE p.is_public=1 AND p.employment_status='ACTIVE'
+  ${attendance}
+  ORDER BY p.sort_order,p.id`).bind(...(isToday?[today]:[])).all<{id:string;nickname:string;characterName:string;keywords_json:string;avatarId:string|null}>();
+ return {date:isToday?today:null,isToday,people:rows.results.map(({keywords_json,...person})=>({...person,keywords:JSON.parse(keywords_json) as string[]}))};
+}
+
 export async function nextBusiness(db:D1Database):Promise<BusinessTime|null>{
  const [existing,virtual]=await Promise.all([db.prepare("SELECT id,business_date AS businessDate,starts_at AS startsAt,ends_at AS endsAt FROM business_dates WHERE status='CONFIRMED' AND starts_at>? ORDER BY starts_at,id LIMIT 1").bind(Date.now()).first<BusinessTime>(),defaultPosSchedules(db)]);
  const first=[...(existing?[existing]:[]),...virtual.filter(s=>s.startsAt>Date.now())].sort((a,b)=>a.startsAt-b.startsAt)[0];

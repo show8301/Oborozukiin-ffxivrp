@@ -1,4 +1,9 @@
 import type { Schedule,ScheduleList } from './schedules';
+export type DutyRoster = {
+ date: string | null;
+ isToday: boolean;
+ people: { id:string; nickname:string; characterName:string; avatarId:string|null; keywords:string[] }[];
+};
 export type CalendarDay={date:string;schedules:Schedule[];legacy:boolean;willing:number};
 export type CalendarMonth=ScheduleList&{month:string;days:CalendarDay[]};
 export function calendarId(date:string){return `ca1e0000-${date.slice(0,4)}-4${date.slice(5,7)}0-8${date.slice(8,10)}0-000000000000`;}

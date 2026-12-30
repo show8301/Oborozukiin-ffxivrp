@@ -1,5 +1,9 @@
 # 開發 Roadmap 與驗收閘門
 
+## 首頁第四區值班名單與 UIUX（Staging 人工驗收通過）
+
+使用者已確認 dev `94fc65d` 的值班名單與 UIUX，授權合入 main 觸發 Production 自動部署。正式環境驗收待確認。
+
 ## 排行榜進場、POS 場次與作廢審核（Staging 人工驗收通過）
 
 - 第一段 dev `54c911d`，Staging 已有排行榜進場順序的 JS 與 CSS。

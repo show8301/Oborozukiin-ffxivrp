@@ -1,4 +1,4 @@
-import { calendarMonth,calendarChange,nextBusiness } from './calendar';
+import { calendarMonth,calendarChange,nextBusiness,dutyRoster } from './calendar';
 import { Hono } from 'hono';
 import { ApiError, requireLocalPhaseTwo, sameOrigin } from '../../http/api';
 import type { AppEnv } from '../../http/api';
@@ -12,6 +12,10 @@ function timestamp(value: unknown,name: string) {
   if (number > Date.UTC(2100,0,1) || number < Date.UTC(2000,0,1)) throw new ApiError('VALIDATION_FAILED',name);
   return number;
 }
+export const dutyRoutes = new Hono<AppEnv>().get('/',async c=>{
+  c.header('Cache-Control','no-store');
+  return c.json({data:await dutyRoster(c.env.DB)});
+});
 export const publicScheduleRoutes = new Hono<AppEnv>().get('/',async c => {
   return c.json({data:await nextBusiness(c.env.DB)});
 });
