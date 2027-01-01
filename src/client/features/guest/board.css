@@ -1,0 +1,34 @@
+.arrival.duty-panel,.arrival.board-admin{width:100%;max-width:72rem;min-width:0;padding:clamp(.85rem,2vw,1.7rem);margin:1rem auto}
+.shift-board{margin:1.25rem 0;padding-top:1rem;border-top:1px solid #836e62;min-width:0;container-type:inline-size}
+.shift-board-head,.shift-top,.ticket-actions,.board-tools{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.arrival .shift-board :is(h2,h3,p){margin:.3rem 0 .7rem}
+.arrival .shift-board :is(select,input){font:inherit;width:100%;min-width:0}
+.arrival .shift-board button{width:auto;min-height:44px}
+.arrival .board-tools label{min-width:0;flex:1 1 14rem}
+.arrival .board-tools{margin:1rem 0}
+.board-list{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));align-items:start}
+.arrival article.shift-ticket{background:#211e29;border:1px solid #836f63;border-radius:.75rem;padding:1rem;margin:0;overflow-wrap:anywhere;min-width:0}
+.arrival article.state-PENDING{border-top:3px solid #eac28d}
+.arrival article.state-ACCEPTED{border-top:3px solid #92cab6}
+.shift-top{color:#ffe3c5;margin-bottom:.4rem}
+.shift-top span{border:1px solid currentColor;border-radius:1.3rem;padding:.12rem .6rem;font-size:.9rem}
+.shift-board .state-ACCEPTED .shift-top{color:#bae3d4}
+.shift-board :is(article,dialog) ul{list-style:none;padding:0;margin:.8rem 0}
+.shift-board li{padding:.45rem 0;border-top:1px solid #67535a}
+.shift-board li span{display:block;color:#e8ceaa;font-size:.94rem}
+.shift-board .ticket-person{font-size:1.15rem}
+.arrival .ticket-total{text-align:right;font-weight:650}
+.arrival .ticket-actions{margin-top:1rem}
+.arrival .ticket-actions button{flex:1 1 5rem}
+.arrival .ticket-actions .danger{color:#ffccc7;background:#4b323a}
+.arrival .board-notice{padding:.7rem .9rem;border-left:3px solid #f1d2a9;background:#493946}
+.arrival .shift-board dialog{color:#faefdf;max-height:85svh;width:min(29rem,92vw);box-sizing:border-box;padding:1.25rem;background:#342b37;border:1px solid #e6c99c;border-radius:.9rem;overscroll-behavior:contain;overflow:auto}
+.arrival .shift-board dialog button{width:100%;margin-top:.6rem}
+.arrival .shift-board dialog::backdrop{background:#15111bd6}
+@media(max-width:480px){.arrival.duty-panel,.arrival.board-admin{padding:.8rem}.arrival article.shift-ticket{padding:.75rem}.shift-board small{display:block;overflow-wrap:anywhere}}
+
+.shift-close{margin:1rem 0;padding:.8rem;border:1px solid #e6c99c66;border-radius:.7rem}
+.shift-close summary{cursor:pointer;font-weight:650;padding:.45rem}
+.shift-close article{padding:.8rem 0;border-top:1px solid #e6c99c44}
+.shift-board textarea{display:block;width:100%;box-sizing:border-box;min-height:6rem;font:inherit}
+.shift-board .shift-ticket,.shift-board dialog{overflow-wrap:anywhere}

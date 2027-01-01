@@ -267,3 +267,77 @@ Schedule DTO 為 `id,businessDate,startsAt,endsAt,responseDeadline,status,versio
 - `GET /public/rankings`：`{month,entries:[{rank,characterName,server,amount}]}`，只本月台灣結帳 COMPLETED、隱藏／零消費排除、rank 1/2/2/4、第十名並列全列；不含客人 ID。D1 快取 300 秒，成交／作廢／客人更正或隱藏同交易提升 revision，失效舊快取，不靠 TTL 延遲隱藏。HTTP 維持 no-store，月 key 在各環境 DB 隔離。店員熱門榜仍為明示示意，無統計 API。
 
 菜單新增相容欄位 `isAppointment`，新客戶端完整寫布林；舊客戶端省略時 PATCH 保留原屬性、POST 預設 false。kind 保留舊回應相容，權威判定以新欄位為準；指名 unitLabel 由後端固定每節 20 分鐘，unitMinutes=20。公開 staff 列表已含完整介紹／媒體 ID，一次列表即可選人，不增加逐人詳情 GET。
+
+<a id="guest-core"></a>
+
+## ORDER 第一批內部契約（第一批當時未掛路由）
+
+既有 POS、帳戶和 ADMIN API 照舊。下列入口位於 `src/server/modules/guest/`，僅供後續 service 組裝；客人雜湊和 Actor 都由可信後端產生。
+
+- admission.ts：admit 以實體場次、customers.id 和新碼摘要入帳，回入場 ID；同場同人重讀原紀錄。reissue 須原 generation，撤銷原瀏覽器；redeem 原子消耗碼並綁新 session 摘要。confirm 於身分確認後建團或加入同場團，補發後沿用原團。第二批已接 resolveSchedule／materialize、既有客人搜尋與識別；客人驗碼不可直接取得店員 API 能力。
+- access.ts：shiftAction 開始當班、接單、暫停及停點；readTicket 後端逐單驗權；ownTickets 僅回本人身分與本人消費。無場次授權或僅有團號不能代點。ADMIN 查閱與一般接單權分開。
+- submission.ts：submit 收操作 ID、場次、消費者入場 ID 及商品來源與數量，回原操作 ID。固定同操作人、場次、消費者及同內容才重放。先核資格再從現有 POS 取價，提交重驗同團、停點、來源版本、當班及占用；衝突整批回滾。保留購物車、錯誤對應到特定品項及重送操作由第三批串接。
+- tickets.ts：withdraw 僅原操作人於待接撤回。decide 由當班店員按版本接、拒或收款；reviewUnpaid 支援申請、駁回重送、ADMIN 核准及直接取消。待審不釋放占用。成交以 receipt_id 接既有訂單審核與沖銷。失敗重送不得再成交，舊版號須重讀。後續批次接看板查詢、收場、已付款審核入口和角色切換。
+
+<a id="guest-admission"></a>
+
+## ORDER-01～03 第二批本機契約
+
+僅開發預覽的 loopback 主機與本機旗標可用。以下相對於 §/api/guest§，沿用 data／error、禁止快取及同源寫入。櫃檯須一般 Session 且完成改密，ADMIN 或 STAFF 綁在職櫃檯接待。僅 POS_OPERATOR 不足。價格固定 30,000 Gil。
+
+- GET §desk/schedules§ 回已開始可入場的場次（含月曆推算及已開未手停的延長場）。GET §desk/customers?q=§ 僅回名稱及既有伺服器。POST §desk/check§ 用 schedule、characterName、server 查同場紀錄；未收時 entry 為 null。
+- POST §desk/issue§ 另須 received=30000。重送同人同場回原紀錄與 code=null，只有發碼成功者收到六位數字串。POST §desk/reissue§ 傳相同身分與 id、generation，舊版拒絕。重發不建第二筆成交，已作廢的原席料交管理者核對。
+- POST §verify§ 只收 code，成功 204 並設獨立裝置 Cookie。GET §me§ 無有效授權回 null，尚未確認只供核對角色、伺服器、日期及是否回原團；確認後回團號與本人消費的子單摘要、金額及鎖價品項。
+- POST §confirm§ 傳本人入場 id 及選填 group；空白建團；新團號為六碼大寫英數，至少一個字母，輸入小寫自動轉大寫，同場碰撞重抽，補發沿用原團，錯團可重填。POST §leave§ 撤銷本裝置。團號不授權；過期或重用碼一律 401，猜碼超限 429，寫入衝突 409。客人沒有員工 Session 權限。
+- 本批不提供編修歷史消費的入口；櫃檯可返回核對、查原紀錄及補發。原角色改名或轉服仍由 ADMIN 沿用既有客人更正。
+
+
+<a id="guest-ordering"></a>
+
+## ORDER 第三批本機契約
+
+同第二批 /api/guest 限本機開發。所有寫入需同源；兩種登入不可互相代用。
+
+- GET /duty/scenes 僅 STAFF 讀本人營業場次、意願、當班、接單、是否公開、占用及版號。POST /duty/change 收 schedule、action（START／RESUME／PAUSE）和 version。未當班使用 0，後續須最新版本。手動接單與占用分開；接單時仍忙就不能再成立新單。與首頁、薪資確認的出席無關。
+- GET /menu 需已確認的入場 Cookie，回 schedule、operator、同團成員選單（只列入場 ID、角色和伺服器）、茶點及店員服務。只提供當場有資格的服務提供者；忙碌與暫停保留提示。本人訂單仍由 /me 提供，代點不傳他人帳單。
+- POST /submit 收 id（本次操作 UUID）、operator（須符合 Cookie）、schedule、consumer 及 1～100 行 lines。行傳 menuItemId 或 personalServiceId 其一、staffId 或 null、quantity 正整數及核對過的 name、unitPrice、unitLabel、staffName。畫面值僅作變更比對，後端產生快照。成功回 id 及 tickets（id、total、service），不含其他人的歷史。固定操作碼、同人同場同內容可安全重送；改消費者或內容需新操作碼。停點、越權、失效、忙碌或改價不可留下部分子單；客人重讀菜單核對問題，草稿保留。
+
+
+<a id="guest-board"></a>
+
+## ORDER 第四批本機看板
+
+沿用 /api/guest 本機防線、同源寫入及個別帳戶或客人授權。未開放遠端。
+
+- GET /board/scenes 回場次、日期、起始與是否停點，營業中優先。ADMIN 可查全部有入場流程的場次；STAFF 需在職、當場願意出勤且已當班。GET /board/list?schedule=<UUID>&offset=0 使用相同判斷，先限茶點與指名本人，ADMIN 可查全場。每頁 50 張加 hasMore，未完成、指定單優先。回團號、消費者、操作人、送出時明細與小計、狀態、版本、接手與收款人、時間及可操作標記。以 canOperate 供顯示，寫入仍獨立驗權。第五批允許 ADMIN 查閱及審核作廢。
+- POST /board/change 收單號 id、version、action。PENDING 限 ACCEPT 或 REJECT；ACCEPTED 在無待審且已全單履約並實收才可 COLLECT。收款不接受金額、顧客或品項。成功 204；未登入 401，無場次資格 403，競爭、舊版、未通過逐單寫入條件或待審回 409 並重讀。任何嘗試再收款不得新增第二張收據。具 ADMIN 且當班者仍按本人當班權操作。
+- GET /me 本人票券增加 version、submittedAt 與 canWithdraw；delegated 只投影本人代點且未接手的摘要。POST /withdraw 收 id、version，僅原送單人可在停點前整張待接撤回。消費者有本人明細，不因同團就能撤回別人的操作。收場後仍可使用後台看板。
+
+<a id="guest-closing"></a>
+
+## ORDER 第五批本機收場與核帳
+
+以下沿用 /api/guest、有效本人 Session、同源寫入及本機限制，寫入成功回 204。版本或狀態衝突 409，重新讀單再操作。
+
+- GET /desk/closing 限 FRONT_DESK 在職 STAFF 或 ADMIN。只回已啟動場次、停點狀態、登記人數、待接及已接未收筆數。POST /desk/stop 傳 schedule，永久關閉該場新入場、驗碼與送單。當班人員從 /staff-portal/duty 選已停點場次追款。
+- GET /board/list 增加 isAdmin、receipt、審核歷程 history 與 pending。ADMIN 可用 pending=1 在分頁前限定該場待審單。/admin/duty 可查送單快照、接手及收款人，成交編號可在 /admin/orders 依單號查明細及客人歷史。
+- POST /board/void 帶 id、version、action、reason。當班非 ADMIN 對本人可操作的已接或已收款單 REQUEST。ADMIN 可 DIRECT，待審只能 APPROVE 或 DENY。除核准沿用申請原因外皆必填，去空白後不得空白，最多 2000 字。未付使用子單版號，已付使用成交版號，均取自最新看板。駁回可重送。待審未付款不可收款，已付款待審仍為有效消費。
+- 薪資預覽 blockers 顯示未停點、待接或未收款。正式寫入仍受 D1 觸發器保護。當班、停止點餐及回覆意願都不代替實際出席。雙榜以台北結帳月計算，薪資用原場次。
+
+- 核對前沿用舊 POS 入口及權限。僅有 POS_OPERATOR 不得從 /api/pos/order-list、/api/pos/orders/:id 及 /check 讀取客人自助訂單的收款明細。ADMIN 保留成交查閱、原訂單作廢機制。第六批依環境內模式判斷。
+
+<a id="order-cutover"></a>
+
+## 第六批 ORDER-11 · 本機切換
+
+- 只有 ADMIN 能 GET /api/admin/cutover 讀取 mode、revision、全場 OPEN 筆數 open、待接 waiting、未收 unpaid、待審 reviews。手動核對，不輪詢。POST 同一路徑送 mode 與畫面讀到的 revision，同源且當下仍為 ADMIN。204 重新載入，409 重新核對。每次成功寫入稽核。
+- GET /api/guest/availability 只回模式。/order 進入時確認入口，原團網址仍須有效瀏覽器授權。GET /api/auth/me 本機增加 orderMode。店員及櫃檯沿用本人綁定、職位、角色及當班檢查。LIVE 和 RECOVERY 都拒絕 /api/pos/*，含既有 Session、ADMIN 與 POS_OPERATOR。ADMIN 由 /api/admin/orders 繼續查歷史及審核，角色欄位保留相容。
+- 入口受本機／指定 Staging 白名單與 D1 模式雙重控管。
+
+本機操作：管理者 /admin/cutover → 停止新增舊單 → /pos 逐筆查詢及結清或取消 → 重新核對 → 啟用自助。更新已登入頁面，再從櫃檯 /desk 查詢客人、核對收費。另開手機瀏覽器 /order 驗碼、建團，第二瀏覽器晚到加入、選消費者代點；補碼僅用於原客人。操作暫停時先核對當班看板與原場次收款，恢復後重整。
+
+成本：本機查入口模式單列 D1 讀 1 列／寫 0 列。原預覽 11 筆帳單、9 張子單的 ADMIN 摘要一次查詢讀 11 列／寫 0 列（本機 D1 meta）。每次查看或手動核對一次，切換一批交易、成功後重載；入口、工作階段與舊 POS 請求各查模式，客人初次及重返多一次 availability。待審關聯和全場統計隨歷史量增長，Worker 只帶回數量，未全表下載；無常駐輪詢、R2 或新增服務。本機不能代表雲端 CPU、記憶體或 D1 尖峰。第六批雲端啟用和模擬需另授權。
+
+### ORDER Staging 演練
+
+六批入口僅本機與指定 Staging 試用開放，沿用上述 API 契約；環境判斷以 [SECURITY](SECURITY.md#order-11--staging-演練) 為準。Staging 使用 HTTPS、HttpOnly、Strict 的 __Host-guest。正式站仍採用舊 POS。

@@ -13,6 +13,7 @@ export type Actor = {
   credentialVersion: number;
   roles: Role[];
   expiresAt: number;
+  guestDesk?: boolean;
   payrollManager?: boolean;
 };
 export type AppEnv = {
@@ -105,6 +106,13 @@ export function stagingTrialConfigured(env: StagingTrialSettings) {
 export function isStagingTrial(context: ApiContext) {
   return new URL(context.req.url).hostname === "dev.oborozuki-in.net" &&
     stagingTrialConfigured(context.env as StagingTrialSettings);
+}
+
+// Guest rehearsal is independent of the production login settings.
+export function orderPreview(c:ApiContext){
+ const env=c.env as WorkerEnv & {DEPLOYMENT_ENV?:string;STAGING_GUEST_TRIAL?:string};
+ return isLocalPhaseTwo(c)||(isStagingTrial(c)&&env.DEPLOYMENT_ENV==='staging'&&env.STAGING_GUEST_TRIAL==='enabled'&&
+  new URL(c.req.url).protocol==='https:');
 }
 
 export const requireMediaTrial: MiddlewareHandler<AppEnv> = async (context, next) => {

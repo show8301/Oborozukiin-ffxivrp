@@ -1,0 +1,33 @@
+.guest-entry:has(.ordering-panel){padding:1.2rem clamp(.75rem,3vw,2rem)}
+.arrival.ordering-panel{width:100%;max-width:66rem;min-width:0}
+.ordering-panel .arrival-copy{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.ordering-panel .arrival-copy input{flex:1 1 17rem}
+.ordering-panel .arrival-copy button,.cart-title button,.guest-cart .cart-step button{width:auto;min-width:44px}
+.arrival .cart-title,.cart-step{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.guest-cart{margin:1.2rem 0 2rem;border-block:1px solid #876a59;padding-block:1.1rem}
+.guest-cart :is(select,button){font-size:1rem}
+.guest-cart select{white-space:nowrap;text-overflow:ellipsis}
+.guest-cart h3{margin:1.35rem 0 .7rem;color:#f5d5a7}
+.order-grid,.order-products{display:grid;gap:.8rem;min-width:0;align-items:start}
+.order-grid>div{min-width:0}
+.order-products{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));margin-top:.8rem}
+.arrival .order-products button{display:grid;align-content:start;text-align:left;min-height:7.5rem;gap:.25rem;background:#39303e}
+.order-products small{color:#ffe0ad}
+.arrival .order-products button:not(:disabled):hover{background:#54414b}
+.arrival #cart,.arrival .order-notice{padding:.9rem;border:1px solid #8a6e5c;border-radius:.7rem;background:#211e29}
+.arrival #cart h3{margin-top:0}
+.arrival .order-notice{margin:.6rem 0;border-color:#ebc389}
+.arrival .cart-step output{font-variant-numeric:tabular-nums}
+.arrival .cart-step button{padding:.4rem .6rem}
+.arrival .cart-step button:last-child{margin-left:auto}
+.arrival .jump-cart{display:block;text-align:center;padding:.65rem .4rem;background:#403341;border-radius:.4rem;margin-block:.8rem;position:sticky;top:.4rem;z-index:1}
+.arrival dialog{color:#faefdf;max-height:85svh;width:min(28rem,91vw);box-sizing:border-box;padding:1.35rem;background:#342b37;border:1px solid #e6c99c;border-radius:1rem;overflow-y:auto;overscroll-behavior:contain}
+.arrival dialog::backdrop{background:#15111bd6}
+.arrival dialog button+button{margin-top:.65rem}
+.arrival.duty-panel{margin:1rem auto;width:100%;max-width:44rem}
+.duty-panel article{margin:1.2rem 0}
+@media(min-width:810px){
+ .order-grid{grid-template-columns:minmax(0,1.45fr) minmax(18rem,1fr);gap:1.5rem}
+ .arrival .jump-cart{display:none}
+ #cart{position:sticky;top:1rem;max-height:85svh;overflow-y:auto}
+}

@@ -13,6 +13,7 @@ export const when=(n:number)=>new Date(n).toLocaleString('zh-TW',{timeZone:'Asia
 export { statusName } from './order-status';
 export function PosPage(){
  const [catalog,setCatalog]=useState<PosCatalog>(),[schedule,setSchedule]=useState(''),[search,setSearch]=useState(''),[query,setQuery]=useState(''),[other,setOther]=useState(false),[list,setList]=useState<OrderList>({orders:[],hasMore:false}),[selected,setSelected]=useState<Order|'new'>(),[error,setError]=useState(''),[loading,setLoading]=useState(false),[revision,setRevision]=useState(0);
+ const draining=useSession()?.orderMode==='DRAIN';
  const admin=useSession()?.roles.includes('ADMIN');
  const [queue,setQueue]=useState<{id:string;businessDate:string;customer:string;total:number;applicant:string;reason:string;requestedAt:number}[]>();
  const [reading,setReading]=useState(false),[opening,setOpening]=useState('');
@@ -49,7 +50,7 @@ export function PosPage(){
   finally{if(appendLock.current===current){appendLock.current=null;setAppending(false);}}
  }
  async function open(id:string){setError('');try{const [o]=await Promise.all([api<Order>('/pos/orders/'+id),loadCatalog()]);setSelected(o);}catch(e){setError(message(e));}}
- return <section className="pos-page"><header className="pos-heading"><div><p className="portal-eyebrow">館務作業 / 點餐結帳</p><h1>POS 訂單管理</h1><p>逐單點餐與結帳；場次營業日期依 Asia/Taipei 開始日。</p></div><button className="portal-primary" disabled={!catalog?.schedules.length||loading} onClick={()=>{setError('');void loadCatalog().then(()=>setSelected('new'),e=>setError(message(e)));}}>開新訂單</button></header>
+ return <section className="pos-page"><header className="pos-heading"><div><p className="portal-eyebrow">館務作業 / 點餐結帳</p><h1>POS 訂單管理</h1><p>逐單點餐與結帳；場次營業日期依 Asia/Taipei 開始日。</p></div> {draining?<strong role="status">已停止開新訂單，請逐筆核對所有場次的未結單。</strong>:<button className="portal-primary" disabled={!catalog?.schedules.length||loading} onClick={()=>{setError('');void loadCatalog().then(()=>setSelected('new'),e=>setError(message(e)));}}>開新訂單</button>}</header>
  {admin&&<section className="portal-card pos-review" aria-labelledby="void-heading">
    <div className="void-heading">
      <div><h2 id="void-heading">待審作廢申請 {queue&&<span className="void-tag">{queue.length} 筆</span>}</h2>

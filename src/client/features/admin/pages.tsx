@@ -1,3 +1,4 @@
+import {useSession} from '../../layouts/protected';
 import { useUnsavedChanges } from '../../components/ui/unsaved-changes';
 import { CreateAccountForm } from './temporary-password';
 import { Feedback } from '../../components/ui/feedback';
@@ -17,7 +18,7 @@ import { StaffImages } from "../staff/images";
 
 type Account = { id: string; username: string; staffId: string | null; roles: string[]; active: boolean; mustChangePassword: boolean };
 type ManagedProfile = Profile & { version:number; sortOrder: number; isPublic: boolean; employmentStatus: "ACTIVE" | "DEPARTED" };
-const roles = { STAFF: "店員 STAFF", POS_OPERATOR: "POS 操作 POS_OPERATOR", ADMIN: "管理員 ADMIN" };
+const roles = { STAFF: "店員 STAFF", POS_OPERATOR: "舊 POS 操作 POS_OPERATOR（切換後失效）", ADMIN: "管理員 ADMIN" };
 const positions = POSITION_NAMES;
 const field = (data: FormData, name: string) => String(data.get(name) ?? "");
 const tags = (data: FormData, name: string) => field(data, name).split(/[,、]/).map((v) => v.trim()).filter(Boolean);
@@ -25,7 +26,9 @@ function Password({ required = true }: { required?: boolean }) {
   return <label>暫時密碼（{PASSWORD_HINT}）<input type="password" name="password" autoComplete="new-password" required={required} minLength={8} maxLength={32} pattern={PASSWORD_PATTERN} /></label>;
 }
 function RoleFields({ selected = ["STAFF"] }: { selected?: string[] }) {
-  return <fieldset><legend>系統角色（可複選）</legend>{Object.entries(roles).map(([code, name]) => <label className="checkbox-field" key={code}>
+  const mode=useSession()?.orderMode;
+  const retired=mode==='LIVE'||mode==='RECOVERY';
+  return <fieldset><legend>系統角色（可複選）</legend>{Object.entries(roles).map(([code, name]) => retired&&code==="POS_OPERATOR"&&!selected.includes(code)?null:<label className="checkbox-field" key={code}>
     <input type="checkbox" name="roles" value={code} defaultChecked={selected.includes(code)} />{name}</label>)}</fieldset>;
 }
 function useAdminData() {

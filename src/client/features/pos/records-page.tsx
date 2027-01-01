@@ -1,3 +1,4 @@
+import {useSession} from '../../layouts/protected';
 import { RecordsFilters } from './record-filters';
 import { RecordEvents } from './record-events';
 import { statusName } from './order-status';
@@ -14,11 +15,13 @@ type Result={orders:(Order&{creator:string;completer:string|null})[];hasMore:boo
 type History=Result&{customer:Customer;events:unknown[]};
 const time=(n:number|null)=>n?new Date(n).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'—';
 export function RecordsPage(){
+ const mode=useSession()?.orderMode;
+ const guest=mode==='LIVE'||mode==='RECOVERY';
  const [result,setResult]=useState<Result>(),[query,setQuery]=useState(''),[offset,setOffset]=useState(0),[detail,setDetail]=useState<{order:Order;events:unknown[]}>(),[history,setHistory]=useState<History>(),[historyOffset,setHistoryOffset]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false);const lock=useRef(false);
  async function load(q=query,o=offset){setResult(await api<Result>('/admin/orders?'+q+'&offset='+o));}
  useEffect(()=>{const c=new AbortController();api<Result>('/admin/orders',{signal:c.signal}).then(r=>{if(!c.signal.aborted)setResult(r);},e=>{if(!c.signal.aborted)setError(message(e));});return()=>c.abort();},[]);
  async function run(fn:()=>Promise<void>,mutation=false){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(message(e)+(mutation?'；尚未確認儲存，版本衝突請關閉並重新讀取。':'；原有查詢結果保留，請重試。'));}finally{lock.current=false;setBusy(false);}}
- return <section className="pos-page admin-records"><header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 消費紀錄</p><h1>消費紀錄管理</h1><p>依客人、狀態與日期查閱訂單，查看明細與歷史紀錄。</p></div><Link to="/pos">前往 POS →</Link></header>{error&&<Feedback kind="error">{error}</Feedback>}
+ return <section className="pos-page admin-records"><header className="admin-page-heading"><div><p className="admin-eyebrow">館務管理 / 消費紀錄</p><h1>消費紀錄管理</h1><p>依客人、狀態與日期查閱訂單，查看明細與歷史紀錄。</p></div><Link to={guest?'/admin/duty':'/pos'}>{guest?'全場訂單查詢 →':'前往 POS →'}</Link></header>{error&&<Feedback kind="error">{error}</Feedback>}
  <RecordsFilters query={query} busy={busy} ready={!!result} submit={q=>void run(async()=>{await load(q,0);setQuery(q);setOffset(0);})}/>
 
  {!result&&!error&&<Feedback kind="loading" title="消費紀錄讀取中…" />}{result&&<><Feedback kind="info">符合 {result.summary.matched} 筆；有效訂單 {result.summary.effectiveCount} 筆；有效消費 {result.summary.effectiveTotal.toLocaleString('zh-TW')} Gil（不受分頁影響）</Feedback><div className="pos-table"><table><thead><tr><th>訂單／客人</th><th>金額／狀態</th><th>建立／結帳</th><th>人員</th><th>操作</th></tr></thead><tbody>{result.orders.length===0&&<tr><td colSpan={5}><Feedback kind="empty" title="此範圍沒有訂單" compact>請調整篩選條件。</Feedback></td></tr>}{result.orders.map(o=><tr key={o.id}><td>{o.id}<br/>{o.customer.characterName}＠{o.customer.server}</td><td>{o.total.toLocaleString()} Gil<br/>{statusName[o.status]}</td><td>{time(o.createdAt)}<br/>{time(o.completedAt)}</td><td>{o.creator}<br/>{o.completer??'—'}</td><td><button disabled={busy} onClick={()=>void run(async()=>setDetail(await api('/admin/orders/'+o.id)))}>明細</button><button disabled={busy} onClick={()=>void run(async()=>{setHistory(await api<History>('/admin/customers/'+o.customerId+'/history'));setHistoryOffset(0);})}>客人歷史</button></td></tr>)}</tbody></table></div><button disabled={busy||offset===0} onClick={()=>void run(async()=>{await load(query,offset-50);setOffset(v=>v-50);})}>上一頁</button><button disabled={busy||!result.hasMore} onClick={()=>void run(async()=>{await load(query,offset+50);setOffset(v=>v+50);})}>下一頁</button></>}

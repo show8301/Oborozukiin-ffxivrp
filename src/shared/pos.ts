@@ -19,7 +19,7 @@ export type VoidRequest = {
 export type Order = {voidRequests?:VoidRequest[];id:string;customerId:string;customer:Pick<Customer,'characterName'|'server'>;scheduleId:string;schedule:{businessDate:string;startsAt:number;endsAt:number};status:OrderStatus;lines:OrderLine[];note:string;total:number;chargeKind?:ChargeKind;minimumCharge?:number;version:number;createdAt:number;completedAt:number|null;createdBy:string;completedBy:string|null;voidReason:string|null};
 export type PosCatalog = ManagedMenu & {serviceCategoryId?:string|null;staff:{id:string;nickname:string;position:string;version?:number;rpLevels?:string[];offerings?:ExtraService[];personalServices?:(PersonalService&{version?:number})[]}[];schedules:{id:string;businessDate:string;startsAt:number;endsAt:number}[];orderSchedules:{id:string;businessDate:string;startsAt:number;endsAt:number}[];currentScheduleId:string|null};
 export type CheckoutCheck = {order:Order;changes:{menuItemId:string|null;personalServiceId?:string|null;name:string;oldPrice:number;newPrice:number|null;reason:string}[];token:string;updatedLines:OrderLine[];updatedTotal:number};
-export function lineKey(line:LineInput){return (line.personalServiceId?'PERSONAL:'+line.personalServiceId:'MENU:'+line.menuItemId)+':'+(line.staffId??'');}
+export function lineKey(line:Omit<LineInput,'quantity'>){return (line.personalServiceId?'PERSONAL:'+line.personalServiceId:'MENU:'+line.menuItemId)+':'+(line.staffId??'');}
 export function safeTotal(lines:{quantity:number;unitPrice:number}[]) {
   let total=0;
   for(const l of lines){const amount=l.quantity*l.unitPrice;if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(total+amount))throw new RangeError('金額超過安全整數範圍');total+=amount;}

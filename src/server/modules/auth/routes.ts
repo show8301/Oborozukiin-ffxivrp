@@ -1,6 +1,7 @@
+import {orderMode} from '../guest/cutover';
 import { validNewPassword } from "../../../shared/password-policy";
 import { Hono } from "hono";
-import { ApiError, isLocalPhaseTwo, isPhaseTwoAllowed, isStagingTrial, requireLocalPhaseTwo, sameOrigin } from "../../http/api";
+import { ApiError, isLocalPhaseTwo, orderPreview, isPhaseTwoAllowed, isStagingTrial, requireLocalPhaseTwo, sameOrigin } from "../../http/api";
 import type { ApiContext, AppEnv, Role } from "../../http/api";
 import { idField, jsonObject, textField } from "../../http/validation";
 import { passwordTestIterations } from "./password";
@@ -55,8 +56,8 @@ authRoutes.post("/login", requireLocalPhaseTwo, sameOrigin, async (context) => {
   return context.json({ data: { mustChangePassword: result.mustChangePassword } });
 });
 
-authRoutes.get("/me", requireLocalPhaseTwo, limited, (context) =>
-  context.json({ data: publicActor(context.get("actor")) }),
+authRoutes.get("/me", requireLocalPhaseTwo, limited, async (context) =>
+  context.json({ data: { ...publicActor(context.get("actor")), ...(orderPreview(context)?{orderMode:await orderMode(context.env.DB)}:{}), ...(orderPreview(context) && context.get("actor").guestDesk ? {guestDesk:true} : {}) } }),
 );
 
 authRoutes.post("/logout", requireLocalPhaseTwo, sameOrigin, limited, async (context) => {

@@ -1,0 +1,42 @@
+.guest-entry{min-height:100svh;background:radial-gradient(ellipse at top,#493641,#211d29 68%);padding:clamp(1rem,8vh,6rem) 1rem;box-sizing:border-box;display:grid;place-items:start center;color:#faeee0}
+.arrival{width:min(100%,30rem);box-sizing:border-box;background:#282431;color:#f5eadc;border:1px solid #856b59;border-radius:1rem;padding:clamp(1rem,4vw,2.25rem);line-height:1.6;overflow-wrap:anywhere;text-align:left;box-shadow:0 1rem 3rem #100a181f}
+.arrival.arrival-desk{width:100%;max-width:64rem;margin:1rem auto}
+.arrival header{border-bottom:1px solid #846a58;margin-bottom:1.3rem;padding-bottom:1rem}
+.arrival :is(h1,h2,h3,p){margin:.3rem 0 .8rem;color:inherit}
+.arrival h1{font:600 clamp(1.55rem,4vw,2.15rem)/1.35 serif;letter-spacing:.07em}
+.arrival header p,.arrival small,.arrival a{color:#e8ceaa}
+.arrival form,.arrival fieldset,.arrival label,.arrival-copy,.arrival-columns,.arrival-columns>section{display:grid;gap:.8rem;min-width:0;align-content:start}
+.arrival fieldset{border:0;padding:0;margin:0}
+.arrival label{gap:.3rem}
+.arrival .arrival-error{padding:.8rem;border-left:3px solid #ffb7b1;background:#542f37;color:#ffe5de}
+.arrival :is(input,button,select){display:block;font:inherit;min-width:0;width:100%;max-width:100%;box-sizing:border-box;padding:.65rem .75rem;min-height:46px;border:1px solid #9b8476;border-radius:.45rem;color:#fff4e4;background:#201d26}
+.arrival :is(input,button,select,a):focus-visible{outline:2px solid #ffd6a3;outline-offset:3px}
+.arrival button{cursor:pointer;background:#473944}
+.arrival button:hover{border-color:#ffe1bb}
+.arrival button.accent{background:#ecd1a9;color:#342232;font-weight:700}
+.arrival button:disabled{opacity:.65;cursor:wait}
+.arrival-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.arrival-actions button{flex:1 0 9rem}
+.arrival-copy input{font-family:monospace;font-size:1rem}
+.arrival-copy input[aria-label="入場碼"],.arrival input[inputmode="numeric"]{text-align:center;font:600 1.9rem/1.4 monospace;letter-spacing:.2em}
+.guest-entry .arrival>a{display:block;margin-top:1.5rem;text-align:center}
+.arrival article{padding:.65rem 0;border-top:1px solid #81695b}
+@media(min-width:850px){.arrival-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}}
+
+.arrival.cutover-panel{margin-inline:auto;max-width:45rem;width:100%}
+.arrival.cutover-panel>article{padding:1rem 0;border-block-start:1px solid #ad906955}
+.arrival.cutover-panel>article button{margin-block:.4rem}
+.guest-entry .arrival input{font-size:max(16px,1rem)}
+.guest-entry .arrival input[autocomplete="one-time-code"]{letter-spacing:.3em;font-variant-numeric:tabular-nums;text-align:center}
+.guest-entry .arrival :focus-visible,.arrival.duty-panel :focus-visible{outline:2px solid #f3c58b;outline-offset:3px}
+.guest-entry{padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
+
+.arrival.cutover-panel a{display:inline-block;padding-block:.65rem;text-underline-offset:.2em}
+.arrival.cutover-panel article{overflow-wrap:anywhere}
+.arrival.cutover-panel h2{font-size:1.2rem;line-height:1.55}
+.arrival.cutover-panel button{min-height:44px}
+.arrival.cutover-panel button[disabled]{cursor:not-allowed;opacity:.65}
+@media(max-width:420px){
+ .arrival.cutover-panel .accent,.arrival.arrival-desk label input,.arrival.arrival-desk select{font-size:1rem}
+ .arrival.cutover-panel h1{font-size:1.4rem}
+}

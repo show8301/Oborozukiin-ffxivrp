@@ -53,6 +53,7 @@ async function prepareConfig() {
     triggers: { crons: ['17 * * * *'] },
     ...(environment === "staging" ? { vars: {
       DEPLOYMENT_ENV: 'staging',
+      STAGING_GUEST_TRIAL: 'enabled',
       MEDIA_CLEANUP_ENABLED: 'enabled',
       STAGING_AUTH_TRIAL: "enabled",
       STAGING_MEDIA_TRIAL: "enabled",

@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api, jsonRequest, message } from "../api";
 
-export type Session = { payrollManager?: boolean; mustChangePassword: boolean; roles: string[]; staffId: string | null; username: string; expiresAt: number };
+export type Session = { orderMode?: import("../../../shared/cutover").Mode; guestDesk?: boolean; payrollManager?: boolean; mustChangePassword: boolean; roles: string[]; staffId: string | null; username: string; expiresAt: number };
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export function LoginPage() {
         username: data.get("username"), password: data.get("password"),
       }));
       const current = await api<Session>("/auth/me");
-      navigate(result.mustChangePassword ? "/change-password" : current.roles.includes("ADMIN") ? "/admin/users" : current.roles.includes("POS_OPERATOR") && !(current.roles.includes("STAFF") && current.staffId) ? "/pos" : "/staff-portal", { replace: true });
+      navigate(result.mustChangePassword ? "/change-password" : current.roles.includes("ADMIN") ? "/admin/users" : current.roles.includes("POS_OPERATOR") && current.orderMode!=="LIVE" && current.orderMode!=="RECOVERY" && !(current.roles.includes("STAFF") && current.staffId) ? "/pos" : current.roles.includes("STAFF") ? "/staff-portal" : "/account", { replace: true });
     } catch (error) {
       setError(message(error));
     } finally {

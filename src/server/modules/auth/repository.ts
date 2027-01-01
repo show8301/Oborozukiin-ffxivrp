@@ -37,6 +37,7 @@ async function findSession(db: D1Database, tokenHash: string, now: number, crede
     id: row.id, username: row.username, tokenHash, staffId: row.staff_id,
     mustChangePassword: !!row.must_change_password, credentialVersion: row.credential_version,
     roles: ROLES.filter((role) => roleCodes.includes(role)), expiresAt: row.expires_at,
+    guestDesk:roleCodes.includes("ADMIN") || (roleCodes.includes("STAFF") && row.position==="FRONT_DESK"),
     payrollManager:roleCodes.includes("STAFF")&&["OWNER","DEPUTY","MANAGER"].includes(row.position??""),
   };
   return { actor, passwordHash: row.password_hash };

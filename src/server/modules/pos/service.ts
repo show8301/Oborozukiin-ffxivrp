@@ -69,7 +69,10 @@ function sourceVersions(c:ServiceCatalog,lines:LineInput[]){
  personal:[...new Set(lines.flatMap(l=>l.personalServiceId?[l.personalServiceId]:[]))].sort().map(id=>({id,version:c.serviceVersions.find(s=>s.id===id)?.version??null})),
  staff:[...new Set(lines.flatMap(l=>l.staffId?[l.staffId]:[]))].sort().map(id=>({id,version:c.staff.find(s=>s.id===id)?.version??null}))};
 }
-function sourceGuards(db:D1Database,c:ServiceCatalog,lines:LineInput[]){
+export function appointmentSources(db:D1Database,id:string){
+ return db.prepare(`INSERT INTO appointment_sources SELECT ?,CASE WHEN json_extract(value,'$.personalServiceId') IS NULL THEN 'MENU' ELSE 'PERSONAL' END,COALESCE(json_extract(value,'$.personalServiceId'),json_extract(value,'$.menuItemId')),json_extract(value,'$.menuItemId'),json_extract(value,'$.personalServiceId'),json_extract(value,'$.staffId'),json_extract(value,'$.quantity'),NULL,COALESCE(json_extract(value,'$.unitLabel'),''),json_extract(value,'$.quantity')*json_extract(value,'$.unitPrice'),value FROM json_each((SELECT cart_json FROM orders WHERE id=?)) WHERE json_extract(value,'$.isAppointment')=1`).bind(id,id);
+}
+export function sourceGuards(db:D1Database,c:ServiceCatalog,lines:LineInput[]){
  const versions=sourceVersions(c,lines);
  return (['menu','staff','personal'] as const).map(type=>guard(db,`NOT EXISTS(SELECT 1 FROM json_each(?) e LEFT JOIN ${type==='menu'?'menu_items':type==='staff'?'staff_profiles':'personal_services'} m ON m.id=json_extract(e.value,'$.id') ${type==='staff'?"AND m.employment_status='ACTIVE'":type==='personal'?'AND m.deleted_at IS NULL':''} WHERE (json_extract(e.value,'$.version') IS NULL AND m.id IS NOT NULL) OR (json_extract(e.value,'$.version') IS NOT NULL AND (m.id IS NULL OR m.version<>json_extract(e.value,'$.version'))))`,[JSON.stringify(versions[type])]));
 }
@@ -83,7 +86,7 @@ function currentLine(c:ServiceCatalog,l:LineInput):OrderLine|null{
  if(!item?.isActive || item.isAppointment!==!!l.staffId || item.isAppointment&&(!staff||!canProvide(item.serviceCode,staff.rpLevels??[],staff.offerings??[])))return null;
  return {...l,name:item.name,unitPrice:item.price,unitLabel:item.unitLabel,isAppointment:item.isAppointment,unitMinutes:null,staffName:staff?.nickname??null};
 }
-function cartLines(c:ServiceCatalog,inputs:LineInput[],previousLines:OrderLine[]=[]){
+export function cartLines(c:ServiceCatalog,inputs:LineInput[],previousLines:OrderLine[]=[]){
  const merged=new Map<string,LineInput>();
  for(const l of inputs){const k=lineKey(l),q=(merged.get(k)?.quantity??0)+l.quantity;if(!Number.isSafeInteger(q)||q<1)throw new ApiError('VALIDATION_FAILED','quantity');merged.set(k,{...l,quantity:q});}
  const lines=[...merged.values()].map(l=>{
@@ -123,9 +126,12 @@ const requestRows=`SELECT r.id,r.occurred_at AS requestedAt,json_extract(r.detai
   json_extract(v.detail_json,'$.detail.reason') AS reviewReason
   FROM order_events r LEFT JOIN order_events v ON v.order_id=r.order_id AND v.action='VOID_REVIEW'
   AND json_extract(v.detail_json,'$.detail.application')=r.id`;
-const pendingSql=`SELECT 1 FROM order_events r WHERE r.order_id=? AND r.action='VOID_REQUEST'
+export function pendingApplication(source:'?'|'o.receipt_id'){
+ return `FROM order_events r WHERE r.order_id=${source} AND r.action='VOID_REQUEST'
   AND NOT EXISTS(SELECT 1 FROM order_events v WHERE v.order_id=r.order_id AND v.action='VOID_REVIEW'
     AND json_extract(v.detail_json,'$.detail.application')=r.id)`;
+}
+const pendingSql='SELECT 1 '+pendingApplication('?');
 
 export async function pendingVoids(db:D1Database){
   return (await db.prepare(`SELECT o.id,o.version,o.total,o.schedule_id AS scheduleId,
@@ -145,12 +151,18 @@ export async function requestVoid(db:D1Database,actor:Actor,id:string,key:string
   const now=Date.now();
   await commit(db,actor,key,JSON.stringify({id,version,reason,action:'requestVoid'}),id,[
     guard(db,"NOT EXISTS(SELECT 1 FROM user_roles WHERE user_id=? AND role_code='ADMIN')",[actor.id]),
+    ...voidRequestStatements(db,actor,id,key,version,reason,requestId,now),
+  ]);
+}
+
+export function voidRequestStatements(db:D1Database,actor:Actor,id:string,key:string,version:number,reason:string,requestId:string,now:number){
+  return [
     orderGuard(db,id,version,'COMPLETED'),
     guard(db,'NOT EXISTS('+pendingSql+')',[id]),
     db.prepare("INSERT INTO order_events VALUES(?,?,?,'VOID_REQUEST',?,?)").bind(key,id,actor.id,JSON.stringify({requestId,detail:{reason}}),now),
     db.prepare('UPDATE orders SET version=version+1 WHERE id=?').bind(id),
     audit(db,actor.id,'ORDER_VOID_REQUEST',id,now,requestId),
-  ]);
+  ];
 }
 
 export async function finalize(db:D1Database,actor:Actor,id:string,key:string,version:number,action:'sync'|'complete'|'cancel'|'void',expectedTotal:number|null,token:string|null,reason:string,requestId:string,review?:Review){
@@ -167,7 +179,7 @@ export async function finalize(db:D1Database,actor:Actor,id:string,key:string,ve
       const customer=await db.prepare(`SELECT ${customerColumns} FROM customers WHERE id=?`).bind(order.customerId).first<Customer>();if(!customer)throw new ApiError('CONFLICT');
       statements.push(guard(db,'EXISTS(SELECT 1 FROM customers WHERE id=? AND version=?)',[customer.id,customer.version]));
       statements.push(db.prepare("UPDATE orders SET status='COMPLETED',customer_json=?,completed_by=?,completed_at=?,version=version+1,updated_at=? WHERE id=?").bind(JSON.stringify({characterName:customer.characterName,server:customer.server}),actor.id,now,now,id));
-      statements.push(db.prepare(`INSERT INTO appointment_sources SELECT ?,CASE WHEN json_extract(value,'$.personalServiceId') IS NULL THEN 'MENU' ELSE 'PERSONAL' END,COALESCE(json_extract(value,'$.personalServiceId'),json_extract(value,'$.menuItemId')),json_extract(value,'$.menuItemId'),json_extract(value,'$.personalServiceId'),json_extract(value,'$.staffId'),json_extract(value,'$.quantity'),NULL,COALESCE(json_extract(value,'$.unitLabel'),''),json_extract(value,'$.quantity')*json_extract(value,'$.unitPrice'),value FROM json_each(?) WHERE json_extract(value,'$.isAppointment')=1`).bind(id,JSON.stringify(order.lines)));
+      statements.push(appointmentSources(db,id));
 
     }
   }else if(action==='cancel')statements.push(db.prepare("UPDATE orders SET status='CANCELLED',cancelled_by=?,cancelled_at=?,version=version+1,updated_at=? WHERE id=?").bind(actor.id,now,now,id));
@@ -205,9 +217,9 @@ export async function createDraft(db:D1Database,actor:Actor,key:string,id:string
   event(db,actor,id,'OPENED',{scheduleId,lines,note,minimumCharge:charge,chargeKind:'SEAT'},requestId),audit(db,actor.id,'ORDER_CREATED',id,now,requestId),
  ]);
 }
-export async function listOrders(db:D1Database,scheduleId:string,search:string,otherOpen:boolean,offset:number):Promise<OrderList>{
+export async function listOrders(db:D1Database,scheduleId:string,search:string,otherOpen:boolean,offset:number,admin=false):Promise<OrderList>{
  const where=otherOpen?"status='OPEN' AND schedule_id<>?":"schedule_id=?";
- const rows=await db.prepare(`SELECT id,customer_json,schedule_id,schedule_json,status,total FROM orders WHERE ${where} AND instr(json_extract(customer_json,'$.characterName'),?)>0 ORDER BY created_at DESC,id DESC LIMIT 101 OFFSET ?`).bind(scheduleId,search,offset).all<{id:string;customer_json:string;schedule_id:string;schedule_json:string;status:OrderSummary['status'];total:number}>();
+ const rows=await db.prepare(`SELECT id,customer_json,schedule_id,schedule_json,status,total FROM orders WHERE ${where} ${admin?'':"AND NOT EXISTS(SELECT 1 FROM order_events p WHERE p.order_id=orders.id AND p.action='GUEST_PAYMENT')"} AND instr(json_extract(customer_json,'$.characterName'),?)>0 ORDER BY created_at DESC,id DESC LIMIT 101 OFFSET ?`).bind(scheduleId,search,offset).all<{id:string;customer_json:string;schedule_id:string;schedule_json:string;status:OrderSummary['status'];total:number}>();
  return {orders:rows.results.slice(0,100).map(r=>({id:r.id,customer:JSON.parse(r.customer_json) as OrderSummary['customer'],scheduleId:r.schedule_id,schedule:JSON.parse(r.schedule_json) as OrderSummary['schedule'],status:r.status,total:r.total})),hasMore:rows.results.length>100};
 }
 

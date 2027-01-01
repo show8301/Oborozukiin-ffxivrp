@@ -6,6 +6,19 @@ import { migrate } from "./phase-two-fixture";
 
 const settings = { ...env, LOCAL_PHASE_TWO: undefined, STAGING_AUTH_TRIAL: "enabled",
   STAGING_MEDIA_TRIAL: "enabled", STAGING_PBKDF2_ITERATIONS: "5000" } as unknown as WorkerEnv;
+it('only opens ordering on the approved Staging host, environment and trial flags',async()=>{
+ const mode=async(origin:string,bindings:Record<string,string|undefined>)=>app.request(
+  origin+'/api/guest/availability',{}, {...settings,...bindings} as WorkerEnv);
+ const trial={DEPLOYMENT_ENV:'staging',STAGING_GUEST_TRIAL:'enabled'};
+ const site='https://dev.oborozuki-in.net';
+ expect((await mode(site,trial)).status).toBe(200);
+ for(const url of ['http://dev.oborozuki-in.net','https://oborozuki-in.net','https://oborozuki-staging.workers.dev']){
+  expect((await mode(url,trial)).status).toBe(404);
+ }
+ for(const extra of [{DEPLOYMENT_ENV:'production'},{STAGING_GUEST_TRIAL:undefined},{STAGING_AUTH_TRIAL:'disabled'}]){
+  expect((await mode(site,{...trial,...extra})).status).toBe(404);
+ }
+});
 beforeEach(async () => { await reset(); await migrate(); });
 it("opens only the exact Staging host, fails closed without 5000, and keeps Production closed", async () => {
   const request = (origin: string, vars = settings) => app.request(origin + "/api/auth/me", {}, vars);

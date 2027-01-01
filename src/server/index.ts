@@ -1,3 +1,5 @@
+import {cutoverRoutes} from './modules/guest/cutover';
+import { guestRoutes } from './modules/guest/routes';
 import { publicMetadata } from '../shared/public-metadata';
 import { publicHead } from './http/public-head';
 import { payrollRoutes } from './modules/payroll/routes';
@@ -24,6 +26,8 @@ app.use('*', securityHeaders);
 app.use("/api/*", apiHeaders);
 app.route("/api/health", healthRoutes);
 app.route("/api/payroll", payrollRoutes);
+app.route("/api/admin/cutover", cutoverRoutes);
+app.route("/api/guest", guestRoutes);
 app.route("/api/pos", posRoutes);
 app.route("/api/admin/orders", adminOrderRoutes);
 app.route("/api/admin/customers", adminCustomerRoutes);

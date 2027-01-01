@@ -19,6 +19,7 @@ export default defineConfig({
             wrangler: { configPath: "./wrangler.jsonc" },
             miniflare: {
               bindings: {
+                GUEST_CODE_SECRET: crypto.randomUUID(),
                 TEST_MIGRATIONS: await readD1Migrations(fixtures),
                 APP_MIGRATIONS: await readD1Migrations(fileURLToPath(new URL("./migrations", import.meta.url))),
               },

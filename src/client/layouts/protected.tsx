@@ -13,7 +13,7 @@ const navigation = [
   ["菜單管理", "/admin/menu"], ["消費紀錄管理", "/admin/orders"], ["營業規劃管理", "/admin/schedules"],
 ] as const;
 
-export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password" | "pos" | "payroll" }) {
+export function ProtectedLayout({ area }: { area: "desk" | "admin" | "staff" | "password" | "pos" | "payroll" }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
@@ -55,8 +55,9 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
     }, Math.max(0, session.expiresAt - Date.now()));
     return () => window.clearTimeout(timer);
   }, [session, navigate]);
+  const live=session?.orderMode==="LIVE"||session?.orderMode==="RECOVERY";
   const permitted = session && (area === "password" || !session.mustChangePassword &&
-    (area === "payroll" ? session.roles.includes("STAFF") && !!session.staffId : area === "admin" ? session.roles.includes("ADMIN") : area === "pos" ? session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") : session.roles.includes("STAFF") && !!session.staffId));
+    (area === "desk" ? !!session.guestDesk : area === "payroll" ? session.roles.includes("STAFF") && !!session.staffId : area === "admin" ? session.roles.includes("ADMIN") : area === "pos" ? !live && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") : session.roles.includes("STAFF") && !!session.staffId));
   async function logout() {
     if (busy || !confirmUnsavedNavigation()) return;
     setBusy(true);
@@ -67,7 +68,7 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
   function selectPage() { setOpen(false); requestAnimationFrame(() => content.current?.focus()); }
   return <div className={"portal-shell portal-designed portal-dark portal-"+area}>
     <a className="portal-skip" href="#portal-main">跳至主要內容</a>
-    <header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">{area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : area === "payroll" ? "薪資管理" : "帳號安全"}</span>
+    <header className="portal-header"><Link className="portal-brand" to="/">朧月館</Link><span className="portal-area">{area === "desk" ? "櫃檯入場" : area === "admin" ? "管理後台" : area === "staff" ? "本人專區" : area === "pos" ? "POS 點餐結帳" : area === "payroll" ? "薪資管理" : "帳號安全"}</span>
       {session && <><span className="portal-username">{session.username}</span><button disabled={busy} onClick={() => void logout()}>登出</button></>}
     </header>
     {problem && <Feedback kind="error">{problem} <button onClick={() => setRevision((v) => v + 1)}>重試</button></Feedback>}
@@ -83,8 +84,12 @@ export function ProtectedLayout({ area }: { area: "admin" | "staff" | "password"
               ? <NavLink key={name} to={path} onClick={selectPage}>{name}</NavLink>
               : <button key={name} disabled>{name} <small>開發中</small></button>)}</>}
             <p className={!session.mustChangePassword && session.roles.includes("ADMIN") ? "portal-nav-divider" : "portal-nav-caption"}>工作與帳號</p>
+            {session.orderMode && !session.mustChangePassword && session.roles.includes("ADMIN") && <NavLink to="/admin/cutover" onClick={selectPage}>點餐入口切換</NavLink>}
+            {live && !session.mustChangePassword && session.roles.includes("ADMIN") && <NavLink to="/admin/duty" onClick={selectPage}>全場訂單查詢</NavLink>}
+            {live && !session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <NavLink to="/staff-portal/duty" onClick={selectPage}>開始當班與接單</NavLink>}
+            {live && !session.mustChangePassword && session.guestDesk && <NavLink to="/desk" onClick={selectPage}>櫃檯入場</NavLink>}
             {!session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <><NavLink to="/staff-portal" end onClick={selectPage}>本人資料維護</NavLink><NavLink to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</NavLink></>}
-            {!session.mustChangePassword && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") && <NavLink to="/pos" onClick={selectPage}>POS 點餐結帳</NavLink>}
+            {!live && !session.mustChangePassword && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") && <NavLink to="/pos" onClick={selectPage}>POS 點餐結帳</NavLink>}
             {!session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <NavLink to="/payroll" onClick={selectPage}>{session.payrollManager?"薪資與出席管理":"本人薪資查詢"}</NavLink>}
             <NavLink to="/change-password" onClick={selectPage}>修改密碼</NavLink>
             <Link to="/" onClick={selectPage}>公開網站</Link>

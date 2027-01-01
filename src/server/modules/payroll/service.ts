@@ -29,6 +29,10 @@ export async function preview(db:D1Database,scheduleId:string):Promise<PayrollPr
  db.prepare('SELECT staff_json FROM payroll_attendance WHERE schedule_id=?').bind(scheduleId),
  db.prepare("SELECT id,nickname,position,employment_status AS employmentStatus FROM staff_profiles ORDER BY sort_order,id"),
  db.prepare('SELECT id,version,status,total,cart_json,charge_kind,minimum_charge FROM orders WHERE schedule_id=? ORDER BY id').bind(scheduleId),
+ db.prepare(`SELECT stopped_at,
+  EXISTS(SELECT 1 FROM guest_submissions s JOIN guest_orders o ON o.submission_id=s.id
+   WHERE s.schedule_id=g.schedule_id AND o.state IN ('PENDING','ACCEPTED')) AS outstanding
+  FROM guest_shifts g WHERE g.schedule_id=?`).bind(scheduleId),
  ]);
  const schedule=(results[0]!.results[0] as (PayrollPreview['schedule']&{version:number})|undefined)??await resolveSchedule(db,scheduleId);if(!schedule)throw new ApiError('NOT_FOUND');
  const staff=results[2]!.results as (PayrollPreview['staff'][number]&{employmentStatus:string})[],att=results[1]!.results[0] as {staff_json:string}|undefined,attendance=att?JSON.parse(att.staff_json) as string[]:[];
@@ -38,7 +42,8 @@ export async function preview(db:D1Database,scheduleId:string):Promise<PayrollPr
  for(const o of orders.filter(o=>o.status==='COMPLETED')){publicAmount+=BigInt(o.minimumCharge);for(const l of o.lines){const amount=BigInt(l.quantity)*BigInt(l.unitPrice);if(l.isAppointment&&l.staffId)personal.set(l.staffId,(personal.get(l.staffId)??0n)+amount);else publicAmount+=amount;}}
  const openOrders=orders.filter(o=>o.status==='OPEN').length,unassignedStaff=[...personal.keys()].filter(id=>!attendance.includes(id)),pending=await debts(db);
  const rows:PayRow[]=attendance.map(id=>{const p=staff.find(p=>p.id===id);if(!p)throw new ApiError('CONFLICT');const calc=calculatePay(BASES[p.position],p.position==='PART_TIME'?60:70,publicAmount,personal.get(id)??0n,attendance.length);const debt=pending.filter(d=>d.staff_id===id&&d.starts_at<schedule.startsAt).reduce((n,d)=>n+BigInt(d.remaining),0n),deduction=safeGil(debt>BigInt(calc.gross)?BigInt(calc.gross):debt);return {...calc,staffId:id,nickname:p.nickname,position:p.position,deduction,net:calc.gross-deduction};});
- const blockers=[...(schedule.status!=='CONFIRMED'?['場次尚未確認或已取消']:[]),...(openOrders?['仍有未結帳訂單']:[]),...(!att||!attendance.length?['尚未確認非空實際出席名單']:[]),...(unassignedStaff.length?['成交服務歸屬者未列實際出席，請先釐清']:[])];
+ const shift=results[4]!.results[0] as {stopped_at:number|null;outstanding:number}|undefined;
+ const blockers=[...(shift?.stopped_at===null?['尚未停止點餐']:[]),...(shift?.outstanding?['仍有待接或待收款訂單']:[]),...(schedule.status!=='CONFIRMED'?['場次尚未確認或已取消']:[]),...(openOrders?['仍有未結帳訂單']:[]),...(!att||!attendance.length?['尚未確認非空實際出席名單']:[]),...(unassignedStaff.length?['成交服務歸屬者未列實際出席，請先釐清']:[])];
  const token=await digest(JSON.stringify({revision,scheduleId,scheduleVersion:schedule.version,status:schedule.status}));return {revision,scheduleVersion:schedule.version,schedule,staff:staff.map(({id,nickname,position,employmentStatus})=>({id,nickname,position,employmentStatus})),attendance,attendanceConfirmed:!!att,orders,rows,blockers,openOrders,unassignedStaff,publicAmount:publicAmount.toString(),token,settled:false};
 }
 export async function confirmAttendance(db:D1Database,actor:Actor,scheduleId:string,key:string,token:string,ids:string[],requestId:string){
