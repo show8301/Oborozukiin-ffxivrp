@@ -18,6 +18,10 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
  const [round,setRound]=useState(0);
  const [receipt,setReceipt]=useState<SubmissionReceipt>();
  const review=useRef<HTMLDialogElement>(null);
+ const resultMessage=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  if(notice)resultMessage.current?.focus();
+ },[notice]);
  const lock=useRef(false);
  const bag=useRef<HTMLDivElement>(null);
  const key=menu&&draftKey(menu,consumer);
@@ -78,9 +82,12 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
  function product(item:GuestProduct){
   const previous=lines.find(l=>lineKey(l)===lineKey(item));
   const disabled=!!previous&&!!check(menu!,previous);
-  return <button type="button" key={lineKey(item)} disabled={blocked||disabled} onClick={()=>change(item,(previous?.quantity??0)+1)}>
+  return <button type="button" className={previous?"chosen":undefined} key={lineKey(item)} disabled={blocked||disabled} onClick={()=>change(item,(previous?.quantity??0)+1)}>
    <strong>{item.name}</strong><span>{gil(item.unitPrice)} ／ {item.unitLabel}</span>
-   <small>{disabled?'請先調整草稿':previous?'已選 '+previous.quantity+' · 再加一份':'＋ 加入'}</small>
+   <small>{disabled?'請先調整草稿':<>
+    {previous&&<span className="selected-count" key={previous.quantity}>已選 {previous.quantity}．</span>}
+    <span className="add-label">＋加入</span>
+   </>}</small>
   </button>;
  }
  async function send(){
@@ -90,7 +97,9 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
    const result=await api<SubmissionReceipt>('/guest/submit',jsonRequest('POST',{
     id:draft.id,schedule:menu.schedule,operator:entry,consumer,lines
    }));
-   setReceipt(result);setNotice('已送出，消費歸屬 '+buyer.characterName+' ＠ '+buyer.server);
+   setReceipt(result);
+   const amount=result.tickets.reduce((sum,t)=>sum+t.total,0);
+   setNotice('已送出訂單 · '+buyer.characterName+' ＠ '+buyer.server+' · '+gil(amount).replace(' Gil','\u00a0Gil'));
    try{
     const latest=restore(key);
     if(latest.id===draft.id){localStorage.removeItem(key);setDraft(fresh());}
@@ -99,6 +108,7 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
    refresh();
   }catch(e){
    if(e instanceof RequestError&&[401,403].includes(e.status))setUnavailable(true);
+   setReceipt(undefined);
    setNotice(e instanceof RequestError&&[400,409].includes(e.status)?
     '本次全部退回，請核對反灰項目或價格，草稿已保留。':
     '尚未確認送出結果，請保留原草稿重試，避免重複下單。');
@@ -108,27 +118,29 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
  }
  const who=buyer?buyer.characterName+' ＠ '+buyer.server:'已無法代點';
  return <section className="guest-cart" aria-label="點餐區">
-  <div className="cart-title"><h2>點餐</h2><button disabled={blocked} onClick={()=>{reload();refresh();}}>{loading?'更新中…':'更新菜單'}</button></div>
-  <label>消費者
-   <select value={consumer} disabled={blocked} onChange={e=>{
+  <div className="cart-title">
+   <h2 id="order-for">下單貴客</h2>
+   <select aria-labelledby="order-for" value={consumer} disabled={blocked} onChange={e=>{
     setConsumer(e.target.value);setDraft(undefined);setProvider('');setError('');setReceipt(undefined);setNotice('');
    }}>
     {!buyer&&<option value={consumer}>已無法代點</option>}
     {menu.members.map(m=><option key={m.id} value={m.id}>{m.id===entry?'本人 · ':''}{m.characterName} ＠ {m.server}</option>)}
    </select>
-  </label>
-  <p>每人分開保留草稿。代點金額歸選定的消費者。</p>
+   <button disabled={blocked} onClick={()=>{reload();refresh();}}>{loading?'更新中…':'更新菜單'}</button>
+  </div>
   {error&&<p role="alert" className="arrival-error">{error}</p>}
-  {notice&&<div role="status" className="order-notice">{notice}
+  {notice&&<div ref={resultMessage} tabIndex={-1} role="status" className="order-notice">{notice}
+   {receipt&&<p>請貴客稍坐休息，將儘速為您服務</p>}
    {receipt?.tickets.map(t=><p key={t.id}>{t.service?'服務單':'茶點單'} · {t.id.slice(0,8)} · {gil(t.total)}</p>)}
   </div>}
-  <a className="jump-cart" href="#cart" onClick={e=>{e.preventDefault();bag.current?.scrollIntoView();bag.current?.focus();}}>查看草稿（{lines.length} 項） · {total===null?'請調整數量':gil(total)}</a>
+  <a className="jump-cart" href="#cart" onClick={e=>{e.preventDefault();bag.current?.scrollIntoView();bag.current?.focus();}}><span>{who}</span>購物車（{lines.length} 項） · {total===null?'請調整數量':gil(total)}</a>
+  <nav aria-label="菜單分類"><a href="#tea">茶點</a><a href="#service">指名服務</a></nav>
   <div className="order-grid">
    <div>
-    <h3>茶點</h3>
+    <h3 id="tea" tabIndex={-1}>茶點</h3>
     <div className="order-products">{menu.refreshments.map(product)}</div>
     {!menu.refreshments.length&&<p>目前沒有供應的茶點。</p>}
-    <h3>指定服務</h3>
+    <h3 id="service" tabIndex={-1}>指名服務</h3>
     <label>選擇店員<select value={provider} disabled={blocked} onChange={e=>setProvider(e.target.value)}>
      <option value="">請選擇可接單的店員</option>
      {menu.providers.map(p=><option key={p.id} value={p.id} disabled={p.status!=='READY'}>{p.nickname} · {p.status==='BUSY'?'忙碌中':p.status==='PAUSED'?'暫停接單':'可接單'}</option>)}
@@ -137,7 +149,8 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
     {providerRow?.status==='READY'&&<div className="order-products">{providerRow.items.map(product)}</div>}
    </div>
    <div tabIndex={-1} ref={bag} id="cart">
-    <h3>購物車 · {who}</h3>
+    <h3>購物車</h3>
+    <p className="cart-owner">{who}</p>
     {!lines.length&&<p>尚未選擇品項。</p>}
     {lines.map((line,i)=>{
      const problem=problems[i];
@@ -149,7 +162,7 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
       </div>}
       <div className="cart-step">
        <button aria-label={'減少'+line.name} disabled={blocked||line.quantity<=1} onClick={()=>change(line,line.quantity-1)}>−</button>
-       <output>{line.quantity}</output>
+       <output key={line.quantity}>{line.quantity}</output>
        <button aria-label={'增加'+line.name} disabled={blocked||!!problem} onClick={()=>change(line,line.quantity+1)}>＋</button>
        <button disabled={blocked} onClick={()=>change(line,0)}>移除</button>
       </div>
@@ -161,11 +174,14 @@ export function GuestCart({entry,refresh}:{entry:string;refresh:()=>void}){
    </div>
   </div>
   <dialog ref={review} aria-labelledby="order-title" onCancel={e=>{if(busy)e.preventDefault();}}>
-   <h2 id="order-title">確認消費歸屬</h2>
-   <p>本次計入 <strong>{who}</strong> 的消費，送出後不能直接改歸屬。</p>
-   {lines.map(l=><article key={lineKey(l)}>{l.name} {l.staffName} · {gil(l.unitPrice)} × {l.quantity} {l.unitLabel} ＝ {gil(l.unitPrice*l.quantity)}</article>)}
+   <h2 id="order-title">確認訂單</h2>
+   <p>請再次確認 <strong>{who}</strong> 的訂單。</p>
+   {lines.map(l=><article key={lineKey(l)}>
+    <div>{l.name} {l.staffName}</div>
+    <small>{gil(l.unitPrice)} × {l.quantity} {l.unitLabel}</small>
+    <strong>{gil(l.unitPrice*l.quantity)}</strong>
+   </article>)}
    <h3>合計 {total===null?'超出範圍':gil(total)}</h3>
-   <p>茶點合成一張單，每位店員的服務各一張。</p>
    <button className="accent" disabled={!ready||busy||total===null} onClick={()=>void send()}>{busy?'送出中…':'確認送出'}</button>
    <button disabled={busy} onClick={()=>review.current?.close()}>返回修改</button>
   </dialog>

@@ -38,15 +38,16 @@ export function SupervisorBoard(){
   return ()=>controller.abort();
  },[revision]);
  return <section className="arrival duty-panel board-admin">
-  <h1>全場訂單查詢</h1>
-  <p>可跨場查閱茶點與指定服務。實際接單與收款請用當班身分。</p>
-  <button onClick={()=>{setError('');setRevision(n=>n+1);}}>更新場次</button>
+  <header className="venue-head">
+   <h1>場次訂單與作廢審核</h1>
+   <button onClick={()=>{setError('');setRevision(n=>n+1);}}>更新場次</button>
+  </header>
   {error&&<p role="alert">{error}</p>}
   {!slots?.length?<p>{slots?'尚無場次。':'正在載入…'}</p>:
    <label>選擇營業場次<select value={id} onChange={e=>setId(e.target.value)}>
     {slots.map(slot=><option key={slot.id} value={slot.id}>{slot.businessDate} · {clock(slot.startsAt)} · {slot.stopped?'已停止點餐':'營業中'}</option>)}
    </select></label>}
-  <p><a href="/admin/orders">查詢消費紀錄與客人歷史</a></p>
+  <p><a href="/admin/orders">消費紀錄與客人歷史</a></p>
   <Closing onStop={()=>setRevision(n=>n+1)} revision={revision}/>
   {id&&<ShiftBoard key={id} schedule={id} revision={revision} readOnly/>}
  </section>;
@@ -76,6 +77,7 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
  const [phrase,setPhrase]=useState('');
  const lock=useRef(false);
  const modal=useRef<HTMLDialogElement>(null);
+ const cancelButton=useRef<HTMLButtonElement>(null);
  const anchor=useRef<HTMLButtonElement|null>(null);
  const title=useRef<HTMLHeadingElement>(null);
  const [attempt,setAttempt]=useState(0);
@@ -88,7 +90,10 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
   return ()=>controller.abort();
  },[schedule,revision,offset,attempt,reviews]);
  useEffect(()=>{
-  if(selection&&!modal.current?.open)modal.current?.showModal();
+  if(selection&&!modal.current?.open){
+   modal.current?.showModal();
+   cancelButton.current?.focus();
+  }
  },[selection]);
  function reload(){
   setNotice('');if(onChange)onChange();else setAttempt(n=>n+1);
@@ -118,9 +123,9 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
   }
  }
  function control(row:BoardTicket,action:keyof typeof actions){
-  return <button disabled={busy} className={action==='REJECT'?'danger':'accent'} onClick={e=>{
+  return <button disabled={busy} className={action==='ACCEPT'||action==='COLLECT'?'accent':action==='DENY'?'secondary':'danger'} onClick={e=>{
    anchor.current=e.currentTarget;setReason("");setSelection({row,action});
-  }}>{action==='ACCEPT'?'接單':action==='REJECT'?'拒單':action==='COLLECT'?'收款完成':actions[action]}</button>;
+  }}>{action==='ACCEPT'?'接單':action==='REJECT'?'拒單':action==='COLLECT'?'確認實收':actions[action]}</button>;
  }
  const rows=page?.tickets??[];
  const list=rows.filter(row=>{
@@ -131,10 +136,16 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
  });
  return <section className="shift-board" aria-label="當班看板">
   <div className="shift-board-head">
-   <h2 tabIndex={-1} ref={title}>{readOnly?'場次訂單':'當班看板'}</h2>
+   <h2 tabIndex={-1} ref={title}>{readOnly?'訂單明細':'現場訂單'}</h2>
    <button disabled={busy} onClick={reload}>更新看板</button>
   </div>
   <p>{readOnly?'管理者查詢與作廢審核':'全場茶點與指名我的服務'}{stamp?' · 最後更新 '+clock(stamp):''}</p>
+  {page&&<div className="board-counts">
+   <span>本頁 {rows.length} 單</span>
+   <strong>待接 {rows.filter(r=>r.state==='PENDING').length}</strong>
+   <strong>待收款 {rows.filter(r=>r.state==='ACCEPTED').length}</strong>
+   {readOnly&&<strong>作廢待審 {rows.filter(r=>r.pending).length}</strong>}
+  </div>}
   <div className="board-tools">
    {readOnly&&<button aria-pressed={reviews} onClick={()=>{setOffset(0);setPhrase('');setFilter('ALL');setReviews(!reviews);}}>{reviews?'返回全部訂單':'只看作廢待審'}</button>}
    <label>本頁篩選<select value={filter} onChange={e=>setFilter(e.target.value as typeof filter)}>
@@ -147,9 +158,9 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
   {error&&<p className="arrival-error" role="alert">{error}</p>}
   {!page&&!error&&<p>查詢訂單中…</p>}
   {page&&!list.length&&<p>{rows.length?'此頁沒有符合條件的訂單。':'本頁目前沒有訂單。'}</p>}
-  <div className="board-list">{list.map(row=><article className={'shift-ticket state-'+row.state} key={row.id}>
+  <div className="board-list">{list.map(row=><article className={'shift-ticket state-'+row.state+(row.pending?' needs-review':'')} key={row.id}>
    <div className="shift-top"><strong>{row.service?'指定服務 · '+row.provider:'茶點'}</strong>
-    <span>{row.pending?'作廢待審':labels[row.state]}</span></div>
+    <span>{row.pending?labels[row.state]+' · 作廢待審':labels[row.state]}</span></div>
    <small>{clock(row.submittedAt)} · 單號 {row.id.slice(0,8)} · 團號 {row.group}</small>
    <Summary row={row}/>
    {row.acceptedBy&&<p>接單人 {row.acceptedBy} {row.acceptedAt&&clock(row.acceptedAt)}</p>}
@@ -159,14 +170,17 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
    {row.history.map((item,i)=><p key={i}>{new Date(item.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})} · {item.by} · {({
     VOID_REQUEST:'申請',VOID_APPROVE:'核准',VOID_DENY:'駁回',VOID_DIRECT:'作廢',VOID_REVIEW:'審核'
    } as Record<string,string>)[item.action]} {item.reason}</p>)}
-   {(row.state==='ACCEPTED'||row.state==='PAID')&&<div className="ticket-actions">
-    {readOnly?(row.pending?<>{control(row,'APPROVE')}{control(row,'DENY')}</>:control(row,'DIRECT')):
-     !page?.isAdmin&&row.canOperate&&!row.pending&&control(row,'REQUEST')}
-   </div>}
-   {!readOnly&&row.canOperate&&!row.pending&&<div className="ticket-actions">
-    {row.state==='PENDING'&&<>{control(row,'ACCEPT')}{control(row,'REJECT')}</>}
-    {row.state==='ACCEPTED'&&control(row,'COLLECT')}
-   </div>}
+   {(row.state==='ACCEPTED'||row.state==='PAID')&&<>
+    {readOnly&&<div className="ticket-actions ticket-review">
+     {row.pending?<>{control(row,'APPROVE')}{control(row,'DENY')}</>:control(row,'DIRECT')}
+    </div>}
+    {!readOnly&&!page?.isAdmin&&row.canOperate&&!row.pending&&
+     <div className="ticket-actions ticket-request">{control(row,'REQUEST')}</div>}
+   </>}
+   {!readOnly&&row.canOperate&&!row.pending&&<>
+    {row.state==='PENDING'&&<div className="ticket-actions">{control(row,'ACCEPT')}{control(row,'REJECT')}</div>}
+    {row.state==='ACCEPTED'&&<div className="ticket-actions">{control(row,'COLLECT')}</div>}
+   </>}
   </article>)}</div>
   {(offset>0||page?.hasMore)&&<div className="ticket-actions">
    <button disabled={!offset||busy} onClick={()=>setOffset(n=>n-50)}>上一頁</button>
@@ -184,8 +198,8 @@ export function ShiftBoard({schedule,revision,onChange,readOnly=false}:{
     </>:<p>{selection.action==='COLLECT'?
      (selection.row.service?'請確認服務已全數完成，並已收到以上金額。':'請確認茶點已送達，並已收到以上金額。')+' 即使由他人代付，消費仍歸原客人。':
      selection.action==='REJECT'?'此單將直接結束。其他訂單不受影響。':'接手後客人將不能自行撤回，店員仍維持占用至收款完成。'}</p>}
-    <button className="accent" disabled={busy||(["DIRECT","REQUEST","DENY"].includes(selection.action)&&!reason.trim())} onClick={()=>void change()}>{busy?'處理中…':actions[selection.action]}</button>
-    <button disabled={busy} onClick={close}>返回看板</button>
+    <button className={['ACCEPT','COLLECT'].includes(selection.action)?'accent':'danger'} disabled={busy||(["DIRECT","REQUEST","DENY"].includes(selection.action)&&!reason.trim())} onClick={()=>void change()}>{busy?'處理中…':actions[selection.action]}</button>
+    <button ref={cancelButton} disabled={busy} onClick={close}>返回看板</button>
    </>}
   </dialog>
  </section>;
@@ -215,7 +229,7 @@ export function Closing({revision,onStop}:{revision:number;onStop:()=>void}){
   {rows?.map(r=><article key={r.id}>
    <strong>{r.businessDate} · {clock(r.startsAt)} · {r.stopped?'已停點':'營業中'}</strong>
    <p>入場 {r.seats} 人 · 待接 {r.waiting} 單 · 待收款 {r.unpaid} 單</p>
-   {!r.stopped&&<button disabled={busy} onClick={()=>void stop(r)}>停止點餐</button>}
+   {!r.stopped&&<button className="danger" disabled={busy} onClick={()=>void stop(r)}>停止點餐</button>}
   </article>)}
  </details>;
 }

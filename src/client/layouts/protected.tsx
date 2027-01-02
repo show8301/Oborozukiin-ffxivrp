@@ -56,6 +56,10 @@ export function ProtectedLayout({ area }: { area: "desk" | "admin" | "staff" | "
     return () => window.clearTimeout(timer);
   }, [session, navigate]);
   const live=session?.orderMode==="LIVE"||session?.orderMode==="RECOVERY";
+  const admin=session?.roles.includes("ADMIN") && !session.mustChangePassword;
+  const staff=session?.roles.includes("STAFF") && session.staffId && !session.mustChangePassword;
+  const desk=session?.guestDesk && !session.mustChangePassword;
+  const onsite=live && (desk || staff || admin);
   const permitted = session && (area === "password" || !session.mustChangePassword &&
     (area === "desk" ? !!session.guestDesk : area === "payroll" ? session.roles.includes("STAFF") && !!session.staffId : area === "admin" ? session.roles.includes("ADMIN") : area === "pos" ? !live && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") : session.roles.includes("STAFF") && !!session.staffId));
   async function logout() {
@@ -80,14 +84,15 @@ export function ProtectedLayout({ area }: { area: "desk" | "admin" | "staff" | "
           <button ref={menu} className="portal-menu-toggle" aria-expanded={open} aria-controls="portal-navigation" onClick={() => setOpen(!open)}>功能選單{open ? " · 收合" : " · 展開"}</button>
           <nav id="portal-navigation" className={open ? "portal-nav is-open" : "portal-nav"} aria-label="館務與帳號導覽"
             onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); menu.current?.focus(); } }}>
-            {!session.mustChangePassword && session.roles.includes("ADMIN") && <><p className="portal-nav-caption">館務管理</p>{navigation.map(([name, path]) => path
+            {onsite && <p className="portal-nav-caption">營業現場</p>}
+            {live && desk && <NavLink to="/desk" onClick={selectPage}>櫃檯入場</NavLink>}
+            {live && staff && <NavLink to="/staff-portal/duty" onClick={selectPage}>當班看板</NavLink>}
+            {live && admin && <NavLink to="/admin/duty" onClick={selectPage}>場次訂單與作廢審核</NavLink>}
+            {admin && <><p className={onsite?"portal-nav-divider":"portal-nav-caption"}>館務管理</p>{navigation.map(([name, path]) => path
               ? <NavLink key={name} to={path} onClick={selectPage}>{name}</NavLink>
               : <button key={name} disabled>{name} <small>開發中</small></button>)}</>}
-            <p className={!session.mustChangePassword && session.roles.includes("ADMIN") ? "portal-nav-divider" : "portal-nav-caption"}>工作與帳號</p>
-            {session.orderMode && !session.mustChangePassword && session.roles.includes("ADMIN") && <NavLink to="/admin/cutover" onClick={selectPage}>點餐入口切換</NavLink>}
-            {live && !session.mustChangePassword && session.roles.includes("ADMIN") && <NavLink to="/admin/duty" onClick={selectPage}>全場訂單查詢</NavLink>}
-            {live && !session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <NavLink to="/staff-portal/duty" onClick={selectPage}>開始當班與接單</NavLink>}
-            {live && !session.mustChangePassword && session.guestDesk && <NavLink to="/desk" onClick={selectPage}>櫃檯入場</NavLink>}
+            {session.orderMode && admin && <NavLink to="/admin/cutover" onClick={selectPage}>點餐入口切換</NavLink>}
+            <p className={onsite || admin ? "portal-nav-divider" : "portal-nav-caption"}>工作與帳號</p>
             {!session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <><NavLink to="/staff-portal" end onClick={selectPage}>本人資料維護</NavLink><NavLink to="/staff-portal/schedules" onClick={selectPage}>營業日期與出勤回覆</NavLink></>}
             {!live && !session.mustChangePassword && session.roles.some(r=>r==="ADMIN"||r==="POS_OPERATOR") && <NavLink to="/pos" onClick={selectPage}>POS 點餐結帳</NavLink>}
             {!session.mustChangePassword && session.roles.includes("STAFF") && session.staffId && <NavLink to="/payroll" onClick={selectPage}>{session.payrollManager?"薪資與出席管理":"本人薪資查詢"}</NavLink>}

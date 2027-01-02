@@ -32,3 +32,121 @@
 .shift-close article{padding:.8rem 0;border-top:1px solid #e6c99c44}
 .shift-board textarea{display:block;width:100%;box-sizing:border-box;min-height:6rem;font:inherit}
 .shift-board .shift-ticket,.shift-board dialog{overflow-wrap:anywhere}
+
+/* On-site tools use the portal palette. Keep guest receipts and dialogs independent. */
+.portal-dark :is(.arrival-desk,.duty-panel) {
+  container-type:inline-size;
+  margin:0 auto;
+  padding:0;
+  color:var(--color-text);
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  border-radius:0;
+}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .venue-head {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:.75rem;border-bottom:1px solid var(--color-border);padding-bottom:1rem;margin-bottom:1rem;
+}
+.portal-dark .venue-head h1 {font:600 clamp(1.4rem,3vw,1.85rem)/1.4 system-ui;margin:0;letter-spacing:.03em}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(h2,h3){font:600 1.15rem/1.5 system-ui;margin:0}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(a,small,p){color:var(--color-muted)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) a {color:var(--color-accent);text-underline-offset:.25rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(input,select,textarea,button) {
+  color:var(--color-text);background:var(--color-field);border:1px solid var(--color-control-border);
+  min-height:44px;font-size:1rem;border-radius:5px;box-sizing:border-box;max-width:100%;
+}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button {background:var(--color-panel-raised);padding:.6rem .95rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button:enabled:hover {background:var(--color-panel-hover);border-color:var(--color-accent)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button.accent {background:var(--color-primary);border-color:var(--color-primary);color:white}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button.accent:enabled:hover {background:var(--color-primary-hover)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button.danger {background:transparent;border-color:var(--color-danger-border);color:var(--color-danger)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button.danger:enabled:hover {background:var(--color-danger-surface)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button:disabled {cursor:not-allowed;opacity:.65}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :focus-visible {outline:2px solid var(--color-focus);outline-offset:3px}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(.venue-head button,.shift-close button,.desk-result button,.duty-panel>article>button) {width:auto}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .venue-head a {display:inline-flex;min-height:44px;align-items:center}
+.portal-dark .desk-result h2 {scroll-margin-block:1rem}
+.portal-dark .desk-result h2:focus-visible {outline:2px solid var(--color-focus);outline-offset:3px}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .arrival-copy input[aria-label="入場碼"] {font:600 1.85rem/1.4 monospace;letter-spacing:.18em}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-board dialog p {color:var(--color-text)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-board dialog :focus-visible {outline-offset:1px}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-close summary {min-height:44px;box-sizing:border-box}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-close button {margin-block:.3rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-close article p {font-variant-numeric:tabular-nums}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .board-tools :is(input,select) {box-sizing:border-box}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-ticket .ticket-request button:enabled:hover {background:var(--color-danger-surface)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .duty-state:not(.on-duty) {background:var(--color-field);color:var(--color-muted)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-close summary:focus-visible {outline-offset:0}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(.arrival-error,[role=alert]) {background:var(--color-danger-surface);color:var(--color-danger);padding:.7rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(.board-notice,.duty-state,.desk-result strong) {
+  font-weight:600;color:var(--color-success);background:var(--color-success-surface);
+  border-left:3px solid currentColor;padding:.65rem .85rem;
+}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .desk-result strong {font-size:1.45rem;display:block}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .desk-person {font-size:1.2rem;color:var(--color-text);font-weight:650}
+.portal-dark .arrival-columns {gap:1.25rem;align-items:start;grid-template-columns:minmax(0,1fr)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) fieldset {border:0;padding:0;margin:0}
+.portal-dark .arrival-columns label {gap:.35rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .arrival-actions button {flex:1 1 10rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .arrival-actions {display:flex;flex-wrap:wrap;gap:.75rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .arrival-actions .accent {flex-grow:2}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) :is(input,select,textarea) {padding:.55rem .75rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) button.pause {color:var(--color-text)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) dialog:has(.danger) h2 {color:var(--color-danger)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-ticket .ticket-actions button {width:auto}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-ticket .ticket-actions+.ticket-actions {padding-top:.5rem}
+@container (min-width:43rem) {
+  .portal-dark .arrival-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal-dark .arrival:where(.arrival-desk,.duty-panel) fieldset {grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .portal-dark .arrival:where(.arrival-desk,.duty-panel) fieldset>:not(label),.portal-dark .arrival:where(.arrival-desk,.duty-panel) fieldset>label:first-child {grid-column:1/-1}
+}
+.portal-dark .arrival-columns>:is(form,section),.portal-dark .duty-panel>article {
+  min-width:0;background:var(--color-panel);border:1px solid var(--color-border);border-radius:8px;
+  padding:clamp(.85rem,2vw,1.35rem);margin:0;
+}
+.portal-dark .arrival-columns>form p,.portal-dark .arrival-columns>section p {margin:0}
+.portal-dark .arrival-actions button {flex:1 1 auto}
+.portal-dark .arrival-copy input[aria-label="入場碼"] {color:var(--color-success)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-close {border:1px solid var(--color-border);padding:.2rem .75rem;margin-top:1.5rem}
+.portal-dark .shift-close summary {padding:.7rem 0;color:var(--color-muted)}
+.portal-dark .shift-close article {border-color:var(--color-border)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-close article button {color:var(--color-danger);border-color:var(--color-danger-border)}
+.portal-dark .shift-board {border-color:var(--color-border);margin-bottom:0}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .board-tools {gap:.9rem;align-items:end}
+.portal-dark .board-tools button[aria-pressed=true] {color:var(--color-accent);background:var(--color-selected)}
+.portal-dark .board-counts {display:flex;align-items:center;gap:.35rem 1.25rem;flex-wrap:wrap;font-size:.95rem}
+.portal-dark .board-counts span {color:var(--color-muted)}
+.portal-dark .board-counts strong:first-of-type {color:#f2d09c}
+.portal-dark .board-counts strong:nth-of-type(2){color:var(--color-success)}
+.portal-dark .board-counts strong:nth-of-type(3){color:var(--color-accent)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .board-list {grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) article.shift-ticket {
+  display:flex;flex-direction:column;align-self:stretch;padding:1rem;
+  background:var(--color-field);border:1px solid var(--color-border);border-radius:6px;
+}
+.portal-dark .shift-ticket .shift-top {color:var(--color-text)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .state-PENDING .shift-top span {color:#ffda9e;background:#453725}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .state-ACCEPTED .shift-top span {color:var(--color-success);background:var(--color-success-surface)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .needs-review .shift-top span {color:#ffd7d6;background:var(--color-selected)}
+.portal-dark .shift-top span {font-weight:600;border:none;border-radius:3px;padding:.2rem .55rem}
+.portal-dark .shift-board li {border-color:var(--color-border)}
+.portal-dark .shift-board li span {color:var(--color-muted)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .ticket-total {color:var(--color-text);font-variant-numeric:tabular-nums}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .ticket-person {color:var(--color-text);font-weight:650}
+.portal-dark .shift-ticket .ticket-actions {margin-top:auto;padding-top:1rem}
+.portal-dark .shift-ticket .ticket-request {margin:0;padding:0}
+.portal-dark .shift-ticket .ticket-request button {
+  background:transparent;border-color:transparent;text-align:left;padding-inline:0;text-decoration:underline;text-underline-offset:.25rem;
+}
+.portal-dark .shift-ticket .ticket-actions button.accent {flex-grow:2}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-board dialog {background:var(--color-panel);color:var(--color-text);border-color:var(--color-control-border)}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-board dialog::backdrop {background:#070d18dc}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .shift-board textarea {padding:.6rem}
+.portal-dark .arrival:where(.arrival-desk,.duty-panel) .board-tools :is(input,select){padding:.6rem}
+@container (max-width:42rem) {
+  .arrival .board-tools label {flex-basis:100%}
+  .arrival .board-tools button {width:100%}
+  .arrival .board-list {grid-template-columns:minmax(0,1fr)}
+  .portal-dark .arrival:where(.arrival-desk,.duty-panel) .desk-result button {width:100%}
+}

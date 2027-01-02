@@ -24,8 +24,6 @@
 .arrival dialog{color:#faefdf;max-height:85svh;width:min(28rem,91vw);box-sizing:border-box;padding:1.35rem;background:#342b37;border:1px solid #e6c99c;border-radius:1rem;overflow-y:auto;overscroll-behavior:contain}
 .arrival dialog::backdrop{background:#15111bd6}
 .arrival dialog button+button{margin-top:.65rem}
-.arrival.duty-panel{margin:1rem auto;width:100%;max-width:44rem}
-.duty-panel article{margin:1.2rem 0}
 @media(min-width:810px){
  .order-grid{grid-template-columns:minmax(0,1.45fr) minmax(18rem,1fr);gap:1.5rem}
  .arrival .jump-cart{display:none}
